@@ -1,0 +1,17 @@
+# Inspection copies of candidate repos (see research/REPOSITORY_RESEARCH.md).
+# These are reference material, NOT project source. Adopt via pinned addons/submodules instead.
+research/vendor/
+
+# Raw assets you download from external CDNs (Poly Haven, Fab/Megascans, Sketchfab, freesound,
+# Mixamo, Kenney, Quaternius, Tidewater). Drop them here for the agent to integrate; they are NOT
+# project source. Optimized, game-ready assets live under res:// instead. See assets_research.md §12-§15.
+assets/incoming/
+
+# Godot / OS
+.godot/
+*.log
+.DS_Store
+
+# Local secrets / credentials
+.env
+*.key
