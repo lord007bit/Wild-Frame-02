@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 64 64" fill="none" role="img" aria-label="Camera viewfinder HUD icon">
+  <defs>
+    <linearGradient id="hudGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2DD4BF"/>
+      <stop offset="0.55" stop-color="#22D3EE"/>
+      <stop offset="1" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="pawGrad" x1="24" y1="26" x2="40" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#34D399"/>
+      <stop offset="1" stop-color="#22D3EE"/>
+    </linearGradient>
+  </defs>
+
+  <g stroke="url(#hudGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- Corner HUD brackets -->
+    <path d="M8 20V12a4 4 0 0 1 4-4h8"/>
+    <path d="M44 8h8a4 4 0 0 1 4 4v8"/>
+    <path d="M56 44v8a4 4 0 0 1-4 4h-8"/>
+    <path d="M20 56h-8a4 4 0 0 1-4-4v-8"/>
+
+    <!-- Focus reticle circle -->
+    <circle cx="32" cy="32" r="11"/>
+
+    <!-- Crosshair ticks -->
+    <path d="M32 15v4"/>
+    <path d="M32 45v4"/>
+    <path d="M15 32h4"/>
+    <path d="M45 32h4"/>
+
+    <!-- Side / top framing ticks -->
+    <path d="M25 8v2.5" opacity="0.75"/>
+    <path d="M39 8v2.5" opacity="0.75"/>
+    <path d="M8 25h2.5" opacity="0.75"/>
+    <path d="M8 39h2.5" opacity="0.75"/>
+    <path d="M53.5 25H56" opacity="0.75"/>
+    <path d="M53.5 39H56" opacity="0.75"/>
+    <path d="M25 53.5V56" opacity="0.75"/>
+    <path d="M39 53.5V56" opacity="0.75"/>
+  </g>
+
+  <!-- Wildlife subject: paw print inside focus area -->
+  <g fill="url(#pawGrad)">
+    <ellipse cx="32" cy="36.2" rx="4.6" ry="3.5"/>
+    <circle cx="26.6" cy="31.3" r="1.9"/>
+    <circle cx="30.3" cy="28.7" r="1.9"/>
+    <circle cx="33.7" cy="28.7" r="1.9"/>
+    <circle cx="37.4" cy="31.3" r="1.9"/>
+  </g>
+</svg>
