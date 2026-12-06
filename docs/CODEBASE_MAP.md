@@ -1,6 +1,6 @@
 # WILD FRAME — Living Codebase Map
 
-**Stage Status:** Stage 2 — Large World & Terrain (`0.3.0-stage2`)  
+**Stage Status:** Stage 3 — Wildlife AI Foundation (`0.4.0-stage3`)  
 **Pinned Engine:** Godot `4.7.2-stable` (`Forward+`, GDScript-first)  
 **Primary Export Target:** Windows Desktop (`x86_64`) + Linux (`x86_64` dev/CI)
 
@@ -34,12 +34,13 @@ Wild-Frame-02/
 │   ├── signals.gd                    # `Signals` autoload — typed EventBus (world, POI, streaming, player, noise, gear, AI, photo)
 │   ├── app_config.gd                 # `AppConfig` autoload — collision layers, presets & comfort/accessibility flags
 │   ├── deterministic_rng.gd          # `DeterministicRng` autoload — seeded named RNG streams
-│   ├── game_clock.gd                 # `GameClock` autoload — 24h clock & dawn/day/dusk/night phase transitions
+│   ├── game_clock.gd                 # `GameClock` autoload — 24h clock, dawn/day/dusk/night phases, wind & weather state
 │   ├── perf_monitor.gd               # `PerfMonitor` — FPS, frame-ms, draw-call, node-count & static-RAM sampler
 │   └── bootstrap/
 │       ├── main.tscn / main.gd       # Stage 0 empty lit scene (`MainBootstrap`)
 │       ├── stage1_test_arena.tscn/.gd# Stage 1 80m×80m FP proving ground (7 surfaces, slopes, overhang, mantle, props)
-│       └── stage2_reserve_main.tscn/.gd # Stage 2 playable 4×4 km reserve main scene (`Stage2ReserveMain`)
+│       ├── stage2_reserve_main.tscn/.gd # Stage 2 playable 4×4 km reserve scene (`Stage2ReserveMain`)
+│       └── stage3_wildlife_main.tscn/.gd # Stage 3 playable 4×4 km reserve + live wildlife AI main scene (`Stage3WildlifeMain`)
 │
 ├── world/                            # Stage 2 4.096×4.096 km Terrain3D Reserve, Water, Foliage, POIs & Streaming
 │   ├── reserve_world.tscn / .gd      # `ReserveWorld` — orchestrates Terrain3D, foliage, water, horizon & streaming
@@ -66,7 +67,16 @@ Wild-Frame-02/
 │   ├── player_equipment_rig.gd       # `PlayerEquipmentRig` — weighted spring/overshoot camera & binoculars socket + tripod
 │   └── player_interactor.gd          # `PlayerInteractor` — 2.6m context-sensitive `RayCast3D`
 │
-├── wildlife/                         # [Stage 6] Species framework, Creature, LimboAI BT/HSM, perception, flocks
+├── wildlife/                         # Stage 3 Wildlife AI Foundation (`res://wildlife/`)
+│   ├── creature.gd                   # `Creature` (`LAYER_WILDLIFE | LAYER_PHOTO_SUBJECT`) — needs, perception, HSM, BT, boids & motion
+│   ├── perception/wildlife_perception.gd # `WildlifePerception` — sight FOV/3D LOS raycast/stance/light/weather, noise, wind plume & trust memory
+│   ├── ai/
+│   │   ├── creature_alert_hsm.gd     # `CreatureAlertHsm` (`LimboHSM`) — `Calm → Curious → Suspicious → Alert → Flee` + herd alarm
+│   │   ├── creature_bt_builder.gd    # `CreatureBtBuilder` — `LimboAI` `BTDynamicSelector` reactive preemption + ecological utility brain
+│   │   └── tasks/                    # `BTCondAlertState`, `BTActFleeThreat`, `BTActVigilanceScan`, `BTActInvestigate`, `BTActEcologicalUtility`
+│   ├── flocking/boids_steering.gd    # `BoidsSteering` — Reynolds separation, alignment & cohesion in XZ
+│   ├── visuals/creature_rig_builder.gd # `CreatureRigBuilder` — articulated quadruped (`roe_deer`, `red_fox`, `european_hare`) & winged `grey_heron` PBR rigs
+│   └── spawning/wildlife_spawn_manager.gd # `WildlifeSpawnManager` — biome-weighted 16×16 cell streamer, 3-tier AI LOD (`0.25 ms/frame`) & binocular ID
 ├── photography/                      # [Stage 4] Simulated camera optics, capture Viewport post-FX, 0–100 evaluator
 ├── progression/                      # [Stage 5] Assignments, rewards, unlocks, Field Guide, tracking
 ├── ui/                               # `unslop`-crafted quiet chrome HUD & GPS map (CC-BY-4.0: @heydamir)
@@ -85,7 +95,8 @@ Wild-Frame-02/
 ├── data/                             # Shared `Resource` & deterministic catalog definitions across domains
 │   ├── movement/                     # `PlayerMovementConfig` (`.gd` + `default_movement_config.tres`)
 │   ├── surfaces/                     # `SurfaceAcousticProfile` & `SurfaceCatalog` (7 ecological surface specs)
-│   └── world/                        # `ReserveLayout` (`4096m` relief, 9 biomes, trails) & `PoiCatalog` (9 POIs)
+│   ├── world/                        # `ReserveLayout` (`4096m` relief, 9 biomes, trails) & `PoiCatalog` (9 POIs)
+│   └── wildlife/                     # `SpeciesResource` & `SpeciesCatalog` (`roe_deer`, `red_fox`, `european_hare`, `grey_heron`)
 │
 ├── addons/                           # Pinned third-party Godot 4.7.2 addons
 │   ├── terrain_3d/                   # TokisanGames/Terrain3D v1.1.0-stable (MIT)
@@ -96,7 +107,8 @@ Wild-Frame-02/
 │   ├── run_tests.gd                  # Async-capable `SceneTree` headless runner (exits non-zero on any failure)
 │   ├── test_stage0_foundations.gd    # Engine 4.7.2, autoloads, signals, RNG, clock, buses, lit scene & addons (`54` assertions)
 │   ├── test_stage1_fp_core.gd        # 8 FP states, stamina/breath, 7 surfaces + Foley, slopes, anti-clip & HUD (`78` assertions)
-│   └── test_stage2_world_terrain.gd  # 4×4km Terrain3D, 9 biomes, splats, water, foliage LODs, streaming & GPS map (`61` assertions)
+│   ├── test_stage2_world_terrain.gd  # 4×4km Terrain3D, 9 biomes, splats, water, foliage LODs, streaming & GPS map (`61` assertions)
+│   └── test_stage3_wildlife_ai.gd    # 4 species, multi-modal perception + LOS/wind/trust, LimboHSM/BT, anti-loop, boids & streaming (`69` assertions)
 │
 ├── scripts/                          # Deterministic build, test, hook & asset-hygiene tooling
 │   ├── ensure_godot.sh               # Resolves/verifies pinned Godot 4.7.2-stable binary in `.cache/godot/`

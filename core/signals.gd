@@ -5,6 +5,7 @@ extends Node
 # World, time & weather
 signal day_phase_changed(new_phase: StringName, hour_24: float)
 signal weather_changed(weather_id: StringName, intensity: float)
+signal wind_changed(wind_direction_xz: Vector2, wind_speed_mps: float)
 signal region_entered(region_id: StringName, world_position: Vector3)
 signal poi_discovered(poi_id: StringName, display_name: String, icon_kind: StringName, world_position: Vector3)
 signal streaming_cells_changed(active_cell_count: int, center_cell: Vector2i)

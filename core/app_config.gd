@@ -2,7 +2,7 @@ extends Node
 ## Central immutable runtime configuration, collision bitmasks, quality presets,
 ## and Stage 1 comfort/accessibility toggles (PLAN.md §18).
 
-const PROJECT_VERSION: String = "0.3.0-stage2"
+const PROJECT_VERSION: String = "0.4.0-stage3"
 const PINNED_GODOT_MAJOR: int = 4
 const PINNED_GODOT_MINOR: int = 7
 
