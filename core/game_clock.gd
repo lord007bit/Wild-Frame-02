@@ -10,6 +10,10 @@ const PHASE_NIGHT: StringName = &"night"
 var hour_24: float = 6.5
 var game_minutes_per_real_second: float = 1.0
 var paused: bool = false
+var wind_direction_xz: Vector2 = Vector2(0.948683, 0.316228)
+var wind_speed_mps: float = 3.2
+var weather_id: StringName = &"clear"
+var weather_intensity: float = 0.0
 var _current_phase: StringName = &""
 
 
@@ -35,6 +39,19 @@ func advance_hours(delta_hours: float) -> void:
 
 func get_phase() -> StringName:
 	return _current_phase
+
+
+func set_wind(dir_xz: Vector2, speed_mps: float) -> void:
+	if dir_xz.length_squared() > 0.0001:
+		wind_direction_xz = dir_xz.normalized()
+	wind_speed_mps = maxf(0.0, speed_mps)
+	Signals.wind_changed.emit(wind_direction_xz, wind_speed_mps)
+
+
+func set_weather(new_weather_id: StringName, intensity: float = 0.5) -> void:
+	weather_id = new_weather_id
+	weather_intensity = clampf(intensity, 0.0, 1.0)
+	Signals.weather_changed.emit(weather_id, weather_intensity)
 
 
 static func compute_phase_for_hour(h: float) -> StringName:

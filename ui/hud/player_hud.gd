@@ -30,8 +30,11 @@ var _center_dot: ColorRect
 var _optics_frame: Control
 var _optics_meta_label: Label
 var _tripod_tag_label: Label
+var _wildlife_cue_label: Label
 var _stamina_fill_style: StyleBoxFlat
 var _noise_fill_style: StyleBoxFlat
+var _last_player_pos: Vector3 = Vector3.ZERO
+var _wildlife_cue_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -44,6 +47,13 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	_disconnect_signals()
+
+
+func _process(delta: float) -> void:
+	if _wildlife_cue_timer > 0.0:
+		_wildlife_cue_timer -= delta
+		if _wildlife_cue_timer <= 0.0 and _wildlife_cue_label != null:
+			_wildlife_cue_label.visible = false
 
 
 func _on_player_state_changed(_prev: StringName, new_state: StringName) -> void:
@@ -106,11 +116,34 @@ func _on_interaction_prompt_changed(prompt_text: String, _target_id: StringName,
 
 
 func _on_player_heading_changed(yaw_deg: float, world_pos: Vector3) -> void:
+	_last_player_pos = world_pos
 	var rounded: int = int(roundf(yaw_deg)) % 360
 	var card: String = _cardinal_for_deg(yaw_deg)
 	displayed_compass_text = "%03d° %s · %d, %d m" % [rounded, card, int(roundf(world_pos.x)), int(roundf(world_pos.z))]
 	if _compass_label != null:
 		_compass_label.text = displayed_compass_text
+
+
+func _on_wildlife_observed(species_id: StringName, behavior_tag: StringName, distance_m: float) -> void:
+	if _optics_meta_label != null and active_optics_mode == &"binoculars":
+		var sp_label: String = String(species_id).replace("_", " ").capitalize()
+		var bh_label: String = String(behavior_tag).replace("_", " ").capitalize()
+		_optics_meta_label.text = "8×42 field · %s · %s · %d m" % [sp_label, bh_label, int(roundf(distance_m))]
+
+
+func _on_wildlife_alerted(_creature_id: int, _species_id: StringName, alert_state: StringName, world_pos: Vector3) -> void:
+	if _wildlife_cue_label == null or world_pos.distance_to(_last_player_pos) > 85.0:
+		return
+	if alert_state == &"flee":
+		_wildlife_cue_label.text = "Wildlife spooked nearby"
+		_wildlife_cue_label.add_theme_color_override("font_color", COLOR_SEMANTIC_WARN)
+		_wildlife_cue_label.visible = true
+		_wildlife_cue_timer = 2.6
+	elif alert_state == &"alert":
+		_wildlife_cue_label.text = "Wildlife alert nearby"
+		_wildlife_cue_label.add_theme_color_override("font_color", COLOR_ACCENT_AMBER)
+		_wildlife_cue_label.visible = true
+		_wildlife_cue_timer = 2.0
 
 
 func _refresh_status_line() -> void:
@@ -284,6 +317,13 @@ func _build_telemetry_card() -> void:
 	_tripod_tag_label.add_theme_font_size_override("font_size", 12)
 	vbox.add_child(_tripod_tag_label)
 
+	_wildlife_cue_label = Label.new()
+	_wildlife_cue_label.text = "Wildlife alert nearby"
+	_wildlife_cue_label.visible = false
+	_wildlife_cue_label.add_theme_color_override("font_color", COLOR_ACCENT_AMBER)
+	_wildlife_cue_label.add_theme_font_size_override("font_size", 12)
+	vbox.add_child(_wildlife_cue_label)
+
 
 func _make_bar_row(
 	parent_vbox: VBoxContainer,
@@ -362,6 +402,8 @@ func _connect_signals() -> void:
 	Signals.breath_hold_changed.connect(_on_breath_hold_changed)
 	Signals.interaction_prompt_changed.connect(_on_interaction_prompt_changed)
 	Signals.player_heading_changed.connect(_on_player_heading_changed)
+	Signals.wildlife_observed.connect(_on_wildlife_observed)
+	Signals.wildlife_alerted.connect(_on_wildlife_alerted)
 
 
 func _disconnect_signals() -> void:
@@ -381,3 +423,7 @@ func _disconnect_signals() -> void:
 		Signals.interaction_prompt_changed.disconnect(_on_interaction_prompt_changed)
 	if Signals.player_heading_changed.is_connected(_on_player_heading_changed):
 		Signals.player_heading_changed.disconnect(_on_player_heading_changed)
+	if Signals.wildlife_observed.is_connected(_on_wildlife_observed):
+		Signals.wildlife_observed.disconnect(_on_wildlife_observed)
+	if Signals.wildlife_alerted.is_connected(_on_wildlife_alerted):
+		Signals.wildlife_alerted.disconnect(_on_wildlife_alerted)

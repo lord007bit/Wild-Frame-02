@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review — STAGE_3_REPORT.md</title>
+<style>
+:root {
+  --bg:#fdfcfa; --surface:#fff; --border:#e4e2db; --text:#1b1a16; --muted:#6b6862;
+  --accent:#295fcc; --blocker:#b3261e; --major:#a45c00; --minor:#3d6b2e; --nit:#6b6862;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#16151a; --surface:#1e1d24; --border:#33313c; --text:#eceaf2;
+          --muted:#a5a1b0; --accent:#8ab0ff; --blocker:#ff8a80; --major:#f0b357;
+          --minor:#8fd07a; --nit:#a5a1b0; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.65 -apple-system,
+  BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; }
+header { position:sticky; top:0; z-index:20; display:flex; gap:12px; align-items:center;
+  flex-wrap:wrap; padding:10px 16px; background:var(--surface);
+  border-bottom:1px solid var(--border); }
+header h1 { font-size:15px; margin:0; font-weight:600; }
+header .sp { flex:1; }
+input, select, textarea, button { font:inherit; color:inherit; background:var(--surface);
+  border:1px solid var(--border); border-radius:6px; padding:5px 8px; }
+button { cursor:pointer; }
+button.primary { background:var(--accent); border-color:var(--accent); color:#fff;
+  font-weight:600; }
+#counts { font-size:13px; color:var(--muted); }
+main { display:grid; grid-template-columns:minmax(0,1fr) 380px; gap:0; align-items:start; }
+#doc { padding:32px 28px 120px; max-width:78ch; }
+#doc [data-hg] { position:relative; border-radius:6px; transition:background .12s; }
+#doc [data-hg]:hover { background:color-mix(in srgb, var(--accent) 7%, transparent); }
+#doc [data-hg].tagged { box-shadow:inset 3px 0 0 var(--accent); padding-left:10px; }
+#doc [data-hg].active { background:color-mix(in srgb, var(--accent) 14%, transparent); }
+#doc h1,#doc h2,#doc h3 { line-height:1.25; margin:1.5em 0 .5em; }
+#doc h2 { border-bottom:1px solid var(--border); padding-bottom:.2em; }
+#doc pre { background:color-mix(in srgb, var(--text) 6%, transparent); padding:12px 14px;
+  border-radius:8px; overflow-x:auto; }
+#doc code { font:.88em/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+#doc table { border-collapse:collapse; width:100%; }
+#doc th,#doc td { border:1px solid var(--border); padding:6px 10px; text-align:left; }
+#doc blockquote { margin:1em 0; padding:.1em 1em; border-left:3px solid var(--border);
+  color:var(--muted); }
+#doc img { max-width:100%; height:auto; }
+aside { position:sticky; top:53px; height:calc(100vh - 53px); overflow-y:auto;
+  border-left:1px solid var(--border); background:var(--surface); padding:14px; }
+.item { border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:10px; }
+.item .row { display:flex; gap:6px; align-items:center; margin-bottom:6px; }
+.item .row select { flex:0 0 auto; }
+.item .blk { font:12px ui-monospace,monospace; color:var(--muted); flex:1; }
+.item textarea { width:100%; min-height:64px; resize:vertical; }
+.item blockquote { margin:0 0 6px; padding:4px 8px; border-left:2px solid var(--accent);
+  font-size:13px; color:var(--muted); max-height:4.5em; overflow:hidden; }
+.sev-BLOCKER { color:var(--blocker); font-weight:700; }
+.sev-MAJOR { color:var(--major); font-weight:600; }
+.sev-MINOR { color:var(--minor); }
+.sev-NIT, .sev-EDIT, .sev-NOTE { color:var(--nit); }
+.empty { color:var(--muted); font-size:14px; padding:8px 4px; }
+#toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%);
+  background:var(--text); color:var(--bg); padding:9px 16px; border-radius:8px;
+  font-size:14px; opacity:0; pointer-events:none; transition:opacity .2s; }
+#toast.on { opacity:1; }
+@media (max-width:900px) {
+  main { grid-template-columns:1fr; }
+  aside { position:static; height:auto; border-left:0; border-top:1px solid var(--border); }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Review: STAGE_3_REPORT.md</h1>
+  <span id="counts">no feedback yet</span>
+  <span class="sp"></span>
+  <label>Reviewer <input id="reviewer" placeholder="your name" size="14"></label>
+  <button id="add-note">Overall note</button>
+  <button id="copy">Copy</button>
+  <button id="export" class="primary">Export feedback</button>
+</header>
+<main>
+  <div id="doc"><h1 data-hg="b1">WILD FRAME — Stage 3 Completion Report (<code>0.4.0-stage3</code>)</h1>
+<p data-hg="b2"><strong>Stage:</strong> Stage 3 — Wildlife AI Foundation (<code>PLAN.md</code> §4, §8.3, §13, §20, §22, §23) <strong>Engine &amp; Addons:</strong> Godot <code>4.7.2-stable</code> (<code>Forward+</code>), <code>LimboAI v1.8.1</code>, <code>Terrain3D v1.1.0-stable</code>, <code>Phantom Camera v0.12.1.1</code> <strong>Branch:</strong> <code>arena/77fe31a4-wild-frame-02</code> <strong>Verification Verdict:</strong> <strong>PASS (<code>262 / 262</code> headless assertions, <code>50</code> <code>.gd</code> files with <code>0</code> convention violations, <code>0</code> warnings, <code>0</code> errors, <code>0</code> RID/Object leaks, <code>0.248 ms/frame</code> for <code>68</code> active wildlife agents)</strong></p>
+<hr data-hg="b3">
+<h2 data-hg="b4">1. Stage 3 Acceptance Criteria Matrix (<code>PLAN.md</code> §13 Stage 3)</h2>
+<table data-hg="b5"><thead><tr><th>#</th><th><code>PLAN.md</code> Stage 3 Requirement</th><th>Implementation</th><th>Headless Verification Evidence</th></tr></thead><tbody><tr><td><strong>1</strong></td><td><strong>Data-driven <code>SpeciesResource</code> + <code>Creature</code> + <code>LimboAI</code> BT/HSM (<code>Calm → Curious → Suspicious → Alert → Flee</code>)</strong></td><td><code>data/wildlife/{species_resource,species_catalog}.gd</code>, <code>wildlife/creature.gd</code>, <code>wildlife/ai/creature_alert_hsm.gd</code> (<code>LimboHSM</code>), <code>wildlife/ai/creature_bt_builder.gd</code> (<code>BehaviorTree</code> + <code>BTPlayer</code>), and <code>wildlife/ai/tasks/*.gd</code> (<code>BTCondAlertState</code>, <code>BTActFleeThreat</code>, <code>BTActVigilanceScan</code>, <code>BTActInvestigate</code>, <code>BTActEcologicalUtility</code>).</td><td>Verified full 5-state escalation (<code>Calm → Curious → Suspicious → Alert → Flee</code>), <code>Signals.wildlife_alerted</code> emission, <code>BTDynamicSelector</code> preemption, and post-flee cooldown de-escalation back to <code>Calm</code>.</td></tr><tr><td><strong>2</strong></td><td><strong>Multi-modal perception (<code>sight</code> FOV/range/LOS/player stance &amp; speed, <code>sound</code> via <code>Signals.noise_emitted</code>, <code>wind/smell</code>, approach direction, <code>trust_score</code>)</strong></td><td><code>wildlife/perception/wildlife_perception.gd</code> + <code>GameClock</code> wind/weather state (<code>core/game_clock.gd</code>) + <code>Signals.wind_changed</code> (<code>core/signals.gd</code>).</td><td>Verified sprint vs crouch (<code>&gt;3×</code> sight delta), blind-spot FOV rejection, 3D physics raycast cover occlusion (`LAYER_TERRAIN \</td><td>LAYER_ENVIRONMENT_STATIC<code>), night/fog sight reduction, rain acoustic masking, upwind vs downwind scent plume, and </code>trust_score` habituation/spook memory.</td></tr><tr><td><strong>3</strong></td><td><strong>4 flagship testbed species (<code>roe_deer</code>, <code>red_fox</code>, <code>european_hare</code>, <code>grey_heron</code>) with ecological &amp; reactive behaviors</strong></td><td><code>SpeciesCatalog</code> + <code>CreatureRigBuilder</code> (<code>wildlife/visuals/creature_rig_builder.gd</code>) articulated PBR quadrupeds &amp; winged heron on `LAYER_WILDLIFE \</td><td>LAYER_PHOTO_SUBJECT`.</td><td>Verified <strong>Roe Deer</strong> grazing/herding + alarm propagation, <strong>Red Fox</strong> nocturnal stalking + curious investigation approach, <strong>European Hare</strong> zig-zag jinking bolt evasion, and <strong>Grey Heron</strong> wetland fish-stalking + airborne flight takeoff.</td></tr><tr><td><strong>4</strong></td><td><strong>Day/night circadian activity curves, Reynolds boids herding/flocking &amp; biome-aware <code>WildlifeSpawnManager</code></strong></td><td><code>wildlife/flocking/boids_steering.gd</code> (<code>BoidsSteering</code>), <code>wildlife/spawning/wildlife_spawn_manager.gd</code> (<code>16×16</code> cell streamer + 3-tier AI LOD + binocular <code>Signals.wildlife_observed</code>), and <code>core/bootstrap/stage3_wildlife_main.{tscn,gd}</code>.</td><td>Verified circadian curves across <code>dawn</code>/<code>day</code>/<code>dusk</code>/<code>night</code>, Reynolds separation/alignment/cohesion, conspecific herd alarm propagation, wetland-weighted heron spawning, hysteresis cell despawning, binocular identification on <code>PlayerHud</code>, and <strong><code>0.248 ms / physics frame</code></strong> for <code>68</code> active agents.</td></tr><tr><td><strong>5</strong></td><td><strong>Absence of fixed repetitive behavior loops</strong></td><td><code>Creature.compute_ecological_utility_scores()</code> combines physiological drives (<code>hunger</code>, <code>thirst</code>, <code>fatigue</code>), circadian phase multipliers, social mate presence, seeded jitter, and 2-step recency cooldown penalties (<code>-0.34</code> / <code>-0.16</code>).</td><td>Simulated all 4 species across full <code>dawn → day → dusk → night</code> cycles (<code>440</code> AI ticks/species) and verified <code>&gt;= 3</code> distinct ecological behaviors per species with <strong>zero fixed <code>A-B-A-B-A-B</code> repetitive loops</strong>.</td></tr></tbody></table>
+<hr data-hg="b6">
+<h2 data-hg="b7">2. Architecture &amp; Domain Isolation Highlights</h2>
+<ol data-hg="b8"><li><strong>Strict Zero-Coupling Domain Boundaries (<code>wf-godot-conventions</code>):</strong></li><li><code>wildlife/</code> imports <strong>zero</strong> scripts from <code>player/</code>, <code>world/</code>, <code>ui/</code>, <code>audio/</code>, or <code>photography/</code>.</li><li>Cross-domain interactions occur strictly via <code>Signals</code> (<code>player_heading_changed</code>, <code>player_state_changed</code>, <code>noise_emitted</code>, <code>equipment_changed</code>, <code>wildlife_alerted</code>, <code>wildlife_observed</code>), <code>GameClock</code>, <code>ReserveLayout</code> (<code>data/</code>), and the <code>&amp;"terrain_3d_provider"</code> scene group.</li><li>Verified automatically across all <code>50</code> project <code>.gd</code> files (<code>0</code> violations).</li><li><strong>Verified <code>LimboAI v1.8.1</code> GDExtension Runtime Integration:</strong></li><li><code>CreatureAlertHsm</code> subclasses <code>LimboHSM</code> (<code>MANUAL</code> tick mode) with <code>5</code> named <code>LimboState</code> children and hysteresis de-escalation + <code>3.2 s</code> flee commitment so animals never flicker between states.</li><li><code>CreatureBtBuilder</code> constructs a live <code>BehaviorTree</code> rooted in <code>BTDynamicSelector</code>: reactive branches (<code>FleeBranch</code> &gt; <code>AlertVigilanceBranch</code> &gt; <code>InvestigateBranch</code>) preempt <code>EcologicalUtilityBrain</code> the instant Blackboard <code>&amp;"alert_state"</code> escalates.</li><li>Caught and fixed two subtle <code>LimboAI</code> C++ runtime requirements during headless testing:</li><li>Calling <code>bt_player.set_scene_root_hint(self)</code> before <code>add_child(bt_player)</code> when instantiating <code>BTPlayer</code> procedurally (<code>owner == null</code>).</li><li>Marking <code>BTCondAlertState.allowed_states</code> with <code>@export</code> (<code>PROPERTY_USAGE_STORAGE</code>) so <code>BehaviorTree::instantiate()</code> clones task configuration onto runtime <code>BTTask</code> instances.</li><li><strong>Stage 4 Photography Readiness (<code>LAYER_PHOTO_SUBJECT</code>):</strong></li><li>Every <code>Creature</code> registers on <code>AppConfig.LAYER_WILDLIFE | AppConfig.LAYER_PHOTO_SUBJECT</code> with a proportional <code>CapsuleShape3D</code> (<code>SubjectCapsule</code>), <code>&amp;"species_id"</code> metadata, <code>current_behavior_tag</code>, and <code>alert_hsm.current_alert_id</code> ready for Stage 4's camera autofocus raycast, framing box, pose/behavior multiplier, and EXIF sidecar evaluator.</li></ol>
+<hr data-hg="b9">
+<h2 data-hg="b10">3. Verification &amp; Benchmark Log</h2>
+<p data-hg="b11">Executed via <code>./scripts/run_tests.sh</code>:</p>
+<pre data-hg="b12"><code>[1/4] Checking GDScript conventions...
+[OK] GDScript conventions verified (50 project .gd file(s), 0 violations).
+[2/4] Using Godot binary: 4.7.2.stable.custom_build
+[3/4] Running headless main scene smoke test...
+[Stage3WildlifeMain] 4x4 km reserve + wildlife AI booted cleanly under Godot 4.7.2-stable (custom_build).
+[4/4] Running headless unit &amp; addon verification suite...
+=== WILD FRAME Headless Test Runner ===
+Engine: Godot 4.7.2-stable (custom_build) (headless)
+-- Running res://tests/test_stage0_foundations.gd
+-- Running res://tests/test_stage1_fp_core.gd
+-- Running res://tests/test_stage2_world_terrain.gd
+-- Running res://tests/test_stage3_wildlife_ai.gd
+  [Perf] WildlifeSpawnManager (68 active agents): 0.248 ms / physics frame
+
+[PASSED] All 262 assertion(s) across 4 suite(s) succeeded.</code></pre>
+<ul data-hg="b13"><li><strong>Assertion Breakdown:</strong> Stage 0 (<code>54</code>) + Stage 1 (<code>78</code>) + Stage 2 (<code>61</code>) + Stage 3 (<code>69</code>) = <strong><code>262 / 262</code> passed</strong>.</li><li><strong>Stderr / Leaks:</strong> <code>0</code> script errors, <code>0</code> engine warnings, <code>0</code> orphaned nodes/RIDs at exit.</li></ul>
+<hr data-hg="b14">
+<h2 data-hg="b15">4. Pre-Stage 4 (<code>Photography Core</code>) 4B Asset Readiness &amp; Reminder</h2>
+<p data-hg="b16">Per your standing <strong>Pre-Stage 4B Asset Reminder</strong> rule (<code>ASSET_AUDIT_REPORT.md</code> §7 mapped to canonical <code>PLAN.md</code> §13 <strong>Stage 4 — Photography Core</strong>):</p>
+<h3 data-hg="b17">Already 100% Ready in Workspace (No Upload Required to Start Stage 4)</h3>
+<ul data-hg="b18"><li><strong>Camera &amp; Optics Foley Audio (<code>48 kHz</code> Mono <code>16-bit PCM</code> <code>.wav</code>):</strong> Already audited, DSP-normalized, and stored in <code>Freesound - Sound and audio/equipment sounds/</code> (mechanical shutter click, burst shutter, autofocus confirmation beep/motor, lens zoom ring, exposure dial click, camera raise/lower cloth rustle).</li><li><strong>Viewfinder &amp; Telemetry Typography (<code>SIL OFL 1.1</code>):</strong> <code>Inter-Regular.ttf</code>, <code>Inter-Medium.ttf</code>, and <code>JetBrainsMono-Regular.ttf</code> (<code>1/1000 s · f/2.8 · ISO 400 · +0.3 EV</code> tabular figures) are already imported in <code>ui/fonts/</code> and wired into <code>ui/theme/wf_theme.tres</code>.</li></ul>
+<h3 data-hg="b19">Optional 4B Assets You May Provide Before Stage 4 (Or Let Us Author Clean Procedural SVGs)</h3>
+<ol data-hg="b20"><li><strong>Viewfinder &amp; Photo-Rating Vector Icons (<code>.svg</code>):</strong></li><li><em>Items:</em> AF point brackets, metering mode indicator (<code>matrix</code>/<code>spot</code>/<code>center</code>), histogram toggle, battery/SD card indicator, and Bronze/Silver/Gold/Diamond photo-score badges (<code>Lucide</code> ISC / <code>Tabler</code> MIT / <code>Kenney</code> CC0).</li><li><em>Fallback if not uploaded:</em> Just as in Stage 2 (<code>ui/icons/map/*.svg</code>), we can author crisp, monochrome <code>1.75px</code>-stroke SVGs directly in <code>ui/icons/camera/</code> following <code>unslop</code> quiet-chrome rules with zero external dependency.</li><li><strong>Optional First-Person Camera Body / Lens Viewmodel (<code>.glb</code>):</strong></li><li><em>Fallback if not uploaded:</em> <code>PlayerEquipmentRig</code> already provides a weighted camera/telephoto socket rig when lowered and transitions cleanly into the full optical viewfinder when raised (<code>PLAN.md</code> §7).</li><li><strong>Note on Rigged Photoreal Wildlife <code>.glb</code> Meshes &amp; Species Vocalizations (<code>Xeno-canto</code> / <code>Sketchfab</code> CC0/CC-BY):</strong></li><li>Stage 3 uses clean articulated PBR wildlife rigs (<code>CreatureRigBuilder</code>) so AI, perception, herding, and Stage 4 photography scoring work end-to-end immediately; photoreal rigged <code>.glb</code> meshes and species vocalizations remain scheduled for <strong>Stage 7 (Visual &amp; Blender 5.3 Art Pass)</strong> / <strong>Stage 8 (Content Expansion: 12–16 Species + Audio)</strong>.</li></ol>
+<hr data-hg="b21">
+<h2 data-hg="b22">5. Stage Gate — Awaiting Your Review &amp; Authorization</h2>
+<p data-hg="b23"><strong>Stage 3 (<code>Wildlife AI Foundation</code>) is complete and verified.</strong> Per <code>PLAN.md</code> §13 &amp; §23, work has <strong>STOPPED</strong> at this stage gate. Please review <code>docs/STAGE_3_REPORT.md</code> (and <code>docs/STAGE_3_REPORT.review.html</code>) and let me know:</p>
+<ol data-hg="b24"><li>Any adjustments or tuning you want on Stage 3's wildlife AI, perception, or species parameters;</li><li>Whether you wish to upload any optional Stage 4 viewfinder/UI assets first, or <strong>authorize proceeding to Stage 4 — Photography Core</strong>.</li></ol></div>
+  <aside><div id="items"></div><div class="empty" id="hint">
+    Click any block in the document to leave feedback on it.</div></aside>
+</main>
+<div id="toast"></div>
+<script>
+const CFG = {"target": "STAGE_3_REPORT.md", "sidecar": "STAGE_3_REPORT.review.md", "round": 1, "blocks": [{"id": "b1", "text": "WILD FRAME \u2014 Stage 3 Completion Report (`0.4.0-stage3`)"}, {"id": "b2", "text": "**Stage:** Stage 3 \u2014 Wildlife AI Foundation (`PLAN.md` \u00a74, \u00a78.3, \u00a713, \u00a720, \u00a722, \u00a723) **Engine & Addons:** Godot `4.7.2-stable` (`Forward+`), `LimboAI v1.8.1`, `Terrain3D v1.1.0-stable`, `Phantom Camera v0.12.1.1` **Branch:** `arena/77fe31a4-wild-frame-02` **Verification Verdict:** **PASS (`262 / 262` headless assertions, `50` `.gd` files with `0` convention violations, `0` warnings, `0` errors, `0` RID/Object leaks, `0.248 ms/frame` for `68` active wildlife agents)**"}, {"id": "b3", "text": ""}, {"id": "b4", "text": "1. Stage 3 Acceptance Criteria Matrix (`PLAN.md` \u00a713 Stage 3)"}, {"id": "b5", "text": "| # | `PLAN.md` Stage 3 Requirement | Implementation | Headless Verification Evidence | | :- | :--- | :--- | :--- | | **1** | **Data-driven `SpeciesResource` + `Creature` + `LimboAI` BT/HSM (`Calm \u2192 Curious \u2192 Suspicious \u2192 Alert \u2192 Flee`)** | `data/wildlife/{species_resource,species_catalog}.gd`, `wildlife/creature.gd`, `wildlife/ai/creature_alert_hsm.gd` (`LimboHSM`), `wildlife/ai/creature_bt_builder.gd` (`BehaviorTree` + `BTPlayer`), and `wildlife/ai/tasks/*.gd` (`BTCondAlertState`, `BTActFleeThreat`, `BTActVigilanceScan`, `BTActInvestigate`, `BTActEcologicalUtility`). | Verified full 5-state escalation (`Calm \u2192 Curious \u2192 Suspicious \u2192 Alert \u2192 Flee`), `Signals.wildlife_alerted` emission, `BTDynamicSelector` preemption, and post-flee cooldown de-escalation back to `Calm`. | | **2** | **Multi-modal perception (`sight` FOV/range/LOS/player stance & speed, `sound` via `Signals.noise_emitted`, `wind/smell`, approach direction, `trust_score`)** | `wildlife/perception/wildlife_perception.gd` + `GameClock` wind/weather state (`core/game_clock.gd`) + `Signals.wind_changed` (`core/signals.gd`). | Verified sprint vs crouch (`>3\u00d7` sight delta), blind-spot FOV rejection, 3D physics raycast cover occlusion (`LAYER_TERRAIN \\| LAYER_ENVIRONMENT_STATIC`), night/fog sight reduction, rain acoustic masking, upwind vs downwind scent plume, and `trust_score` habituation/spook memory. | | **3** | **4 flagship testbed species (`roe_deer`, `red_fox`, `european_hare`, `grey_heron`) with ecological & reactive behaviors** | `SpeciesCatalog` + `CreatureRigBuilder` (`wildlife/visuals/creature_rig_builder.gd`) articulated PBR quadrupeds & winged heron on `LAYER_WILDLIFE \\| LAYER_PHOTO_SUBJECT`. | Verified **Roe Deer** grazing/herding + alarm propagation, **Red Fox** nocturnal stalking + curious investigation approach, **European Hare** zig-zag jinking bolt evasion, and **Grey Heron** wetland fish-stalking + airborne flight takeoff. | | **4** | **Day/night circadian activity curves, Reynolds boids herding/flocking & biome-aware `WildlifeSpawnManager`** | `wildlife/flocking/boids_steering.gd` (`BoidsSteering`), `wildlife/spawning/wildlife_spawn_manager.gd` (`16\u00d716` cell streamer + 3-tier AI LOD + binocular `Signals.wildlife_observed`), and `core/bootstrap/stage3_wildlife_main.{tscn,gd}`. | Verified circadian curves across `dawn`/`day`/`dusk`/`night`, Reynolds separation/alignment/cohesion, conspecific herd alarm propagation, wetland-weighted heron spawning, hysteresis cell despawning, binocular identification on `PlayerHud`, and **`0.248 ms / physics frame`** for `68` active agents. | | **5** | **Absence of fixed repetitive behavior loops** | `Creature.compute_ecological_utility_scores()` combines physiological drives (`hunger`, `thirst`, `fatigue`), circadian phase multipliers, social mate presence, seeded jitter, and 2-step recency cooldown penalties (`-0.34` / `-0.16`). | Simulated all 4 species across full `dawn \u2192 day \u2192 dusk \u2192 night` cycles (`440` AI ticks/species) and verified `>= 3` distinct ecological behaviors per species with **zero fixed `A-B-A-B-A-B` repetitive loops**. |"}, {"id": "b6", "text": ""}, {"id": "b7", "text": "2. Architecture & Domain Isolation Highlights"}, {"id": "b8", "text": "**Strict Zero-Coupling Domain Boundaries (`wf-godot-conventions`):** `wildlife/` imports **zero** scripts from `player/`, `world/`, `ui/`, `audio/`, or `photography/`. Cross-domain interactions occur strictly via `Signals` (`player_heading_changed`, `player_state_changed`, `noise_emitted`, `equipment_changed`, `wildlife_alerted`, `wildlife_observed`), `GameClock`, `ReserveLayout` (`data/`), and the `&\"terrain_3d_provider\"` scene group. Verified automatically across all `50` project `.gd` files (`0` violations). **Verified `LimboAI v1.8.1` GDExtension Runtime Integration:** `CreatureAlertHsm` subclasses `LimboHSM` (`MANUAL` tick mode) with `5` named `LimboState` children and hysteresis de-escalation + `3.2 s` flee commitment so animals never flicker between states. `CreatureBtBuilder` constructs a live `BehaviorTree` rooted in `BTDynamicSelector`: reactive branches (`FleeBranch` > `AlertVigilanceBranch` > `InvestigateBranch`) preempt `EcologicalUtilityBrain` the instant Blackboard `&\"alert_state\"` escalates. Caught and fixed two subtle `LimboAI` C++ runtime requirements during headless testing: Calling `bt_player.set_scene_root_hint(self)` before `add_child(bt_player)` when instantiating `BTPlayer` procedurally (`owner == null`). Marking `BTCondAlertState.allowed_states` with `@export` (`PROPERTY_USAGE_STORAGE`) so `BehaviorTree::instantiate()` clones task configuration onto runtime `BTTask` instances. **Stage 4 Photography Readiness (`LAYER_PHOTO_SUBJECT`):** Every `Creature` registers on `AppConfig.LAYER_WILDLIFE | AppConfig.LAYER_PHOTO_SUBJECT` with a proportional `CapsuleShape3D` (`SubjectCapsule`), `&\"species_id\"` metadata, `current_behavior_tag`, and `alert_hsm.current_alert_id` ready for Stage 4's camera autofocus raycast, framing box, pose/behavior multiplier, and EXIF sidecar evaluator."}, {"id": "b9", "text": ""}, {"id": "b10", "text": "3. Verification & Benchmark Log"}, {"id": "b11", "text": "Executed via `./scripts/run_tests.sh`:"}, {"id": "b12", "text": "[1/4] Checking GDScript conventions... [OK] GDScript conventions verified (50 project .gd file(s), 0 violations). [2/4] Using Godot binary: 4.7.2.stable.custom_build [3/4] Running headless main scene smoke test... [Stage3WildlifeMain] 4x4 km reserve + wildlife AI booted cleanly under Godot 4.7.2-stable (custom_build). [4/4] Running headless unit & addon verification suite... === WILD FRAME Headless Test Runner === Engine: Godot 4.7.2-stable (custom_build) (headless) -- Running res://tests/test_stage0_foundations.gd -- Running res://tests/test_stage1_fp_core.gd -- Running res://tests/test_stage2_world_terrain.gd -- Running res://tests/test_stage3_wildlife_ai.gd [Perf] WildlifeSpawnManager (68 active agents): 0.248 ms / physics frame [PASSED] All 262 assertion(s) across 4 suite(s) succeeded."}, {"id": "b13", "text": "**Assertion Breakdown:** Stage 0 (`54`) + Stage 1 (`78`) + Stage 2 (`61`) + Stage 3 (`69`) = **`262 / 262` passed**. **Stderr / Leaks:** `0` script errors, `0` engine warnings, `0` orphaned nodes/RIDs at exit."}, {"id": "b14", "text": ""}, {"id": "b15", "text": "4. Pre-Stage 4 (`Photography Core`) 4B Asset Readiness & Reminder"}, {"id": "b16", "text": "Per your standing **Pre-Stage 4B Asset Reminder** rule (`ASSET_AUDIT_REPORT.md` \u00a77 mapped to canonical `PLAN.md` \u00a713 **Stage 4 \u2014 Photography Core**):"}, {"id": "b17", "text": "Already 100% Ready in Workspace (No Upload Required to Start Stage 4)"}, {"id": "b18", "text": "**Camera & Optics Foley Audio (`48 kHz` Mono `16-bit PCM` `.wav`):** Already audited, DSP-normalized, and stored in `Freesound - Sound and audio/equipment sounds/` (mechanical shutter click, burst shutter, autofocus confirmation beep/motor, lens zoom ring, exposure dial click, camera raise/lower cloth rustle). **Viewfinder & Telemetry Typography (`SIL OFL 1.1`):** `Inter-Regular.ttf`, `Inter-Medium.ttf`, and `JetBrainsMono-Regular.ttf` (`1/1000 s \u00b7 f/2.8 \u00b7 ISO 400 \u00b7 +0.3 EV` tabular figures) are already imported in `ui/fonts/` and wired into `ui/theme/wf_theme.tres`."}, {"id": "b19", "text": "Optional 4B Assets You May Provide Before Stage 4 (Or Let Us Author Clean Procedural SVGs)"}, {"id": "b20", "text": "**Viewfinder & Photo-Rating Vector Icons (`.svg`):** *Items:* AF point brackets, metering mode indicator (`matrix`/`spot`/`center`), histogram toggle, battery/SD card indicator, and Bronze/Silver/Gold/Diamond photo-score badges (`Lucide` ISC / `Tabler` MIT / `Kenney` CC0). *Fallback if not uploaded:* Just as in Stage 2 (`ui/icons/map/*.svg`), we can author crisp, monochrome `1.75px`-stroke SVGs directly in `ui/icons/camera/` following `unslop` quiet-chrome rules with zero external dependency. **Optional First-Person Camera Body / Lens Viewmodel (`.glb`):** *Fallback if not uploaded:* `PlayerEquipmentRig` already provides a weighted camera/telephoto socket rig when lowered and transitions cleanly into the full optical viewfinder when raised (`PLAN.md` \u00a77). **Note on Rigged Photoreal Wildlife `.glb` Meshes & Species Vocalizations (`Xeno-canto` / `Sketchfab` CC0/CC-BY):** Stage 3 uses clean articulated PBR wildlife rigs (`CreatureRigBuilder`) so AI, perception, herding, and Stage 4 photography scoring work end-to-end immediately; photoreal rigged `.glb` meshes and species vocalizations remain scheduled for **Stage 7 (Visual & Blender 5.3 Art Pass)** / **Stage 8 (Content Expansion: 12\u201316 Species + Audio)**."}, {"id": "b21", "text": ""}, {"id": "b22", "text": "5. Stage Gate \u2014 Awaiting Your Review & Authorization"}, {"id": "b23", "text": "**Stage 3 (`Wildlife AI Foundation`) is complete and verified.** Per `PLAN.md` \u00a713 & \u00a723, work has **STOPPED** at this stage gate. Please review `docs/STAGE_3_REPORT.md` (and `docs/STAGE_3_REPORT.review.html`) and let me know:"}, {"id": "b24", "text": "Any adjustments or tuning you want on Stage 3's wildlife AI, perception, or species parameters; Whether you wish to upload any optional Stage 4 viewfinder/UI assets first, or **authorize proceeding to Stage 4 \u2014 Photography Core**."}]};
+const KEY = "human-gate:" + CFG.target;
+const SEV = ["BLOCKER","MAJOR","MINOR","NIT","EDIT"];
+let state = { reviewer:"", items:[], note:"" };
+
+try { const saved = localStorage.getItem(KEY); if (saved) state = JSON.parse(saved); }
+catch (e) { /* private mode or corrupt entry — start clean */ }
+
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} };
+const blockText = id => (CFG.blocks.find(b => b.id === id) || {}).text || "";
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("on");
+  setTimeout(() => el.classList.remove("on"), 1600);
+}
+
+function render() {
+  const wrap = document.getElementById("items");
+  wrap.innerHTML = "";
+  document.querySelectorAll("#doc [data-hg]").forEach(el => el.classList.remove("tagged"));
+
+  state.items.forEach((item, i) => {
+    const node = document.getElementById("doc").querySelector('[data-hg="'+item.block+'"]');
+    if (node) node.classList.add("tagged");
+
+    const box = document.createElement("div");
+    box.className = "item";
+
+    const row = document.createElement("div");
+    row.className = "row";
+    const sel = document.createElement("select");
+    SEV.forEach(s => {
+      const opt = document.createElement("option");
+      opt.value = s; opt.textContent = s;
+      if (s === item.severity) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    sel.className = "sev-" + item.severity;
+    sel.onchange = () => { item.severity = sel.value; save(); render(); };
+    const blk = document.createElement("span");
+    blk.className = "blk"; blk.textContent = item.block;
+    blk.onclick = () => node && node.scrollIntoView({behavior:"smooth", block:"center"});
+    const del = document.createElement("button");
+    del.textContent = "×"; del.title = "remove";
+    del.onclick = () => { state.items.splice(i,1); save(); render(); };
+    row.append(sel, blk, del);
+    box.appendChild(row);
+
+    if (item.quote) {
+      const q = document.createElement("blockquote");
+      q.textContent = item.quote;
+      box.appendChild(q);
+    }
+
+    if (item.severity === "EDIT") {
+      const before = document.createElement("textarea");
+      before.placeholder = "before (exact current text)";
+      before.value = item.before || "";
+      before.oninput = () => { item.before = before.value; save(); };
+      const after = document.createElement("textarea");
+      after.placeholder = "after (your exact replacement — carried across verbatim)";
+      after.value = item.after || "";
+      after.oninput = () => { item.after = after.value; save(); };
+      box.append(before, after);
+    } else {
+      const body = document.createElement("textarea");
+      body.placeholder = "what needs to change, and why";
+      body.value = item.feedback || "";
+      body.oninput = () => { item.feedback = body.value; save(); update(); };
+      box.appendChild(body);
+    }
+    wrap.appendChild(box);
+  });
+
+  const noteBox = document.createElement("div");
+  noteBox.className = "item";
+  const noteLabel = document.createElement("div");
+  noteLabel.className = "row"; noteLabel.innerHTML = "<span class='blk'>OVERALL NOTE</span>";
+  const note = document.createElement("textarea");
+  note.placeholder = "unanchored commentary (optional)";
+  note.value = state.note || "";
+  note.oninput = () => { state.note = note.value; save(); };
+  noteBox.append(noteLabel, note);
+  wrap.appendChild(noteBox);
+
+  document.getElementById("hint").style.display = state.items.length ? "none" : "block";
+  update();
+}
+
+function update() {
+  const tally = {};
+  state.items.forEach(i => { tally[i.severity] = (tally[i.severity]||0) + 1; });
+  const parts = SEV.filter(s => tally[s]).map(s => tally[s] + " " + s);
+  document.getElementById("counts").textContent =
+    parts.length ? parts.join(" · ") : "no feedback yet";
+}
+
+function addItem(blockId, quote) {
+  state.items.push({ block:blockId, severity:"MINOR", quote:quote||"", feedback:"",
+                     before:"", after:"" });
+  save(); render();
+  const boxes = document.querySelectorAll("#items .item textarea");
+  if (boxes.length) boxes[boxes.length - 2] && boxes[boxes.length - 2].focus();
+}
+
+document.getElementById("doc").addEventListener("click", event => {
+  if (event.target.closest("a")) return;
+  const node = event.target.closest("[data-hg]");
+  if (!node) return;
+  const picked = String(window.getSelection());
+  addItem(node.getAttribute("data-hg"), picked.trim() || "");
+});
+
+document.getElementById("reviewer").oninput = e => { state.reviewer = e.target.value; save(); };
+document.getElementById("add-note").onclick = () => {
+  document.querySelector("#items .item:last-child textarea").focus();
+};
+
+function sidecar() {
+  const lines = [];
+  lines.push("# Review feedback: " + CFG.target);
+  lines.push("<!-- human-gate:v1 target=" + CFG.target + " round=" + CFG.round + " -->");
+  lines.push("");
+  lines.push("reviewer: " + (state.reviewer || ""));
+  lines.push("");
+  state.items.forEach(item => {
+    lines.push("## " + item.severity + " " + item.block);
+    if (item.quote) {
+      String(item.quote).split("\n").forEach(l => lines.push("> " + l));
+    }
+    if (item.severity === "EDIT") {
+      lines.push("- before: " + (item.before || ""));
+      lines.push("+ after: " + (item.after || ""));
+      if (item.feedback) lines.push(item.feedback);
+    } else if (item.feedback) {
+      lines.push(item.feedback);
+    }
+    lines.push("");
+  });
+  if (state.note && state.note.trim()) {
+    lines.push("## NOTE");
+    lines.push(state.note.trim());
+    lines.push("");
+  }
+  return lines.join("\n");
+}
+
+document.getElementById("copy").onclick = async () => {
+  const text = sidecar();
+  try { await navigator.clipboard.writeText(text); toast("Copied — paste into " + CFG.sidecar); }
+  catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove();
+    toast("Copied — paste into " + CFG.sidecar);
+  }
+};
+
+document.getElementById("export").onclick = () => {
+  const blob = new Blob([sidecar()], {type:"text/markdown"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = CFG.sidecar.split("/").pop();
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("Saved — move it next to the artifact as " + CFG.sidecar);
+};
+
+document.getElementById("reviewer").value = state.reviewer || "";
+render();
+</script>
+</body>
+</html>
