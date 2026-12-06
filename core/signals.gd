@@ -7,9 +7,18 @@ signal day_phase_changed(new_phase: StringName, hour_24: float)
 signal weather_changed(weather_id: StringName, intensity: float)
 signal region_entered(region_id: StringName, world_position: Vector3)
 
-# Player presence, movement & acoustics
+# Player presence, movement, stamina & acoustics
+signal player_state_changed(previous_state: StringName, new_state: StringName)
+signal player_stamina_changed(current_stamina: float, max_stamina: float, is_exhausted: bool)
+signal player_noise_level_changed(ambient_loudness: float, stance_id: StringName, surface_id: StringName)
+signal footstep_triggered(world_position: Vector3, surface_id: StringName, gait_id: StringName, loudness: float)
 signal noise_emitted(world_position: Vector3, loudness: float, source_tag: StringName)
 signal equipment_changed(equipment_id: StringName, is_raised: bool)
+signal tripod_state_changed(is_deployed: bool, world_position: Vector3)
+signal breath_hold_changed(is_holding: bool, remaining_ratio: float)
+signal interaction_prompt_changed(prompt_text: String, target_id: StringName, can_interact: bool)
+signal interaction_performed(target_id: StringName, interaction_kind: StringName, world_position: Vector3)
+signal player_heading_changed(yaw_degrees: float, world_position: Vector3)
 
 # Wildlife perception & AI
 signal wildlife_alerted(creature_id: int, species_id: StringName, alert_state: StringName, world_position: Vector3)

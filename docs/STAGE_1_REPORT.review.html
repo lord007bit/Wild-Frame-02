@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review — STAGE_1_REPORT.md</title>
+<style>
+:root {
+  --bg:#fdfcfa; --surface:#fff; --border:#e4e2db; --text:#1b1a16; --muted:#6b6862;
+  --accent:#295fcc; --blocker:#b3261e; --major:#a45c00; --minor:#3d6b2e; --nit:#6b6862;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#16151a; --surface:#1e1d24; --border:#33313c; --text:#eceaf2;
+          --muted:#a5a1b0; --accent:#8ab0ff; --blocker:#ff8a80; --major:#f0b357;
+          --minor:#8fd07a; --nit:#a5a1b0; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.65 -apple-system,
+  BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; }
+header { position:sticky; top:0; z-index:20; display:flex; gap:12px; align-items:center;
+  flex-wrap:wrap; padding:10px 16px; background:var(--surface);
+  border-bottom:1px solid var(--border); }
+header h1 { font-size:15px; margin:0; font-weight:600; }
+header .sp { flex:1; }
+input, select, textarea, button { font:inherit; color:inherit; background:var(--surface);
+  border:1px solid var(--border); border-radius:6px; padding:5px 8px; }
+button { cursor:pointer; }
+button.primary { background:var(--accent); border-color:var(--accent); color:#fff;
+  font-weight:600; }
+#counts { font-size:13px; color:var(--muted); }
+main { display:grid; grid-template-columns:minmax(0,1fr) 380px; gap:0; align-items:start; }
+#doc { padding:32px 28px 120px; max-width:78ch; }
+#doc [data-hg] { position:relative; border-radius:6px; transition:background .12s; }
+#doc [data-hg]:hover { background:color-mix(in srgb, var(--accent) 7%, transparent); }
+#doc [data-hg].tagged { box-shadow:inset 3px 0 0 var(--accent); padding-left:10px; }
+#doc [data-hg].active { background:color-mix(in srgb, var(--accent) 14%, transparent); }
+#doc h1,#doc h2,#doc h3 { line-height:1.25; margin:1.5em 0 .5em; }
+#doc h2 { border-bottom:1px solid var(--border); padding-bottom:.2em; }
+#doc pre { background:color-mix(in srgb, var(--text) 6%, transparent); padding:12px 14px;
+  border-radius:8px; overflow-x:auto; }
+#doc code { font:.88em/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+#doc table { border-collapse:collapse; width:100%; }
+#doc th,#doc td { border:1px solid var(--border); padding:6px 10px; text-align:left; }
+#doc blockquote { margin:1em 0; padding:.1em 1em; border-left:3px solid var(--border);
+  color:var(--muted); }
+#doc img { max-width:100%; height:auto; }
+aside { position:sticky; top:53px; height:calc(100vh - 53px); overflow-y:auto;
+  border-left:1px solid var(--border); background:var(--surface); padding:14px; }
+.item { border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:10px; }
+.item .row { display:flex; gap:6px; align-items:center; margin-bottom:6px; }
+.item .row select { flex:0 0 auto; }
+.item .blk { font:12px ui-monospace,monospace; color:var(--muted); flex:1; }
+.item textarea { width:100%; min-height:64px; resize:vertical; }
+.item blockquote { margin:0 0 6px; padding:4px 8px; border-left:2px solid var(--accent);
+  font-size:13px; color:var(--muted); max-height:4.5em; overflow:hidden; }
+.sev-BLOCKER { color:var(--blocker); font-weight:700; }
+.sev-MAJOR { color:var(--major); font-weight:600; }
+.sev-MINOR { color:var(--minor); }
+.sev-NIT, .sev-EDIT, .sev-NOTE { color:var(--nit); }
+.empty { color:var(--muted); font-size:14px; padding:8px 4px; }
+#toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%);
+  background:var(--text); color:var(--bg); padding:9px 16px; border-radius:8px;
+  font-size:14px; opacity:0; pointer-events:none; transition:opacity .2s; }
+#toast.on { opacity:1; }
+@media (max-width:900px) {
+  main { grid-template-columns:1fr; }
+  aside { position:static; height:auto; border-left:0; border-top:1px solid var(--border); }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Review: STAGE_1_REPORT.md</h1>
+  <span id="counts">no feedback yet</span>
+  <span class="sp"></span>
+  <label>Reviewer <input id="reviewer" placeholder="your name" size="14"></label>
+  <button id="add-note">Overall note</button>
+  <button id="copy">Copy</button>
+  <button id="export" class="primary">Export feedback</button>
+</header>
+<main>
+  <div id="doc"><h1 data-hg="b1">WILD FRAME — Stage 1 Completion Report: First-Person Core &amp; Movement</h1>
+<p data-hg="b2"><strong>Date:</strong> 2026-12-05 <strong>Branch:</strong> <code>arena/77fe31a4-wild-frame-02</code> <strong>Stage:</strong> Stage 1 — First-Person Core &amp; Movement (<code>PLAN.md</code> §3, §9, §10, §13, §18, §23) <strong>Status:</strong> Verified Green — Awaiting Human-Gate Review &amp; Stage 2 Authorization</p>
+<hr data-hg="b3">
+<h2 data-hg="b4">1. Objectives &amp; What Was Built</h2>
+<ol data-hg="b5"><li><strong>8-State First-Person Controller (<code>res://player/</code>, <code>res://data/movement/</code>):</strong></li><li><code>PlayerStateMachine</code> (<code>player/player_state_machine.gd</code>): deterministic transitions across all 8 required states — <strong><code>idle</code></strong>, <strong><code>walk</code></strong> (<code>4.2 m/s</code>), <strong><code>sprint</code></strong> (<code>6.8 m/s</code>), <strong><code>crouch</code></strong> (<code>2.05 m/s</code>), <strong><code>careful</code></strong> (<code>1.65 m/s</code>), <strong><code>air</code></strong>, <strong><code>photo</code></strong> (<code>1.85 m/s</code>), and <strong><code>binoculars</code></strong> (<code>2.15 m/s</code>) — backed by tunable <code>PlayerMovementConfig</code> (<code>data/movement/default_movement_config.tres</code>).</li><li><code>PlayerController</code> (<code>player/player_controller.gd</code> + <code>player/player.tscn</code>): smooth ground/air acceleration, terrain-aware uphill speed scaling up to <code>max_slope_deg = 42°</code> (<code>floor_stop_on_slope = true</code>), steep cliff climb rejection (<code>&gt; 42°</code>), 5-ray ceiling headroom lock preventing uncrouch clipping inside low overhangs, and kinematic arc <strong>mantling</strong> (<code>0.38 m – 1.25 m</code> ledges with top-headroom verification).</li></ol>
+<ol data-hg="b6"><li><strong>Stamina, Breath-Hold Steadiness &amp; Accessibility (<code>player/player_stamina_breath.gd</code>, <code>core/app_config.gd</code>):</strong></li><li>Sprint stamina (<code>100</code> max, <code>18/s</code> drain) with exhaustion hysteresis (<code>is_exhausted</code> triggers at <code>0.0</code>, drops player cleanly to <code>walk</code>, and requires recovery to <code>25.0</code> before sprinting resumes).</li><li><strong>Hold-breath steadiness (<code>[Alt]</code> / <code>hold_breath</code>):</strong> up to <code>4.0 s</code> while aiming camera or binoculars, damping organic 2-harmonic Lissajous breathing sway by <strong>82%</strong> (<code>0.18×</code>) before auto-releasing cleanly.</li><li>Comfort &amp; accessibility flags (<code>PLAN.md</code> §18): <code>AppConfig.base_fov_deg</code> clamped to <code>[55°, 95°]</code> (runtime zoom <code>[18°, 95°]</code>), <code>head_bob_enabled</code>, <code>stamina_enabled</code>, and <code>reduced_motion</code>.</li></ol>
+<ol data-hg="b7"><li><strong>Ecological Noise Model, 7-Surface Detection, Decals &amp; Spatial Foley (<code>player/player_surface_noise.gd</code>, <code>data/surfaces/</code>, <code>audio/player_foley_controller.gd</code>):</strong></li><li><code>SurfaceCatalog</code> &amp; <code>SurfaceAcousticProfile</code> model all <strong>7 canonical reserve substrates</strong>: <code>grass</code>, <code>leaves</code>, <code>gravel</code>, <code>rock</code>, <code>mud</code>, <code>water_shallow</code> (via <code>Area3D</code> wading sensor on <code>LAYER_WATER</code>), and <code>wood</code>.</li><li>Encodes real ecological acoustics (<code>PLAN.md</code> §3.1): crouch-walking through shallow stream water is near-silent (<code>~0.05</code>), walking on meadow grass is moderate (<code>~0.36</code>), and sprinting across dry leaf litter emits high wildlife-alert loudness (<code>~1.17</code> via <code>Signals.noise_emitted</code>).</li><li>Places pooled subtle footprint decals (<code>16</code>-slot zero-GC ring buffer aligned to ground normals) on soft substrates (<code>grass</code>, <code>leaves</code>, <code>mud</code>, <code>water_shallow</code>).</li><li><code>PlayerFoleyController</code> (<code>audio/player_foley_controller.gd</code>) routes 4 spatial <code>AudioStreamPlayer3D</code> voices to the <strong><code>Equipment</code></strong> bus (<code>SFX</code> sub-bus, never <code>Master</code>), slicing random <code>0.40 s</code> single steps with <code>0.94–1.06</code> pitch variation across the 7 imported Mono <code>48 kHz</code> <code>16-bit PCM</code> <code>.wav</code> banks plus strap rustle, binoculars focus, tripod latch, and breath-hold <code>.wav</code> cues.</li></ol>
+<ol data-hg="b8"><li><strong>Camera Rig, Wall-Safe Peek Lean, Equipment Socket &amp; Context Interaction (<code>player/player_camera_rig.gd</code>, <code>player/player_equipment_rig.gd</code>, <code>player/player_interactor.gd</code>, <code>world/props/interactable_prop.gd</code>):</strong></li><li><code>PlayerCameraRig</code>: crouch eye-height smoothing (<code>1.64 m &lt;-&gt; 1.00 m</code>), speed-scaled head-bob (automatically suppressed when raising optics or via <code>head_bob_enabled</code>), spring landing dip, strafe look-ahead roll, wall-raycast-clamped peek lean (<code>[Q]</code>/<code>[Z]</code>, <code>0.26 m</code> safety margin so camera never clips into trunks/walls), and <code>PhantomCameraHost</code>.</li><li><code>PlayerEquipmentRig</code>: shared forward equipment socket (<code>camera</code> vs <code>binoculars</code>) with under-damped spring transition (<code>~2%</code> weighted overshoot settle, <code>FOV 68° -&gt; 38°</code> camera stub / <code>20°</code> binoculars) plus grounded deployable <strong>tripod</strong> (<code>[T]</code>, eliminates handheld sway and auto-packs if player walks <code>&gt; 1.15 m</code> away).</li><li><code>PlayerInteractor</code> + <code>InteractableProp</code>: <code>2.6 m</code> eye-line raycast on <code>LAYER_INTERACTABLE</code> driving <code>[E]</code> context prompts and <code>Signals.interaction_performed</code>.</li></ol>
+<ol data-hg="b9"><li><strong>Quiet-Chrome HUD (<code>ui/theme/wf_theme.tres</code>, <code>ui/hud/player_hud.tscn</code> — <code>unslop</code> Craft Pass):</strong></li><li>Adapted using <code>unslop</code> principles (<em>CC-BY-4.0: Damir Sokolovsky / @heydamir</em>):</li><li><strong>Product:</strong> Field HUD for a first-person wildlife photographer tracking animals across a temperate reserve.</li><li><strong>Character:</strong> <code>calm, optical, exact</code></li><li><strong>World:</strong> Anodized magnesium camera bodies, matte glass, damp pine needles (<code>#111412</code> -&gt; <code>#1B201E</code> neutral ramp, <code>9%</code> hairline borders, <code>#D69A43</code> single optical amber accent).</li><li><strong>Moments:</strong> Etched thin optical framing guide and tabular lens/binocular readout (<code>105 mm · f/4.0 · 1/1000 s · ISO 400</code>) appearing only when optics raise over the living scene.</li><li><strong>Signature:</strong> <code>4 px</code> hair-bars (<code>Stamina</code>, <code>Noise</code>, <code>Steady</code>) on a strict <code>4 px</code> spacing grid (<code>8 / 12 / 24 px</code>), sentence-case status (<code>Walking · Meadow grass</code>), neutral <code>[E]</code> keycap, zero emojis, zero glows, zero gradients.</li></ol>
+<ol data-hg="b10"><li><strong>Stage 1 Proving Ground (<code>core/bootstrap/stage1_test_arena.tscn</code>):</strong></li><li><code>80m × 80m</code> lit AgX outdoor arena assembling all 7 surface strips, <code>18°</code> &amp; <code>32°</code> walkable ramps, <code>52°</code> impassable cliff face, <code>1.34 m</code> crouch overhang tunnel, <code>0.72 m</code> mantleable ledge, <code>1.90 m</code> high wall, lean-clip pillar, CC0 Kenney <code>.glb</code> nature props, and interactive <code>TrailInfoBoard</code>.</li></ol>
+<hr data-hg="b11">
+<h2 data-hg="b12">2. Bugs Caught &amp; Resolved During Live Godot <code>4.7.2-stable</code> Verification</h2>
+<ol data-hg="b13"><li><strong>Flat-Floor <code>velocity.y == 0</code> Contact Alternation (<code>player/player_controller.gd</code>):</strong> Initial <code>elif velocity.y &lt; 0.0</code> skipped downward floor stickiness on frames immediately after <code>move_and_slide()</code> zeroed <code>velocity.y</code> on flat ground, causing <code>is_on_floor()</code> to alternate <code>true/false</code> every other tick. Fixed to <code>elif velocity.y &lt;= 0.0: velocity.y = -0.50</code> — continuous 100% floor lock.</li><li><strong>Stamina <code>1.0</code> Micro-Stutter Threshold (<code>player/player_stamina_breath.gd</code>):</strong> <code>can_sprint()</code> checked <code>current_stamina &gt; 1.0</code> while exhaustion triggered at <code>&lt;= 0.05</code>, causing sprint to drop at <code>1.0</code> before setting <code>is_exhausted</code>. Aligned <code>can_sprint()</code> to <code>current_stamina &gt; 0.0</code> so sprint drains smoothly to <code>0.0</code> and latches <code>is_exhausted</code> cleanly until <code>25.0</code>.</li><li><strong>Zero-Leak <code>ObjectDB</code> &amp; <code>AudioServer</code> Teardown (<code>data/surfaces/surface_catalog.gd</code>, <code>audio/player_foley_controller.gd</code>):</strong> Replaced static <code>Resource</code> instances in <code>SurfaceCatalog</code> with pure value dictionaries and added explicit voice stop/stream release in <code>PlayerFoleyController._exit_tree()</code>, eliminating all <code>ObjectDB</code> / <code>AudioStreamPlaybackWAV</code> exit warnings (<code>stderr</code> is completely empty).</li></ol>
+<hr data-hg="b14">
+<h2 data-hg="b15">3. Verification Evidence</h2>
+<p data-hg="b16">Ran <code>./scripts/run_tests.sh</code> under <strong>Godot <code>4.7.2-stable</code></strong> (<code>exit_code: 0</code>, <strong><code>stderr</code> completely empty — 0 errors, 0 warnings, 0 leaks</strong>):</p>
+<pre data-hg="b17"><code>[1/4] Checking GDScript conventions...
+[OK] GDScript conventions verified (22 project .gd file(s), 0 violations).
+[2/4] Using Godot binary: 4.7.2.stable.custom_build
+... [ DONE ] first_scan_filesystem / loading_editor_layout
+[3/4] Running headless main scene smoke test...
+Godot Engine v4.7.2.stable.custom_build - https://godotengine.org
+[Stage1TestArena] First-person arena booted cleanly under Godot 4.7.2-stable (custom_build).
+[4/4] Running headless unit &amp; addon verification suite...
+=== WILD FRAME Headless Test Runner ===
+Engine: Godot 4.7.2-stable (custom_build) (headless)
+-- Running res://tests/test_stage0_foundations.gd
+-- Running res://tests/test_stage1_fp_core.gd
+
+[PASSED] All 132 assertion(s) across 2 suite(s) succeeded.</code></pre>
+<hr data-hg="b18">
+<h2 data-hg="b19">4. Known Limitations (Honest Scope Accounting)</h2>
+<ol data-hg="b20"><li><strong>Blockout Equipment Geometry:</strong> Camera, telephoto barrel, binoculars, and deployed tripod use stylized-PBR procedural blockout meshes in Stage 1; custom Blender 5.3 rigged arms &amp; hero equipment models are scheduled for Stage 7 (<code>PLAN.md</code> §8.2, §13).</li><li><strong>Surface Sampling Hook for <code>Terrain3D</code>:</strong> <code>PlayerSurfaceNoise</code> currently resolves <code>surface_id</code> from collider metadata + <code>LAYER_WATER</code> <code>Area3D</code> overlaps; Stage 2 adds splat-weight sampling directly from the live <code>Terrain3D</code> storage map alongside prop metadata.</li><li><strong>Headless Container Display:</strong> Interactive visual viewport inspection requires a local GPU/workstation display; all movement kinematics, raycasts, slopes, anti-clipping guards, audio routing, and HUD state transitions are verified deterministically via multi-frame <code>PhysicsServer3D</code> simulation (<code>test_stage1_fp_core.gd</code>).</li></ol>
+<hr data-hg="b21">
+<h2 data-hg="b22">5. Stage 1 Acceptance Checklist (<code>PLAN.md</code> §23)</h2>
+<ul data-hg="b23"><li>[x] <strong>State-machine controller</strong> (<code>Idle</code>, <code>Walk</code>, <code>Sprint</code>, <code>Crouch</code>, <code>Careful</code>, <code>Air</code>, <code>Photo</code>, <code>Binoculars</code>) verified across all 8 states (<code>test_stage1_fp_core.gd</code>).</li><li>[x] <strong>Terrain-aware slopes (<code>&lt;= 42°</code> climb + slope-hold, <code>52°</code> cliff rejection), head-bob (suppressed in optics), stamina &amp; <code>~4s</code> breath-hold steadiness</strong> verified, plus ceiling-crouch, mantle (<code>0.72 m</code>), and wall-lean anti-clipping guards.</li><li>[x] <strong>Noise model emits ecologically scaled values</strong> (<code>crouch in stream &lt; walk on grass &lt; sprint in dry leaves</code>) via <code>Signals.noise_emitted</code>.</li><li>[x] <strong>Footsteps vary across all 7 surface materials</strong> (<code>grass</code>, <code>leaves</code>, <code>gravel</code>, <code>rock</code>, <code>mud</code>, <code>water_shallow</code>, <code>wood</code>) using the 7 Mono <code>48 kHz</code> <code>.wav</code> banks on the <code>Equipment</code> bus + soft-ground footprint decals.</li><li>[x] <strong>Equipment raise/lower</strong> (<code>camera</code>, <code>binoculars</code> shared socket with weighted spring overshoot + deployable <code>tripod</code>) &amp; <strong>context interaction</strong> (<code>[E]</code> on <code>TrailInfoBoard</code>) verified.</li><li>[x] <strong>HUD theme (<code>wf_theme.tres</code> + <code>PlayerHud</code>)</strong> implemented with quiet chrome and <code>unslop</code> principles (CC-BY-4.0 attribution preserved).</li></ul>
+<hr data-hg="b24">
+<h2 data-hg="b25">6. Pre-Stage 2 Pending Asset Reminder (4B Schedule Check)</h2>
+<p data-hg="b26">Before starting <strong>Stage 2 — Large World &amp; Terrain (<code>PLAN.md</code> §13 &amp; §23: Terrain3D heightmap + 8 biome masks, vegetation + LODs + impostors, lakes/rivers water shader, POIs, region streaming manager, GPS map skeleton)</strong>:</p>
+<ol data-hg="b27"><li><strong>Already Ready in Repository (No Upload Needed to Start Stage 2 Core Terrain/Water/Streaming):</strong></li><li>All <strong>8/8 4K HDRIs</strong>, <strong>15 seamless CC0/Fab 2K–4K PBR terrain/bark textures</strong>, <strong>Kenney Nature Kit (<code>329</code> <code>.glb</code>s)</strong>, <strong>English Oaks (<code>3_english_oak_set_quercus_robur_updated.glb</code>)</strong>, <strong>Nordic Cliff (<code>huge_nordic_coastal_cliff_vefkehbva_high.glb</code>)</strong>, <strong>Namaqualand Stones</strong>, <strong>Shrub 04</strong>, and <strong>Megascans rocks/ferns/deadfall</strong> are already audited and present.</li><li><strong>Optional / Upcoming 4B Assets to Provide Now if Desired (Otherwise Cleanly Greyboxed Until Stage 4 / Stage 7):</strong></li><li><strong>GPS Map &amp; HUD Line Icons (<code>SVG</code>, 1.5–2 px stroke, <code>Lucide</code>/<code>Tabler</code> MIT/ISC):</strong> compass/player arrow, POI markers (camp, observation tower, blind, overlook), and viewfinder icons (needed in Stage 2 GPS skeleton / mandatory by Stage 4 Viewfinder).</li><li><strong>UI &amp; Telemetry Fonts (<code>.ttf</code>/<code>.otf</code>, <code>OFL</code>):</strong> <code>Inter</code> or <code>Source Sans 3</code> (UI labels) + <code>JetBrains Mono</code> (coordinates &amp; camera telemetry — optional in Stage 2, mandatory by Stage 4).</li><li><strong>Architectural POI Props (<code>.glb</code>, optional early upload; planned for Stage 7):</strong> Ranger Camp cabin, Observation Tower, Lakeshore Blind, Timber Boardwalk (Stage 2 can use clean modular greybox structures until Stage 7).</li></ol></div>
+  <aside><div id="items"></div><div class="empty" id="hint">
+    Click any block in the document to leave feedback on it.</div></aside>
+</main>
+<div id="toast"></div>
+<script>
+const CFG = {"target": "STAGE_1_REPORT.md", "sidecar": "STAGE_1_REPORT.review.md", "round": 1, "blocks": [{"id": "b1", "text": "WILD FRAME \u2014 Stage 1 Completion Report: First-Person Core & Movement"}, {"id": "b2", "text": "**Date:** 2026-12-05 **Branch:** `arena/77fe31a4-wild-frame-02` **Stage:** Stage 1 \u2014 First-Person Core & Movement (`PLAN.md` \u00a73, \u00a79, \u00a710, \u00a713, \u00a718, \u00a723) **Status:** Verified Green \u2014 Awaiting Human-Gate Review & Stage 2 Authorization"}, {"id": "b3", "text": ""}, {"id": "b4", "text": "1. Objectives & What Was Built"}, {"id": "b5", "text": "**8-State First-Person Controller (`res://player/`, `res://data/movement/`):** `PlayerStateMachine` (`player/player_state_machine.gd`): deterministic transitions across all 8 required states \u2014 **`idle`**, **`walk`** (`4.2 m/s`), **`sprint`** (`6.8 m/s`), **`crouch`** (`2.05 m/s`), **`careful`** (`1.65 m/s`), **`air`**, **`photo`** (`1.85 m/s`), and **`binoculars`** (`2.15 m/s`) \u2014 backed by tunable `PlayerMovementConfig` (`data/movement/default_movement_config.tres`). `PlayerController` (`player/player_controller.gd` + `player/player.tscn`): smooth ground/air acceleration, terrain-aware uphill speed scaling up to `max_slope_deg = 42\u00b0` (`floor_stop_on_slope = true`), steep cliff climb rejection (`> 42\u00b0`), 5-ray ceiling headroom lock preventing uncrouch clipping inside low overhangs, and kinematic arc **mantling** (`0.38 m \u2013 1.25 m` ledges with top-headroom verification)."}, {"id": "b6", "text": "**Stamina, Breath-Hold Steadiness & Accessibility (`player/player_stamina_breath.gd`, `core/app_config.gd`):** Sprint stamina (`100` max, `18/s` drain) with exhaustion hysteresis (`is_exhausted` triggers at `0.0`, drops player cleanly to `walk`, and requires recovery to `25.0` before sprinting resumes). **Hold-breath steadiness (`[Alt]` / `hold_breath`):** up to `4.0 s` while aiming camera or binoculars, damping organic 2-harmonic Lissajous breathing sway by **82%** (`0.18\u00d7`) before auto-releasing cleanly. Comfort & accessibility flags (`PLAN.md` \u00a718): `AppConfig.base_fov_deg` clamped to `[55\u00b0, 95\u00b0]` (runtime zoom `[18\u00b0, 95\u00b0]`), `head_bob_enabled`, `stamina_enabled`, and `reduced_motion`."}, {"id": "b7", "text": "**Ecological Noise Model, 7-Surface Detection, Decals & Spatial Foley (`player/player_surface_noise.gd`, `data/surfaces/`, `audio/player_foley_controller.gd`):** `SurfaceCatalog` & `SurfaceAcousticProfile` model all **7 canonical reserve substrates**: `grass`, `leaves`, `gravel`, `rock`, `mud`, `water_shallow` (via `Area3D` wading sensor on `LAYER_WATER`), and `wood`. Encodes real ecological acoustics (`PLAN.md` \u00a73.1): crouch-walking through shallow stream water is near-silent (`~0.05`), walking on meadow grass is moderate (`~0.36`), and sprinting across dry leaf litter emits high wildlife-alert loudness (`~1.17` via `Signals.noise_emitted`). Places pooled subtle footprint decals (`16`-slot zero-GC ring buffer aligned to ground normals) on soft substrates (`grass`, `leaves`, `mud`, `water_shallow`). `PlayerFoleyController` (`audio/player_foley_controller.gd`) routes 4 spatial `AudioStreamPlayer3D` voices to the **`Equipment`** bus (`SFX` sub-bus, never `Master`), slicing random `0.40 s` single steps with `0.94\u20131.06` pitch variation across the 7 imported Mono `48 kHz` `16-bit PCM` `.wav` banks plus strap rustle, binoculars focus, tripod latch, and breath-hold `.wav` cues."}, {"id": "b8", "text": "**Camera Rig, Wall-Safe Peek Lean, Equipment Socket & Context Interaction (`player/player_camera_rig.gd`, `player/player_equipment_rig.gd`, `player/player_interactor.gd`, `world/props/interactable_prop.gd`):** `PlayerCameraRig`: crouch eye-height smoothing (`1.64 m <-> 1.00 m`), speed-scaled head-bob (automatically suppressed when raising optics or via `head_bob_enabled`), spring landing dip, strafe look-ahead roll, wall-raycast-clamped peek lean (`[Q]`/`[Z]`, `0.26 m` safety margin so camera never clips into trunks/walls), and `PhantomCameraHost`. `PlayerEquipmentRig`: shared forward equipment socket (`camera` vs `binoculars`) with under-damped spring transition (`~2%` weighted overshoot settle, `FOV 68\u00b0 -> 38\u00b0` camera stub / `20\u00b0` binoculars) plus grounded deployable **tripod** (`[T]`, eliminates handheld sway and auto-packs if player walks `> 1.15 m` away). `PlayerInteractor` + `InteractableProp`: `2.6 m` eye-line raycast on `LAYER_INTERACTABLE` driving `[E]` context prompts and `Signals.interaction_performed`."}, {"id": "b9", "text": "**Quiet-Chrome HUD (`ui/theme/wf_theme.tres`, `ui/hud/player_hud.tscn` \u2014 `unslop` Craft Pass):** Adapted using `unslop` principles (*CC-BY-4.0: Damir Sokolovsky / @heydamir*): **Product:** Field HUD for a first-person wildlife photographer tracking animals across a temperate reserve. **Character:** `calm, optical, exact` **World:** Anodized magnesium camera bodies, matte glass, damp pine needles (`#111412` -> `#1B201E` neutral ramp, `9%` hairline borders, `#D69A43` single optical amber accent). **Moments:** Etched thin optical framing guide and tabular lens/binocular readout (`105 mm \u00b7 f/4.0 \u00b7 1/1000 s \u00b7 ISO 400`) appearing only when optics raise over the living scene. **Signature:** `4 px` hair-bars (`Stamina`, `Noise`, `Steady`) on a strict `4 px` spacing grid (`8 / 12 / 24 px`), sentence-case status (`Walking \u00b7 Meadow grass`), neutral `[E]` keycap, zero emojis, zero glows, zero gradients."}, {"id": "b10", "text": "**Stage 1 Proving Ground (`core/bootstrap/stage1_test_arena.tscn`):** `80m \u00d7 80m` lit AgX outdoor arena assembling all 7 surface strips, `18\u00b0` & `32\u00b0` walkable ramps, `52\u00b0` impassable cliff face, `1.34 m` crouch overhang tunnel, `0.72 m` mantleable ledge, `1.90 m` high wall, lean-clip pillar, CC0 Kenney `.glb` nature props, and interactive `TrailInfoBoard`."}, {"id": "b11", "text": ""}, {"id": "b12", "text": "2. Bugs Caught & Resolved During Live Godot `4.7.2-stable` Verification"}, {"id": "b13", "text": "**Flat-Floor `velocity.y == 0` Contact Alternation (`player/player_controller.gd`):** Initial `elif velocity.y < 0.0` skipped downward floor stickiness on frames immediately after `move_and_slide()` zeroed `velocity.y` on flat ground, causing `is_on_floor()` to alternate `true/false` every other tick. Fixed to `elif velocity.y <= 0.0: velocity.y = -0.50` \u2014 continuous 100% floor lock. **Stamina `1.0` Micro-Stutter Threshold (`player/player_stamina_breath.gd`):** `can_sprint()` checked `current_stamina > 1.0` while exhaustion triggered at `<= 0.05`, causing sprint to drop at `1.0` before setting `is_exhausted`. Aligned `can_sprint()` to `current_stamina > 0.0` so sprint drains smoothly to `0.0` and latches `is_exhausted` cleanly until `25.0`. **Zero-Leak `ObjectDB` & `AudioServer` Teardown (`data/surfaces/surface_catalog.gd`, `audio/player_foley_controller.gd`):** Replaced static `Resource` instances in `SurfaceCatalog` with pure value dictionaries and added explicit voice stop/stream release in `PlayerFoleyController._exit_tree()`, eliminating all `ObjectDB` / `AudioStreamPlaybackWAV` exit warnings (`stderr` is completely empty)."}, {"id": "b14", "text": ""}, {"id": "b15", "text": "3. Verification Evidence"}, {"id": "b16", "text": "Ran `./scripts/run_tests.sh` under **Godot `4.7.2-stable`** (`exit_code: 0`, **`stderr` completely empty \u2014 0 errors, 0 warnings, 0 leaks**):"}, {"id": "b17", "text": "[1/4] Checking GDScript conventions... [OK] GDScript conventions verified (22 project .gd file(s), 0 violations). [2/4] Using Godot binary: 4.7.2.stable.custom_build ... [ DONE ] first_scan_filesystem / loading_editor_layout [3/4] Running headless main scene smoke test... Godot Engine v4.7.2.stable.custom_build - https://godotengine.org [Stage1TestArena] First-person arena booted cleanly under Godot 4.7.2-stable (custom_build). [4/4] Running headless unit & addon verification suite... === WILD FRAME Headless Test Runner === Engine: Godot 4.7.2-stable (custom_build) (headless) -- Running res://tests/test_stage0_foundations.gd -- Running res://tests/test_stage1_fp_core.gd [PASSED] All 132 assertion(s) across 2 suite(s) succeeded."}, {"id": "b18", "text": ""}, {"id": "b19", "text": "4. Known Limitations (Honest Scope Accounting)"}, {"id": "b20", "text": "**Blockout Equipment Geometry:** Camera, telephoto barrel, binoculars, and deployed tripod use stylized-PBR procedural blockout meshes in Stage 1; custom Blender 5.3 rigged arms & hero equipment models are scheduled for Stage 7 (`PLAN.md` \u00a78.2, \u00a713). **Surface Sampling Hook for `Terrain3D`:** `PlayerSurfaceNoise` currently resolves `surface_id` from collider metadata + `LAYER_WATER` `Area3D` overlaps; Stage 2 adds splat-weight sampling directly from the live `Terrain3D` storage map alongside prop metadata. **Headless Container Display:** Interactive visual viewport inspection requires a local GPU/workstation display; all movement kinematics, raycasts, slopes, anti-clipping guards, audio routing, and HUD state transitions are verified deterministically via multi-frame `PhysicsServer3D` simulation (`test_stage1_fp_core.gd`)."}, {"id": "b21", "text": ""}, {"id": "b22", "text": "5. Stage 1 Acceptance Checklist (`PLAN.md` \u00a723)"}, {"id": "b23", "text": "[x] **State-machine controller** (`Idle`, `Walk`, `Sprint`, `Crouch`, `Careful`, `Air`, `Photo`, `Binoculars`) verified across all 8 states (`test_stage1_fp_core.gd`). [x] **Terrain-aware slopes (`<= 42\u00b0` climb + slope-hold, `52\u00b0` cliff rejection), head-bob (suppressed in optics), stamina & `~4s` breath-hold steadiness** verified, plus ceiling-crouch, mantle (`0.72 m`), and wall-lean anti-clipping guards. [x] **Noise model emits ecologically scaled values** (`crouch in stream < walk on grass < sprint in dry leaves`) via `Signals.noise_emitted`. [x] **Footsteps vary across all 7 surface materials** (`grass`, `leaves`, `gravel`, `rock`, `mud`, `water_shallow`, `wood`) using the 7 Mono `48 kHz` `.wav` banks on the `Equipment` bus + soft-ground footprint decals. [x] **Equipment raise/lower** (`camera`, `binoculars` shared socket with weighted spring overshoot + deployable `tripod`) & **context interaction** (`[E]` on `TrailInfoBoard`) verified. [x] **HUD theme (`wf_theme.tres` + `PlayerHud`)** implemented with quiet chrome and `unslop` principles (CC-BY-4.0 attribution preserved)."}, {"id": "b24", "text": ""}, {"id": "b25", "text": "6. Pre-Stage 2 Pending Asset Reminder (4B Schedule Check)"}, {"id": "b26", "text": "Before starting **Stage 2 \u2014 Large World & Terrain (`PLAN.md` \u00a713 & \u00a723: Terrain3D heightmap + 8 biome masks, vegetation + LODs + impostors, lakes/rivers water shader, POIs, region streaming manager, GPS map skeleton)**:"}, {"id": "b27", "text": "**Already Ready in Repository (No Upload Needed to Start Stage 2 Core Terrain/Water/Streaming):** All **8/8 4K HDRIs**, **15 seamless CC0/Fab 2K\u20134K PBR terrain/bark textures**, **Kenney Nature Kit (`329` `.glb`s)**, **English Oaks (`3_english_oak_set_quercus_robur_updated.glb`)**, **Nordic Cliff (`huge_nordic_coastal_cliff_vefkehbva_high.glb`)**, **Namaqualand Stones**, **Shrub 04**, and **Megascans rocks/ferns/deadfall** are already audited and present. **Optional / Upcoming 4B Assets to Provide Now if Desired (Otherwise Cleanly Greyboxed Until Stage 4 / Stage 7):** **GPS Map & HUD Line Icons (`SVG`, 1.5\u20132 px stroke, `Lucide`/`Tabler` MIT/ISC):** compass/player arrow, POI markers (camp, observation tower, blind, overlook), and viewfinder icons (needed in Stage 2 GPS skeleton / mandatory by Stage 4 Viewfinder). **UI & Telemetry Fonts (`.ttf`/`.otf`, `OFL`):** `Inter` or `Source Sans 3` (UI labels) + `JetBrains Mono` (coordinates & camera telemetry \u2014 optional in Stage 2, mandatory by Stage 4). **Architectural POI Props (`.glb`, optional early upload; planned for Stage 7):** Ranger Camp cabin, Observation Tower, Lakeshore Blind, Timber Boardwalk (Stage 2 can use clean modular greybox structures until Stage 7)."}]};
+const KEY = "human-gate:" + CFG.target;
+const SEV = ["BLOCKER","MAJOR","MINOR","NIT","EDIT"];
+let state = { reviewer:"", items:[], note:"" };
+
+try { const saved = localStorage.getItem(KEY); if (saved) state = JSON.parse(saved); }
+catch (e) { /* private mode or corrupt entry — start clean */ }
+
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} };
+const blockText = id => (CFG.blocks.find(b => b.id === id) || {}).text || "";
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("on");
+  setTimeout(() => el.classList.remove("on"), 1600);
+}
+
+function render() {
+  const wrap = document.getElementById("items");
+  wrap.innerHTML = "";
+  document.querySelectorAll("#doc [data-hg]").forEach(el => el.classList.remove("tagged"));
+
+  state.items.forEach((item, i) => {
+    const node = document.getElementById("doc").querySelector('[data-hg="'+item.block+'"]');
+    if (node) node.classList.add("tagged");
+
+    const box = document.createElement("div");
+    box.className = "item";
+
+    const row = document.createElement("div");
+    row.className = "row";
+    const sel = document.createElement("select");
+    SEV.forEach(s => {
+      const opt = document.createElement("option");
+      opt.value = s; opt.textContent = s;
+      if (s === item.severity) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    sel.className = "sev-" + item.severity;
+    sel.onchange = () => { item.severity = sel.value; save(); render(); };
+    const blk = document.createElement("span");
+    blk.className = "blk"; blk.textContent = item.block;
+    blk.onclick = () => node && node.scrollIntoView({behavior:"smooth", block:"center"});
+    const del = document.createElement("button");
+    del.textContent = "×"; del.title = "remove";
+    del.onclick = () => { state.items.splice(i,1); save(); render(); };
+    row.append(sel, blk, del);
+    box.appendChild(row);
+
+    if (item.quote) {
+      const q = document.createElement("blockquote");
+      q.textContent = item.quote;
+      box.appendChild(q);
+    }
+
+    if (item.severity === "EDIT") {
+      const before = document.createElement("textarea");
+      before.placeholder = "before (exact current text)";
+      before.value = item.before || "";
+      before.oninput = () => { item.before = before.value; save(); };
+      const after = document.createElement("textarea");
+      after.placeholder = "after (your exact replacement — carried across verbatim)";
+      after.value = item.after || "";
+      after.oninput = () => { item.after = after.value; save(); };
+      box.append(before, after);
+    } else {
+      const body = document.createElement("textarea");
+      body.placeholder = "what needs to change, and why";
+      body.value = item.feedback || "";
+      body.oninput = () => { item.feedback = body.value; save(); update(); };
+      box.appendChild(body);
+    }
+    wrap.appendChild(box);
+  });
+
+  const noteBox = document.createElement("div");
+  noteBox.className = "item";
+  const noteLabel = document.createElement("div");
+  noteLabel.className = "row"; noteLabel.innerHTML = "<span class='blk'>OVERALL NOTE</span>";
+  const note = document.createElement("textarea");
+  note.placeholder = "unanchored commentary (optional)";
+  note.value = state.note || "";
+  note.oninput = () => { state.note = note.value; save(); };
+  noteBox.append(noteLabel, note);
+  wrap.appendChild(noteBox);
+
+  document.getElementById("hint").style.display = state.items.length ? "none" : "block";
+  update();
+}
+
+function update() {
+  const tally = {};
+  state.items.forEach(i => { tally[i.severity] = (tally[i.severity]||0) + 1; });
+  const parts = SEV.filter(s => tally[s]).map(s => tally[s] + " " + s);
+  document.getElementById("counts").textContent =
+    parts.length ? parts.join(" · ") : "no feedback yet";
+}
+
+function addItem(blockId, quote) {
+  state.items.push({ block:blockId, severity:"MINOR", quote:quote||"", feedback:"",
+                     before:"", after:"" });
+  save(); render();
+  const boxes = document.querySelectorAll("#items .item textarea");
+  if (boxes.length) boxes[boxes.length - 2] && boxes[boxes.length - 2].focus();
+}
+
+document.getElementById("doc").addEventListener("click", event => {
+  if (event.target.closest("a")) return;
+  const node = event.target.closest("[data-hg]");
+  if (!node) return;
+  const picked = String(window.getSelection());
+  addItem(node.getAttribute("data-hg"), picked.trim() || "");
+});
+
+document.getElementById("reviewer").oninput = e => { state.reviewer = e.target.value; save(); };
+document.getElementById("add-note").onclick = () => {
+  document.querySelector("#items .item:last-child textarea").focus();
+};
+
+function sidecar() {
+  const lines = [];
+  lines.push("# Review feedback: " + CFG.target);
+  lines.push("<!-- human-gate:v1 target=" + CFG.target + " round=" + CFG.round + " -->");
+  lines.push("");
+  lines.push("reviewer: " + (state.reviewer || ""));
+  lines.push("");
+  state.items.forEach(item => {
+    lines.push("## " + item.severity + " " + item.block);
+    if (item.quote) {
+      String(item.quote).split("\n").forEach(l => lines.push("> " + l));
+    }
+    if (item.severity === "EDIT") {
+      lines.push("- before: " + (item.before || ""));
+      lines.push("+ after: " + (item.after || ""));
+      if (item.feedback) lines.push(item.feedback);
+    } else if (item.feedback) {
+      lines.push(item.feedback);
+    }
+    lines.push("");
+  });
+  if (state.note && state.note.trim()) {
+    lines.push("## NOTE");
+    lines.push(state.note.trim());
+    lines.push("");
+  }
+  return lines.join("\n");
+}
+
+document.getElementById("copy").onclick = async () => {
+  const text = sidecar();
+  try { await navigator.clipboard.writeText(text); toast("Copied — paste into " + CFG.sidecar); }
+  catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove();
+    toast("Copied — paste into " + CFG.sidecar);
+  }
+};
+
+document.getElementById("export").onclick = () => {
+  const blob = new Blob([sidecar()], {type:"text/markdown"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = CFG.sidecar.split("/").pop();
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("Saved — move it next to the artifact as " + CFG.sidecar);
+};
+
+document.getElementById("reviewer").value = state.reviewer || "";
+render();
+</script>
+</body>
+</html>

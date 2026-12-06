@@ -1,6 +1,6 @@
 # WILD FRAME — Living Codebase Map
 
-**Stage Status:** Stage 0 — Foundations & Setup  
+**Stage Status:** Stage 1 — First-Person Core & Movement  
 **Pinned Engine:** Godot `4.7.2-stable` (`Forward+`, GDScript-first)  
 **Primary Export Target:** Windows Desktop (`x86_64`) + Linux (`x86_64` dev/CI)
 
@@ -31,23 +31,44 @@ Wild-Frame-02/
 ├── ASSET_AUDIT_REPORT.md             # Forensic Batch 1 & 2 asset audit, 32-file 48kHz audio DSP log & 4B stage schedule
 │
 ├── core/                             # App bootstrap & global singletons (Autoloads)
-│   ├── signals.gd                    # `Signals` autoload — typed cross-domain EventBus
-│   ├── app_config.gd                 # `AppConfig` autoload — collision layer bitmasks & quality presets
+│   ├── signals.gd                    # `Signals` autoload — typed EventBus (world, player, noise, gear, AI, photo)
+│   ├── app_config.gd                 # `AppConfig` autoload — collision layers, presets & comfort/accessibility flags
 │   ├── deterministic_rng.gd          # `DeterministicRng` autoload — seeded named RNG streams
 │   ├── game_clock.gd                 # `GameClock` autoload — 24h clock & dawn/day/dusk/night phase transitions
 │   └── bootstrap/
-│       ├── main.tscn                 # Stage 0 empty lit scene (AgX WorldEnvironment, SunLight, Ground, Camera3D+PCamHost)
-│       └── main.gd                   # `MainBootstrap` readiness & `--smoke-boot` verification entrypoint
+│       ├── main.tscn / main.gd       # Stage 0 empty lit scene (`MainBootstrap`)
+│       └── stage1_test_arena.tscn/.gd# Stage 1 80m×80m FP proving ground (7 surfaces, slopes, overhang, mantle, props)
 │
-├── world/                            # [Stage 2] Terrain3D reserve, biome masks, foliage, water, POIs, streaming
-├── player/                           # [Stage 1] State-machine FPS controller, stamina, footsteps, noise, gear rig
+├── world/                            # Reserve props, blockout meshes & [Stage 2] Terrain3D biome streaming
+│   ├── props/interactable_prop.gd    # `InteractableProp` (`LAYER_INTERACTABLE` trail boards, stations, blinds)
+│   └── blockout_meshes/              # CC0 Kenney Nature Kit `.glb` greybox props (`sign`, `tree_*`, `rock_*`, `log_*`, `bridge_wood`)
+│
+├── player/                           # Stage 1 First-Person Core & Movement (`res://player/`)
+│   ├── player.tscn                   # Assembled `CharacterBody3D` first-person rig
+│   ├── player_controller.gd          # `PlayerController` — slopes (<=42°), ceiling crouch guard, kinematic mantle
+│   ├── player_state_machine.gd       # `PlayerStateMachine` (`idle`, `walk`, `sprint`, `crouch`, `careful`, `air`, `photo`, `binoculars`)
+│   ├── player_stamina_breath.gd      # `PlayerStaminaBreath` — sprint stamina hysteresis & ~4s breath-hold sway damping
+│   ├── player_surface_noise.gd       # `PlayerSurfaceNoise` — 7-surface ray/water detector, stride steps, noise & decals
+│   ├── player_camera_rig.gd          # `PlayerCameraRig` — head-bob, landing dip, look-ahead, wall-safe lean & PCamHost
+│   ├── player_equipment_rig.gd       # `PlayerEquipmentRig` — weighted spring/overshoot camera & binoculars socket + tripod
+│   └── player_interactor.gd          # `PlayerInteractor` — 2.6m context-sensitive `RayCast3D`
+│
 ├── wildlife/                         # [Stage 3] Species framework, Creature, LimboAI BT/HSM, perception, flocks
 ├── photography/                      # [Stage 4] Simulated camera optics, capture Viewport post-FX, 0–100 evaluator
 ├── progression/                      # [Stage 5] Assignments, rewards, unlocks, Field Guide, tracking, GPS map
-├── ui/                               # [Stage 1–7] Theme (`ui/theme/wf_theme.tres`), quiet HUD, gallery, menus
-├── audio/                            # Bus hierarchy (`audio/default_bus_layout.tres`) & runtime sound controllers
+├── ui/                               # `unslop`-crafted quiet chrome HUD & menus (CC-BY-4.0: @heydamir)
+│   ├── theme/wf_theme.tres           # Graphite-moss neutral ramp, 4px grid, `#D69A43` optical amber accent
+│   └── hud/player_hud.tscn / .gd     # `PlayerHud` — compass, stamina/noise hair-bars, optics frame, `[E]` keycap
+│
+├── audio/                            # Bus hierarchy & spatial 3D Foley controllers (`Equipment` bus)
+│   ├── default_bus_layout.tres       # `Master` (limiter), `Music`, `Ambient`, `SFX` (`Wildlife`, `Equipment`), `Voice`
+│   ├── player_foley_controller.gd    # `PlayerFoleyController` — 7 surface `.wav` slice voices + gear/breath voices
+│   └── sfx/{footsteps,equipment}/    # 11 imported Mono `48 kHz` `16-bit PCM` `.wav` files
+│
 ├── save/                             # [Stage 5] Versioned `save/v1` atomic persistence & schema migration
-├── data/                             # Shared `Resource` definitions (`.gd`/`.tres`/`.json`) across domains
+├── data/                             # Shared `Resource` definitions across domains
+│   ├── movement/                     # `PlayerMovementConfig` (`.gd` + `default_movement_config.tres`)
+│   └── surfaces/                     # `SurfaceAcousticProfile` & `SurfaceCatalog` (7 ecological surface specs)
 │
 ├── addons/                           # Pinned third-party Godot 4.7.2 addons
 │   ├── terrain_3d/                   # TokisanGames/Terrain3D v1.1.0-stable (MIT)
@@ -55,8 +76,9 @@ Wild-Frame-02/
 │   └── phantom_camera/               # ramokz/phantom-camera v0.12.1.1 (MIT)
 │
 ├── tests/                            # Headless GDScript test runner & per-stage suites
-│   ├── run_tests.gd                  # `SceneTree` headless runner (exits non-zero on any failure)
-│   └── test_stage0_foundations.gd    # Engine 4.7.2, autoloads, signals, RNG, clock, buses, lit scene & addons
+│   ├── run_tests.gd                  # Async-capable `SceneTree` headless runner (exits non-zero on any failure)
+│   ├── test_stage0_foundations.gd    # Engine 4.7.2, autoloads, signals, RNG, clock, buses, lit scene & addons
+│   └── test_stage1_fp_core.gd        # 8 FP states, stamina/breath, 7 surfaces + Foley, slopes, anti-clip & HUD
 │
 ├── scripts/                          # Deterministic build, test, hook & asset-hygiene tooling
 │   ├── ensure_godot.sh               # Resolves/verifies pinned Godot 4.7.2-stable binary in `.cache/godot/`

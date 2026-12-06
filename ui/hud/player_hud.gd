@@ -1,0 +1,383 @@
+class_name PlayerHud
+extends Control
+## Quiet-chrome first-person field HUD (PLAN.md §9, §18, §23).
+## UI craft adapted using `unslop` principles by Damir Sokolovsky (@heydamir, CC-BY-4.0):
+## 4px spacing grid, single graphite-moss neutral ramp, one optical amber accent
+## (#D69A43), sentence-case labels, tabular figures, zero glows/gradients/emojis.
+
+const COLOR_TEXT_PRIMARY: Color = Color(0.902, 0.918, 0.906, 1.0)
+const COLOR_TEXT_SECONDARY: Color = Color(0.616, 0.655, 0.627, 1.0)
+const COLOR_TEXT_MUTED: Color = Color(0.420, 0.455, 0.431, 1.0)
+const COLOR_ACCENT_AMBER: Color = Color(0.839, 0.604, 0.263, 1.0)
+const COLOR_BAR_NEUTRAL: Color = Color(0.804, 0.835, 0.812, 0.92)
+const COLOR_SEMANTIC_WARN: Color = Color(0.780, 0.435, 0.345, 0.95)
+
+var displayed_state_label: String = "Idle"
+var displayed_surface_label: String = "Meadow grass"
+var displayed_compass_text: String = "000° N"
+var is_optics_overlay_visible: bool = false
+var active_optics_mode: StringName = &"none"
+
+var _compass_label: Label
+var _status_label: Label
+var _stamina_bar: ProgressBar
+var _noise_bar: ProgressBar
+var _breath_row: HBoxContainer
+var _breath_bar: ProgressBar
+var _interact_panel: PanelContainer
+var _interact_action_label: Label
+var _center_dot: ColorRect
+var _optics_frame: Control
+var _optics_meta_label: Label
+var _tripod_tag_label: Label
+var _stamina_fill_style: StyleBoxFlat
+var _noise_fill_style: StyleBoxFlat
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if theme == null:
+		theme = load("res://ui/theme/wf_theme.tres") as Theme
+	_build_layout()
+	_connect_signals()
+
+
+func _exit_tree() -> void:
+	_disconnect_signals()
+
+
+func _on_player_state_changed(_prev: StringName, new_state: StringName) -> void:
+	displayed_state_label = _format_state_sentence_case(new_state)
+	_refresh_status_line()
+
+
+func _on_player_stamina_changed(current: float, maximum: float, exhausted: bool) -> void:
+	if _stamina_bar == null:
+		return
+	_stamina_bar.max_value = maxf(maximum, 1.0)
+	_stamina_bar.value = current
+	if _stamina_fill_style != null:
+		_stamina_fill_style.bg_color = COLOR_SEMANTIC_WARN if exhausted else COLOR_BAR_NEUTRAL
+
+
+func _on_player_noise_changed(loudness: float, stance_id: StringName, surface_id: StringName) -> void:
+	var profile: SurfaceAcousticProfile = SurfaceCatalog.get_profile(surface_id)
+	displayed_surface_label = profile.display_name
+	displayed_state_label = _format_state_sentence_case(stance_id)
+	_refresh_status_line()
+
+	if _noise_bar != null:
+		_noise_bar.value = clampf(loudness * 100.0, 0.0, 100.0)
+		if _noise_fill_style != null:
+			_noise_fill_style.bg_color = COLOR_ACCENT_AMBER if loudness >= 0.70 else COLOR_BAR_NEUTRAL
+
+
+func _on_equipment_changed(equipment_id: StringName, is_raised: bool) -> void:
+	active_optics_mode = equipment_id if is_raised else &"none"
+	is_optics_overlay_visible = is_raised
+	if _optics_frame != null:
+		_optics_frame.visible = is_raised
+	if _center_dot != null:
+		_center_dot.color = COLOR_ACCENT_AMBER if is_raised else Color(0.902, 0.918, 0.906, 0.55)
+	if _optics_meta_label != null and is_raised:
+		if equipment_id == &"camera":
+			_optics_meta_label.text = "105 mm · f/4.0 · 1/1000 s · ISO 400"
+		elif equipment_id == &"binoculars":
+			_optics_meta_label.text = "8×42 field · Stabilized observation"
+
+
+func _on_tripod_state_changed(is_deployed: bool, _pos: Vector3) -> void:
+	if _tripod_tag_label != null:
+		_tripod_tag_label.visible = is_deployed
+
+
+func _on_breath_hold_changed(is_holding: bool, remaining_ratio: float) -> void:
+	if _breath_row != null:
+		_breath_row.visible = is_holding or remaining_ratio < 0.98
+	if _breath_bar != null:
+		_breath_bar.value = clampf(remaining_ratio * 100.0, 0.0, 100.0)
+
+
+func _on_interaction_prompt_changed(prompt_text: String, _target_id: StringName, can_interact: bool) -> void:
+	if _interact_panel != null:
+		_interact_panel.visible = can_interact and prompt_text != ""
+	if _interact_action_label != null and can_interact:
+		_interact_action_label.text = prompt_text
+
+
+func _on_player_heading_changed(yaw_deg: float, world_pos: Vector3) -> void:
+	var rounded: int = int(roundf(yaw_deg)) % 360
+	var card: String = _cardinal_for_deg(yaw_deg)
+	displayed_compass_text = "%03d° %s · %d, %d m" % [rounded, card, int(roundf(world_pos.x)), int(roundf(world_pos.z))]
+	if _compass_label != null:
+		_compass_label.text = displayed_compass_text
+
+
+func _refresh_status_line() -> void:
+	if _status_label != null:
+		_status_label.text = "%s · %s" % [displayed_state_label, displayed_surface_label]
+
+
+func _format_state_sentence_case(state_id: StringName) -> String:
+	match state_id:
+		&"idle":
+			return "Standing"
+		&"walk":
+			return "Walking"
+		&"sprint":
+			return "Sprinting"
+		&"crouch":
+			return "Crouched"
+		&"careful":
+			return "Careful step"
+		&"air":
+			return "Airborne"
+		&"photo":
+			return "Viewfinder"
+		&"binoculars":
+			return "Binoculars"
+		&"land":
+			return "Landing"
+		_:
+			return "Standing"
+
+
+func _cardinal_for_deg(deg: float) -> String:
+	var dirs: Array[String] = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+	var idx: int = int(roundf(fposmod(deg, 360.0) / 45.0)) % 8
+	return dirs[idx]
+
+
+func _build_layout() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_build_compass_bar()
+	_build_center_reticle_and_optics()
+	_build_telemetry_card()
+	_build_interaction_prompt()
+
+
+func _build_compass_bar() -> void:
+	var top_margin: MarginContainer = MarginContainer.new()
+	top_margin.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	top_margin.add_theme_constant_override("margin_top", 24)
+	top_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(top_margin)
+
+	var center_box: HBoxContainer = HBoxContainer.new()
+	center_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	center_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top_margin.add_child(center_box)
+
+	var pill: PanelContainer = PanelContainer.new()
+	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	center_box.add_child(pill)
+
+	_compass_label = Label.new()
+	_compass_label.text = displayed_compass_text
+	_compass_label.add_theme_color_override("font_color", COLOR_TEXT_SECONDARY)
+	_compass_label.add_theme_font_size_override("font_size", 13)
+	pill.add_child(_compass_label)
+
+
+func _build_center_reticle_and_optics() -> void:
+	_center_dot = ColorRect.new()
+	_center_dot.name = "CenterFocusDot"
+	_center_dot.custom_minimum_size = Vector2(4.0, 4.0)
+	_center_dot.size = Vector2(4.0, 4.0)
+	_center_dot.set_anchors_preset(Control.PRESET_CENTER)
+	_center_dot.position = Vector2(-2.0, -2.0)
+	_center_dot.color = Color(0.902, 0.918, 0.906, 0.55)
+	_center_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_center_dot)
+
+	_optics_frame = Control.new()
+	_optics_frame.name = "OpticsOverlayFrame"
+	_optics_frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_optics_frame.visible = false
+	_optics_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_optics_frame)
+
+	# Quiet hairline optical framing guide (no glow)
+	var frame_box: ReferenceRect = ReferenceRect.new()
+	frame_box.editor_only = false
+	frame_box.border_color = Color(0.902, 0.918, 0.906, 0.22)
+	frame_box.border_width = 1.0
+	frame_box.anchor_left = 0.20
+	frame_box.anchor_top = 0.16
+	frame_box.anchor_right = 0.80
+	frame_box.anchor_bottom = 0.84
+	frame_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_optics_frame.add_child(frame_box)
+
+	_optics_meta_label = Label.new()
+	_optics_meta_label.text = "105 mm · f/4.0 · 1/1000 s · ISO 400"
+	_optics_meta_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_optics_meta_label.anchor_left = 0.20
+	_optics_meta_label.anchor_right = 0.80
+	_optics_meta_label.anchor_top = 0.85
+	_optics_meta_label.anchor_bottom = 0.89
+	_optics_meta_label.add_theme_color_override("font_color", COLOR_ACCENT_AMBER)
+	_optics_meta_label.add_theme_font_size_override("font_size", 13)
+	_optics_frame.add_child(_optics_meta_label)
+
+
+func _build_telemetry_card() -> void:
+	var bl_margin: MarginContainer = MarginContainer.new()
+	bl_margin.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	bl_margin.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	bl_margin.add_theme_constant_override("margin_left", 24)
+	bl_margin.add_theme_constant_override("margin_bottom", 24)
+	bl_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bl_margin)
+
+	var card: PanelContainer = PanelContainer.new()
+	card.custom_minimum_size = Vector2(236.0, 0.0)
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bl_margin.add_child(card)
+
+	var vbox: VBoxContainer = VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 8)
+	card.add_child(vbox)
+
+	_status_label = Label.new()
+	_status_label.text = "Standing · Meadow grass"
+	_status_label.add_theme_color_override("font_color", COLOR_TEXT_PRIMARY)
+	_status_label.add_theme_font_size_override("font_size", 14)
+	vbox.add_child(_status_label)
+
+	_stamina_fill_style = StyleBoxFlat.new()
+	_stamina_fill_style.bg_color = COLOR_BAR_NEUTRAL
+	_stamina_fill_style.set_corner_radius_all(2)
+	_stamina_bar = _make_bar_row(vbox, "Stamina", 100.0, _stamina_fill_style)
+
+	_noise_fill_style = StyleBoxFlat.new()
+	_noise_fill_style.bg_color = COLOR_BAR_NEUTRAL
+	_noise_fill_style.set_corner_radius_all(2)
+	_noise_bar = _make_bar_row(vbox, "Noise", 2.0, _noise_fill_style)
+
+	var breath_style: StyleBoxFlat = StyleBoxFlat.new()
+	breath_style.bg_color = COLOR_ACCENT_AMBER
+	breath_style.set_corner_radius_all(2)
+	_breath_row = HBoxContainer.new()
+	_breath_row.add_theme_constant_override("separation", 8)
+	_breath_row.visible = false
+	vbox.add_child(_breath_row)
+	var b_lbl: Label = Label.new()
+	b_lbl.text = "Steady"
+	b_lbl.custom_minimum_size = Vector2(64.0, 0.0)
+	b_lbl.add_theme_color_override("font_color", COLOR_ACCENT_AMBER)
+	b_lbl.add_theme_font_size_override("font_size", 12)
+	_breath_row.add_child(b_lbl)
+	_breath_bar = ProgressBar.new()
+	_breath_bar.show_percentage = false
+	_breath_bar.custom_minimum_size = Vector2(136.0, 4.0)
+	_breath_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_breath_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_breath_bar.value = 100.0
+	_breath_bar.add_theme_stylebox_override("fill", breath_style)
+	_breath_row.add_child(_breath_bar)
+
+	_tripod_tag_label = Label.new()
+	_tripod_tag_label.text = "Tripod planted"
+	_tripod_tag_label.visible = false
+	_tripod_tag_label.add_theme_color_override("font_color", COLOR_ACCENT_AMBER)
+	_tripod_tag_label.add_theme_font_size_override("font_size", 12)
+	vbox.add_child(_tripod_tag_label)
+
+
+func _make_bar_row(
+	parent_vbox: VBoxContainer,
+	title: String,
+	initial_val: float,
+	fill_style: StyleBoxFlat
+) -> ProgressBar:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	parent_vbox.add_child(row)
+
+	var lbl: Label = Label.new()
+	lbl.text = title
+	lbl.custom_minimum_size = Vector2(64.0, 0.0)
+	lbl.add_theme_color_override("font_color", COLOR_TEXT_MUTED)
+	lbl.add_theme_font_size_override("font_size", 12)
+	row.add_child(lbl)
+
+	var bar: ProgressBar = ProgressBar.new()
+	bar.show_percentage = false
+	bar.custom_minimum_size = Vector2(136.0, 4.0)
+	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.max_value = 100.0
+	bar.value = initial_val
+	bar.add_theme_stylebox_override("fill", fill_style)
+	row.add_child(bar)
+	return bar
+
+
+func _build_interaction_prompt() -> void:
+	var bc_margin: MarginContainer = MarginContainer.new()
+	bc_margin.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	bc_margin.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	bc_margin.add_theme_constant_override("margin_bottom", 64)
+	bc_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bc_margin)
+
+	var hbox_outer: HBoxContainer = HBoxContainer.new()
+	hbox_outer.alignment = BoxContainer.ALIGNMENT_CENTER
+	hbox_outer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bc_margin.add_child(hbox_outer)
+
+	_interact_panel = PanelContainer.new()
+	_interact_panel.visible = false
+	_interact_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hbox_outer.add_child(_interact_panel)
+
+	var inner: HBoxContainer = HBoxContainer.new()
+	inner.add_theme_constant_override("separation", 8)
+	_interact_panel.add_child(inner)
+
+	var keycap: PanelContainer = PanelContainer.new()
+	keycap.theme_type_variation = &"KeycapPanel"
+	inner.add_child(keycap)
+
+	var key_lbl: Label = Label.new()
+	key_lbl.text = "E"
+	key_lbl.add_theme_color_override("font_color", COLOR_TEXT_PRIMARY)
+	key_lbl.add_theme_font_size_override("font_size", 12)
+	keycap.add_child(key_lbl)
+
+	_interact_action_label = Label.new()
+	_interact_action_label.text = "Inspect"
+	_interact_action_label.add_theme_color_override("font_color", COLOR_TEXT_PRIMARY)
+	_interact_action_label.add_theme_font_size_override("font_size", 13)
+	inner.add_child(_interact_action_label)
+
+
+func _connect_signals() -> void:
+	Signals.player_state_changed.connect(_on_player_state_changed)
+	Signals.player_stamina_changed.connect(_on_player_stamina_changed)
+	Signals.player_noise_level_changed.connect(_on_player_noise_changed)
+	Signals.equipment_changed.connect(_on_equipment_changed)
+	Signals.tripod_state_changed.connect(_on_tripod_state_changed)
+	Signals.breath_hold_changed.connect(_on_breath_hold_changed)
+	Signals.interaction_prompt_changed.connect(_on_interaction_prompt_changed)
+	Signals.player_heading_changed.connect(_on_player_heading_changed)
+
+
+func _disconnect_signals() -> void:
+	if Signals.player_state_changed.is_connected(_on_player_state_changed):
+		Signals.player_state_changed.disconnect(_on_player_state_changed)
+	if Signals.player_stamina_changed.is_connected(_on_player_stamina_changed):
+		Signals.player_stamina_changed.disconnect(_on_player_stamina_changed)
+	if Signals.player_noise_level_changed.is_connected(_on_player_noise_changed):
+		Signals.player_noise_level_changed.disconnect(_on_player_noise_changed)
+	if Signals.equipment_changed.is_connected(_on_equipment_changed):
+		Signals.equipment_changed.disconnect(_on_equipment_changed)
+	if Signals.tripod_state_changed.is_connected(_on_tripod_state_changed):
+		Signals.tripod_state_changed.disconnect(_on_tripod_state_changed)
+	if Signals.breath_hold_changed.is_connected(_on_breath_hold_changed):
+		Signals.breath_hold_changed.disconnect(_on_breath_hold_changed)
+	if Signals.interaction_prompt_changed.is_connected(_on_interaction_prompt_changed):
+		Signals.interaction_prompt_changed.disconnect(_on_interaction_prompt_changed)
+	if Signals.player_heading_changed.is_connected(_on_player_heading_changed):
+		Signals.player_heading_changed.disconnect(_on_player_heading_changed)
