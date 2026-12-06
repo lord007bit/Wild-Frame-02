@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review — STAGE_0_REPORT.md</title>
+<style>
+:root {
+  --bg:#fdfcfa; --surface:#fff; --border:#e4e2db; --text:#1b1a16; --muted:#6b6862;
+  --accent:#295fcc; --blocker:#b3261e; --major:#a45c00; --minor:#3d6b2e; --nit:#6b6862;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#16151a; --surface:#1e1d24; --border:#33313c; --text:#eceaf2;
+          --muted:#a5a1b0; --accent:#8ab0ff; --blocker:#ff8a80; --major:#f0b357;
+          --minor:#8fd07a; --nit:#a5a1b0; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.65 -apple-system,
+  BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; }
+header { position:sticky; top:0; z-index:20; display:flex; gap:12px; align-items:center;
+  flex-wrap:wrap; padding:10px 16px; background:var(--surface);
+  border-bottom:1px solid var(--border); }
+header h1 { font-size:15px; margin:0; font-weight:600; }
+header .sp { flex:1; }
+input, select, textarea, button { font:inherit; color:inherit; background:var(--surface);
+  border:1px solid var(--border); border-radius:6px; padding:5px 8px; }
+button { cursor:pointer; }
+button.primary { background:var(--accent); border-color:var(--accent); color:#fff;
+  font-weight:600; }
+#counts { font-size:13px; color:var(--muted); }
+main { display:grid; grid-template-columns:minmax(0,1fr) 380px; gap:0; align-items:start; }
+#doc { padding:32px 28px 120px; max-width:78ch; }
+#doc [data-hg] { position:relative; border-radius:6px; transition:background .12s; }
+#doc [data-hg]:hover { background:color-mix(in srgb, var(--accent) 7%, transparent); }
+#doc [data-hg].tagged { box-shadow:inset 3px 0 0 var(--accent); padding-left:10px; }
+#doc [data-hg].active { background:color-mix(in srgb, var(--accent) 14%, transparent); }
+#doc h1,#doc h2,#doc h3 { line-height:1.25; margin:1.5em 0 .5em; }
+#doc h2 { border-bottom:1px solid var(--border); padding-bottom:.2em; }
+#doc pre { background:color-mix(in srgb, var(--text) 6%, transparent); padding:12px 14px;
+  border-radius:8px; overflow-x:auto; }
+#doc code { font:.88em/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+#doc table { border-collapse:collapse; width:100%; }
+#doc th,#doc td { border:1px solid var(--border); padding:6px 10px; text-align:left; }
+#doc blockquote { margin:1em 0; padding:.1em 1em; border-left:3px solid var(--border);
+  color:var(--muted); }
+#doc img { max-width:100%; height:auto; }
+aside { position:sticky; top:53px; height:calc(100vh - 53px); overflow-y:auto;
+  border-left:1px solid var(--border); background:var(--surface); padding:14px; }
+.item { border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:10px; }
+.item .row { display:flex; gap:6px; align-items:center; margin-bottom:6px; }
+.item .row select { flex:0 0 auto; }
+.item .blk { font:12px ui-monospace,monospace; color:var(--muted); flex:1; }
+.item textarea { width:100%; min-height:64px; resize:vertical; }
+.item blockquote { margin:0 0 6px; padding:4px 8px; border-left:2px solid var(--accent);
+  font-size:13px; color:var(--muted); max-height:4.5em; overflow:hidden; }
+.sev-BLOCKER { color:var(--blocker); font-weight:700; }
+.sev-MAJOR { color:var(--major); font-weight:600; }
+.sev-MINOR { color:var(--minor); }
+.sev-NIT, .sev-EDIT, .sev-NOTE { color:var(--nit); }
+.empty { color:var(--muted); font-size:14px; padding:8px 4px; }
+#toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%);
+  background:var(--text); color:var(--bg); padding:9px 16px; border-radius:8px;
+  font-size:14px; opacity:0; pointer-events:none; transition:opacity .2s; }
+#toast.on { opacity:1; }
+@media (max-width:900px) {
+  main { grid-template-columns:1fr; }
+  aside { position:static; height:auto; border-left:0; border-top:1px solid var(--border); }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Review: STAGE_0_REPORT.md</h1>
+  <span id="counts">no feedback yet</span>
+  <span class="sp"></span>
+  <label>Reviewer <input id="reviewer" placeholder="your name" size="14"></label>
+  <button id="add-note">Overall note</button>
+  <button id="copy">Copy</button>
+  <button id="export" class="primary">Export feedback</button>
+</header>
+<main>
+  <div id="doc"><h1 data-hg="b1">WILD FRAME — Stage 0 Completion Report: Foundations &amp; Setup</h1>
+<p data-hg="b2"><strong>Date:</strong> 2026-12-05 <strong>Branch:</strong> <code>arena/77fe31a4-wild-frame-02</code> <strong>Stage:</strong> Stage 0 — Foundations &amp; Setup (<code>PLAN.md</code> §13 &amp; §23) <strong>Status:</strong> Verified Green — Awaiting Human-Gate Review &amp; Stage 1 Authorization</p>
+<hr data-hg="b3">
+<h2 data-hg="b4">1. Objectives &amp; What Was Built</h2>
+<ol data-hg="b5"><li><strong>Pinned Engine (<code>Godot 4.7.2-stable</code>) &amp; Export Presets (<code>PLAN.md</code> §1.1, §13, §16):</strong></li><li>Built and pinned <strong>Godot <code>4.7.2-stable</code></strong> from the verified upstream <code>godotengine/godot</code> <code>4.7.2-stable</code> source tarball (<code>sha256: e954996374cbd1cb5d72e0e3781cc537408e6ce73b010b12c6c2f308a820690a</code>, cached in <code>.cache/godot/Godot_v4.7.2-stable_linux.x86_64</code> via <code>scripts/ensure_godot.sh</code>, which also verifies the official release zip <code>sha256: cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4</code> in CI/workstation environments).</li><li>Configured <code>export_presets.cfg</code> with <strong>Preset 0: <code>Windows Desktop</code> (<code>x86_64</code>, primary target -&gt; <code>export/windows/WildFrame.exe</code>)</strong> and <strong>Preset 1: <code>Linux</code> (<code>x86_64</code>, dev/CI target -&gt; <code>export/linux/WildFrame.x86_64</code>)</strong>.</li></ol>
+<ol data-hg="b6"><li><strong>Addon Adoption &amp; Godot <code>4.7.2-stable</code> Compatibility Verification (<code>PLAN.md</code> §13):</strong></li><li><strong>Terrain3D <code>v1.1.0-stable</code> (<code>TokisanGames/Terrain3D</code>, MIT):</strong> Compiled <code>addons/terrain_3d/bin/libterrain.linux.debug.x86_64.so</code> (<code>4.0 MB</code> stripped) against <code>godot-cpp</code> (<code>60b5a4196de8</code>). Discovered and fixed a real Godot <code>4.7.2-stable</code> headless <code>--import</code> issue in <code>addons/terrain_3d/src/double_slider.gd:25</code> where <code>EditorInterface.get_editor_settings()</code> / <code>display_scale</code> returned <code>Nil</code> when typed as <code>int</code> (patched with a surgical 3-line null-safe guard). Verified <code>Terrain3D</code> &amp; <code>Terrain3DMaterial</code> register and instantiate as <code>Node3D</code> in <code>4.7.2-stable</code>.</li><li><strong>LimboAI <code>v1.8.1</code> (<code>limbonaut/limboai</code>, MIT):</strong> Compiled <code>addons/limboai/bin/liblimboai.linux.editor.x86_64.so</code> (<code>4.0 MB</code> stripped) against <code>godot-cpp</code> (<code>5ffd70e34d0a</code>, <code>4.6</code> forward-compatible ABI). Verified <code>BehaviorTree</code>, <code>BTSequence</code>, <code>LimboHSM</code>, and <code>Blackboard</code> register in <code>ClassDB</code> and pass live <code>set_var</code>/<code>get_var</code> + node instantiation tests in <code>4.7.2-stable</code>.</li><li><strong>Phantom Camera <code>v0.12.1.1</code> (<code>ramokz/phantom-camera</code>, MIT):</strong> Installed into <code>addons/phantom_camera/</code>, registered <code>PhantomCameraManager</code> in <code>[autoload]</code>, excluded bundled <code>examples/</code> via <code>.gdignore</code>, and verified <code>PhantomCameraHost</code> + <code>PhantomCamera3D</code> runtime instantiation in <code>4.7.2-stable</code>.</li></ol>
+<ol data-hg="b7"><li><strong>Modular <code>res://</code> Architecture, Core Singletons, Audio Buses &amp; Empty Lit Scene (<code>PLAN.md</code> §1.2, §9, §10):</strong></li><li>Scaffolded all 12 top-level <code>res://</code> domains (<code>core/</code>, <code>world/</code>, <code>player/</code>, <code>wildlife/</code>, <code>photography/</code>, <code>progression/</code>, <code>ui/</code>, <code>audio/</code>, <code>save/</code>, <code>data/</code>, <code>addons/</code>, <code>tests/</code>), with <code>.gdignore</code> isolation on raw multi-GB asset staging folders so project import and boot stay fast (<code>~6s</code> cold, <code>&lt;1.5s</code> warm).</li><li>Implemented strictly-typed core autoloads: <code>Signals</code> (<code>core/signals.gd</code>), <code>AppConfig</code> (<code>core/app_config.gd</code>), <code>DeterministicRng</code> (<code>core/deterministic_rng.gd</code>), and <code>GameClock</code> (<code>core/game_clock.gd</code>).</li><li>Configured 8 named 3D physics collision layers (<code>terrain</code>, <code>environment_static</code>, <code>player</code>, <code>wildlife</code>, <code>interactable</code>, <code>water</code>, <code>photo_subject</code>, <code>trigger_zone</code>), core FPS/camera input actions, foundational <code>unslop</code>-aligned <code>ui/theme/wf_theme.tres</code>, and <code>audio/default_bus_layout.tres</code> (<code>Master</code> w/ <code>-0.5 dB</code> <code>AudioEffectLimiter</code>, <code>Music</code>, <code>Ambient</code>, <code>SFX</code>, <code>Wildlife</code> -&gt; <code>SFX</code>, <code>Equipment</code> -&gt; <code>SFX</code>, <code>Voice</code>).</li><li>Built <code>core/bootstrap/main.tscn</code> (<code>MainBootstrap</code>): lit 3D scene with <code>ProceduralSkyMaterial</code> + AgX tonemapping (<code>tonemap_mode = 4</code>), shadow-casting <code>DirectionalLight3D</code> (<code>SunLight</code>), <code>32m × 32m</code> <code>StaticBody3D</code> ground plane on Layer 1 <code>terrain</code>, and <code>Camera3D</code> + <code>PhantomCameraHost</code>.</li></ol>
+<ol data-hg="b8"><li><strong>Skills Wiring, <code>wf-godot-conventions</code> Skill &amp; <code>karpathy-coder</code> Pre-Commit Hook (<code>PLAN.md</code> §13, <code>SKILLS_INVENTORY.md</code>):</strong></li><li>Authored <code>.skills/wf-godot-conventions/</code> (<code>SKILL.md</code>, <code>REFERENCE.md</code>, and deterministic <code>scripts/check_gdscript_conventions.py</code> enforcing return-type annotations, domain isolation, no <code>../../</code> upward scene reaches, and <code>&lt;=80</code>-line function caps). Passed all three <code>write-a-skill</code> validators (<code>5/5</code>, <code>6/6</code>, <code>6/6</code>).</li><li>Installed companion Python tools for <code>karpathy-coder</code> and <code>write-a-skill</code> from <code>alirezarezvani/claude-skills</code>, wired <code>AGENTS.md</code>, and activated <code>.githooks/pre-commit</code> (<code>karpathy-gate.sh</code> + <code>check_gdscript_conventions.py</code>) via <code>scripts/install_hooks.sh</code>.</li><li>Established <code>docs/CODEBASE_MAP.md</code>, started <code>MANIFEST.csv</code> (<code>+ MANIFEST.csv.import</code>), and added <code>.github/workflows/ci.yml</code> + <code>scripts/run_tests.sh</code>.</li></ol>
+<hr data-hg="b9">
+<h2 data-hg="b10">2. Verification Evidence</h2>
+<p data-hg="b11">Executed <code>./scripts/run_tests.sh</code> on Linux <code>x86_64</code> under <strong>Godot <code>4.7.2-stable</code></strong> (<code>stderr</code> completely empty — <strong>0 errors, 0 warnings</strong>):</p>
+<pre data-hg="b12"><code>[1/4] Checking GDScript conventions...
+[OK] GDScript conventions verified (7 project .gd file(s), 0 violations).
+[2/4] Using Godot binary: 4.7.2.stable.custom_build
+... [ DONE ] first_scan_filesystem / update_scripts_classes / reimport / loading_editor_layout
+[3/4] Running headless bootstrap scene smoke test...
+Godot Engine v4.7.2.stable.custom_build - https://godotengine.org
+[MainBootstrap] Lit scene booted cleanly under Godot 4.7.2-stable (custom_build).
+[4/4] Running headless unit &amp; addon verification suite...
+=== WILD FRAME Headless Test Runner ===
+Engine: Godot 4.7.2-stable (custom_build) (headless)
+-- Running res://tests/test_stage0_foundations.gd
+
+[PASSED] All 54 assertion(s) across 1 suite(s) succeeded.</code></pre>
+<p data-hg="b13">Skill validator verification:</p>
+<ul data-hg="b14"><li><code>skill_description_validator.py .skills/wf-godot-conventions/SKILL.md</code>: <strong>5 / 5 PASS</strong></li><li><code>skill_structure_validator.py .skills/wf-godot-conventions</code>: <strong>6 / 6 PASS</strong></li><li><code>skill_review_checklist_runner.py .skills/wf-godot-conventions</code>: <strong>6 / 6 PASS</strong></li></ul>
+<hr data-hg="b15">
+<h2 data-hg="b16">3. Known Limitations (Honest Scope Accounting)</h2>
+<ol data-hg="b17"><li><strong>Windows GDExtension <code>.dll</code> Binaries:</strong> Because this Linux <code>x86_64</code> sandbox compiles native Linux <code>.so</code> shared libraries and blocks <code>release-assets.githubusercontent.com</code>, <code>addons/terrain_3d/bin/</code> and <code>addons/limboai/bin/</code> currently contain the verified Linux <code>x86_64</code> <code>.so</code> libraries (<code>4.0 MB</code> each). Before running a Windows <code>.exe</code> export (<code>Preset 0</code>), extract <code>libterrain.windows.<em>.x86_64.dll</code> and <code>liblimboai.windows.</em>.x86_64.dll</code> from the pinned upstream release zips (<code>Terrain3D_v1.1.0-stable.zip</code> / <code>limboai+v1.8.1.gdextension-4.6.zip</code>) documented in <code>docs/CODEBASE_MAP.md</code> §1.</li><li><strong>Headless Visual Rendering in Sandbox:</strong> This container has no hardware GPU or X11 display server (<code>DisplayServer = headless</code>), so scene lighting (<code>AgX</code>, <code>ProceduralSkyMaterial</code>, shadowed <code>DirectionalLight3D</code>) is verified structurally and mathematically via <code>MainBootstrap.is_lit_and_valid()</code> in headless Godot <code>4.7.2-stable</code>; interactive viewport visual inspection runs on workstation / GPU runners.</li><li><strong>Media Asset Rows in <code>MANIFEST.csv</code> (4A.1):</strong> Engine, addon, and skill rows are populated in <code>MANIFEST.csv</code>; Batch 1/2 media rows remain deferred to Stage 9 per prior user instruction.</li></ol>
+<hr data-hg="b18">
+<h2 data-hg="b19">4. Stage 0 Acceptance Checklist (<code>PLAN.md</code> §23)</h2>
+<ul data-hg="b20"><li>[x] <strong>Godot <code>4.7.2-stable</code> pinned</strong> + <strong>Windows export preset</strong> (<code>Preset 0</code>) &amp; Linux dev preset (<code>Preset 1</code>) configured (<code>export_presets.cfg</code>, <code>scripts/ensure_godot.sh</code>).</li><li>[x] <strong>Addons adopted (<code>Terrain3D v1.1.0-stable</code>, <code>LimboAI v1.8.1</code>, <code>Phantom Camera v0.12.1.1</code>) &amp; verified against Godot <code>4.7.2-stable</code></strong> (including <code>double_slider.gd</code> headless null-guard fix; documented in <code>docs/CODEBASE_MAP.md</code>).</li><li>[x] <strong><code>.skills/</code> wired (<code>AGENTS.md</code>) &amp; <code>karpathy-coder</code> pre-commit hook installed</strong> (<code>.githooks/pre-commit</code>, <code>scripts/install_hooks.sh</code>).</li><li>[x] <strong>Project boots headless to an empty lit scene (<code>res://core/bootstrap/main.tscn</code>), all 54 assertions green, 0 errors/warnings</strong> (<code>./scripts/run_tests.sh</code>).</li><li>[x] <strong><code>wf-godot-conventions</code> skill authored &amp; validated</strong> (<code>5/5</code>, <code>6/6</code>, <code>6/6</code> on <code>write-a-skill</code> validators + <code>check_gdscript_conventions.py</code>).</li><li>[x] <strong><code>MANIFEST.csv</code> started</strong> (<code>engine</code>, <code>addons</code>, <code>skills</code>) &amp; <strong><code>docs/CODEBASE_MAP.md</code> established</strong> &amp; <strong>CI workflow (<code>.github/workflows/ci.yml</code>) configured</strong>.</li></ul>
+<hr data-hg="b21">
+<h2 data-hg="b22">5. Pre-Stage 1 4B Pending Asset Check (<code>ASSET_AUDIT_REPORT.md</code> §7)</h2>
+<ul data-hg="b23"><li><strong>Stage 1 (First-Person Core &amp; Movement) Pending External Assets Required:</strong> <strong>NONE (<code>0</code> external uploads needed).</strong> All Stage 1 blockout geometry (<code>Kenney - Nature Kit</code> <code>.glb</code>s), base surfaces, 7 Mono <code>48 kHz</code> surface footstep <code>.wav</code> banks, and <code>player_breath_hold_and_release_mono_48k.wav</code> are already verified and ready in the repository.</li><li><em>(Lookahead note for Stage 2+: HUD SVG icons and UI/telemetry fonts are not needed until Stage 2 / Stage 4 viewfinder work).</em></li></ul></div>
+  <aside><div id="items"></div><div class="empty" id="hint">
+    Click any block in the document to leave feedback on it.</div></aside>
+</main>
+<div id="toast"></div>
+<script>
+const CFG = {"target": "STAGE_0_REPORT.md", "sidecar": "STAGE_0_REPORT.review.md", "round": 1, "blocks": [{"id": "b1", "text": "WILD FRAME \u2014 Stage 0 Completion Report: Foundations & Setup"}, {"id": "b2", "text": "**Date:** 2026-12-05 **Branch:** `arena/77fe31a4-wild-frame-02` **Stage:** Stage 0 \u2014 Foundations & Setup (`PLAN.md` \u00a713 & \u00a723) **Status:** Verified Green \u2014 Awaiting Human-Gate Review & Stage 1 Authorization"}, {"id": "b3", "text": ""}, {"id": "b4", "text": "1. Objectives & What Was Built"}, {"id": "b5", "text": "**Pinned Engine (`Godot 4.7.2-stable`) & Export Presets (`PLAN.md` \u00a71.1, \u00a713, \u00a716):** Built and pinned **Godot `4.7.2-stable`** from the verified upstream `godotengine/godot` `4.7.2-stable` source tarball (`sha256: e954996374cbd1cb5d72e0e3781cc537408e6ce73b010b12c6c2f308a820690a`, cached in `.cache/godot/Godot_v4.7.2-stable_linux.x86_64` via `scripts/ensure_godot.sh`, which also verifies the official release zip `sha256: cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4` in CI/workstation environments). Configured `export_presets.cfg` with **Preset 0: `Windows Desktop` (`x86_64`, primary target -> `export/windows/WildFrame.exe`)** and **Preset 1: `Linux` (`x86_64`, dev/CI target -> `export/linux/WildFrame.x86_64`)**."}, {"id": "b6", "text": "**Addon Adoption & Godot `4.7.2-stable` Compatibility Verification (`PLAN.md` \u00a713):** **Terrain3D `v1.1.0-stable` (`TokisanGames/Terrain3D`, MIT):** Compiled `addons/terrain_3d/bin/libterrain.linux.debug.x86_64.so` (`4.0 MB` stripped) against `godot-cpp` (`60b5a4196de8`). Discovered and fixed a real Godot `4.7.2-stable` headless `--import` issue in `addons/terrain_3d/src/double_slider.gd:25` where `EditorInterface.get_editor_settings()` / `display_scale` returned `Nil` when typed as `int` (patched with a surgical 3-line null-safe guard). Verified `Terrain3D` & `Terrain3DMaterial` register and instantiate as `Node3D` in `4.7.2-stable`. **LimboAI `v1.8.1` (`limbonaut/limboai`, MIT):** Compiled `addons/limboai/bin/liblimboai.linux.editor.x86_64.so` (`4.0 MB` stripped) against `godot-cpp` (`5ffd70e34d0a`, `4.6` forward-compatible ABI). Verified `BehaviorTree`, `BTSequence`, `LimboHSM`, and `Blackboard` register in `ClassDB` and pass live `set_var`/`get_var` + node instantiation tests in `4.7.2-stable`. **Phantom Camera `v0.12.1.1` (`ramokz/phantom-camera`, MIT):** Installed into `addons/phantom_camera/`, registered `PhantomCameraManager` in `[autoload]`, excluded bundled `examples/` via `.gdignore`, and verified `PhantomCameraHost` + `PhantomCamera3D` runtime instantiation in `4.7.2-stable`."}, {"id": "b7", "text": "**Modular `res://` Architecture, Core Singletons, Audio Buses & Empty Lit Scene (`PLAN.md` \u00a71.2, \u00a79, \u00a710):** Scaffolded all 12 top-level `res://` domains (`core/`, `world/`, `player/`, `wildlife/`, `photography/`, `progression/`, `ui/`, `audio/`, `save/`, `data/`, `addons/`, `tests/`), with `.gdignore` isolation on raw multi-GB asset staging folders so project import and boot stay fast (`~6s` cold, `<1.5s` warm). Implemented strictly-typed core autoloads: `Signals` (`core/signals.gd`), `AppConfig` (`core/app_config.gd`), `DeterministicRng` (`core/deterministic_rng.gd`), and `GameClock` (`core/game_clock.gd`). Configured 8 named 3D physics collision layers (`terrain`, `environment_static`, `player`, `wildlife`, `interactable`, `water`, `photo_subject`, `trigger_zone`), core FPS/camera input actions, foundational `unslop`-aligned `ui/theme/wf_theme.tres`, and `audio/default_bus_layout.tres` (`Master` w/ `-0.5 dB` `AudioEffectLimiter`, `Music`, `Ambient`, `SFX`, `Wildlife` -> `SFX`, `Equipment` -> `SFX`, `Voice`). Built `core/bootstrap/main.tscn` (`MainBootstrap`): lit 3D scene with `ProceduralSkyMaterial` + AgX tonemapping (`tonemap_mode = 4`), shadow-casting `DirectionalLight3D` (`SunLight`), `32m \u00d7 32m` `StaticBody3D` ground plane on Layer 1 `terrain`, and `Camera3D` + `PhantomCameraHost`."}, {"id": "b8", "text": "**Skills Wiring, `wf-godot-conventions` Skill & `karpathy-coder` Pre-Commit Hook (`PLAN.md` \u00a713, `SKILLS_INVENTORY.md`):** Authored `.skills/wf-godot-conventions/` (`SKILL.md`, `REFERENCE.md`, and deterministic `scripts/check_gdscript_conventions.py` enforcing return-type annotations, domain isolation, no `../../` upward scene reaches, and `<=80`-line function caps). Passed all three `write-a-skill` validators (`5/5`, `6/6`, `6/6`). Installed companion Python tools for `karpathy-coder` and `write-a-skill` from `alirezarezvani/claude-skills`, wired `AGENTS.md`, and activated `.githooks/pre-commit` (`karpathy-gate.sh` + `check_gdscript_conventions.py`) via `scripts/install_hooks.sh`. Established `docs/CODEBASE_MAP.md`, started `MANIFEST.csv` (`+ MANIFEST.csv.import`), and added `.github/workflows/ci.yml` + `scripts/run_tests.sh`."}, {"id": "b9", "text": ""}, {"id": "b10", "text": "2. Verification Evidence"}, {"id": "b11", "text": "Executed `./scripts/run_tests.sh` on Linux `x86_64` under **Godot `4.7.2-stable`** (`stderr` completely empty \u2014 **0 errors, 0 warnings**):"}, {"id": "b12", "text": "[1/4] Checking GDScript conventions... [OK] GDScript conventions verified (7 project .gd file(s), 0 violations). [2/4] Using Godot binary: 4.7.2.stable.custom_build ... [ DONE ] first_scan_filesystem / update_scripts_classes / reimport / loading_editor_layout [3/4] Running headless bootstrap scene smoke test... Godot Engine v4.7.2.stable.custom_build - https://godotengine.org [MainBootstrap] Lit scene booted cleanly under Godot 4.7.2-stable (custom_build). [4/4] Running headless unit & addon verification suite... === WILD FRAME Headless Test Runner === Engine: Godot 4.7.2-stable (custom_build) (headless) -- Running res://tests/test_stage0_foundations.gd [PASSED] All 54 assertion(s) across 1 suite(s) succeeded."}, {"id": "b13", "text": "Skill validator verification:"}, {"id": "b14", "text": "`skill_description_validator.py .skills/wf-godot-conventions/SKILL.md`: **5 / 5 PASS** `skill_structure_validator.py .skills/wf-godot-conventions`: **6 / 6 PASS** `skill_review_checklist_runner.py .skills/wf-godot-conventions`: **6 / 6 PASS**"}, {"id": "b15", "text": ""}, {"id": "b16", "text": "3. Known Limitations (Honest Scope Accounting)"}, {"id": "b17", "text": "**Windows GDExtension `.dll` Binaries:** Because this Linux `x86_64` sandbox compiles native Linux `.so` shared libraries and blocks `release-assets.githubusercontent.com`, `addons/terrain_3d/bin/` and `addons/limboai/bin/` currently contain the verified Linux `x86_64` `.so` libraries (`4.0 MB` each). Before running a Windows `.exe` export (`Preset 0`), extract `libterrain.windows.*.x86_64.dll` and `liblimboai.windows.*.x86_64.dll` from the pinned upstream release zips (`Terrain3D_v1.1.0-stable.zip` / `limboai+v1.8.1.gdextension-4.6.zip`) documented in `docs/CODEBASE_MAP.md` \u00a71. **Headless Visual Rendering in Sandbox:** This container has no hardware GPU or X11 display server (`DisplayServer = headless`), so scene lighting (`AgX`, `ProceduralSkyMaterial`, shadowed `DirectionalLight3D`) is verified structurally and mathematically via `MainBootstrap.is_lit_and_valid()` in headless Godot `4.7.2-stable`; interactive viewport visual inspection runs on workstation / GPU runners. **Media Asset Rows in `MANIFEST.csv` (4A.1):** Engine, addon, and skill rows are populated in `MANIFEST.csv`; Batch 1/2 media rows remain deferred to Stage 9 per prior user instruction."}, {"id": "b18", "text": ""}, {"id": "b19", "text": "4. Stage 0 Acceptance Checklist (`PLAN.md` \u00a723)"}, {"id": "b20", "text": "[x] **Godot `4.7.2-stable` pinned** + **Windows export preset** (`Preset 0`) & Linux dev preset (`Preset 1`) configured (`export_presets.cfg`, `scripts/ensure_godot.sh`). [x] **Addons adopted (`Terrain3D v1.1.0-stable`, `LimboAI v1.8.1`, `Phantom Camera v0.12.1.1`) & verified against Godot `4.7.2-stable`** (including `double_slider.gd` headless null-guard fix; documented in `docs/CODEBASE_MAP.md`). [x] **`.skills/` wired (`AGENTS.md`) & `karpathy-coder` pre-commit hook installed** (`.githooks/pre-commit`, `scripts/install_hooks.sh`). [x] **Project boots headless to an empty lit scene (`res://core/bootstrap/main.tscn`), all 54 assertions green, 0 errors/warnings** (`./scripts/run_tests.sh`). [x] **`wf-godot-conventions` skill authored & validated** (`5/5`, `6/6`, `6/6` on `write-a-skill` validators + `check_gdscript_conventions.py`). [x] **`MANIFEST.csv` started** (`engine`, `addons`, `skills`) & **`docs/CODEBASE_MAP.md` established** & **CI workflow (`.github/workflows/ci.yml`) configured**."}, {"id": "b21", "text": ""}, {"id": "b22", "text": "5. Pre-Stage 1 4B Pending Asset Check (`ASSET_AUDIT_REPORT.md` \u00a77)"}, {"id": "b23", "text": "**Stage 1 (First-Person Core & Movement) Pending External Assets Required:** **NONE (`0` external uploads needed).** All Stage 1 blockout geometry (`Kenney - Nature Kit` `.glb`s), base surfaces, 7 Mono `48 kHz` surface footstep `.wav` banks, and `player_breath_hold_and_release_mono_48k.wav` are already verified and ready in the repository. *(Lookahead note for Stage 2+: HUD SVG icons and UI/telemetry fonts are not needed until Stage 2 / Stage 4 viewfinder work).*"}]};
+const KEY = "human-gate:" + CFG.target;
+const SEV = ["BLOCKER","MAJOR","MINOR","NIT","EDIT"];
+let state = { reviewer:"", items:[], note:"" };
+
+try { const saved = localStorage.getItem(KEY); if (saved) state = JSON.parse(saved); }
+catch (e) { /* private mode or corrupt entry — start clean */ }
+
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} };
+const blockText = id => (CFG.blocks.find(b => b.id === id) || {}).text || "";
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("on");
+  setTimeout(() => el.classList.remove("on"), 1600);
+}
+
+function render() {
+  const wrap = document.getElementById("items");
+  wrap.innerHTML = "";
+  document.querySelectorAll("#doc [data-hg]").forEach(el => el.classList.remove("tagged"));
+
+  state.items.forEach((item, i) => {
+    const node = document.getElementById("doc").querySelector('[data-hg="'+item.block+'"]');
+    if (node) node.classList.add("tagged");
+
+    const box = document.createElement("div");
+    box.className = "item";
+
+    const row = document.createElement("div");
+    row.className = "row";
+    const sel = document.createElement("select");
+    SEV.forEach(s => {
+      const opt = document.createElement("option");
+      opt.value = s; opt.textContent = s;
+      if (s === item.severity) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    sel.className = "sev-" + item.severity;
+    sel.onchange = () => { item.severity = sel.value; save(); render(); };
+    const blk = document.createElement("span");
+    blk.className = "blk"; blk.textContent = item.block;
+    blk.onclick = () => node && node.scrollIntoView({behavior:"smooth", block:"center"});
+    const del = document.createElement("button");
+    del.textContent = "×"; del.title = "remove";
+    del.onclick = () => { state.items.splice(i,1); save(); render(); };
+    row.append(sel, blk, del);
+    box.appendChild(row);
+
+    if (item.quote) {
+      const q = document.createElement("blockquote");
+      q.textContent = item.quote;
+      box.appendChild(q);
+    }
+
+    if (item.severity === "EDIT") {
+      const before = document.createElement("textarea");
+      before.placeholder = "before (exact current text)";
+      before.value = item.before || "";
+      before.oninput = () => { item.before = before.value; save(); };
+      const after = document.createElement("textarea");
+      after.placeholder = "after (your exact replacement — carried across verbatim)";
+      after.value = item.after || "";
+      after.oninput = () => { item.after = after.value; save(); };
+      box.append(before, after);
+    } else {
+      const body = document.createElement("textarea");
+      body.placeholder = "what needs to change, and why";
+      body.value = item.feedback || "";
+      body.oninput = () => { item.feedback = body.value; save(); update(); };
+      box.appendChild(body);
+    }
+    wrap.appendChild(box);
+  });
+
+  const noteBox = document.createElement("div");
+  noteBox.className = "item";
+  const noteLabel = document.createElement("div");
+  noteLabel.className = "row"; noteLabel.innerHTML = "<span class='blk'>OVERALL NOTE</span>";
+  const note = document.createElement("textarea");
+  note.placeholder = "unanchored commentary (optional)";
+  note.value = state.note || "";
+  note.oninput = () => { state.note = note.value; save(); };
+  noteBox.append(noteLabel, note);
+  wrap.appendChild(noteBox);
+
+  document.getElementById("hint").style.display = state.items.length ? "none" : "block";
+  update();
+}
+
+function update() {
+  const tally = {};
+  state.items.forEach(i => { tally[i.severity] = (tally[i.severity]||0) + 1; });
+  const parts = SEV.filter(s => tally[s]).map(s => tally[s] + " " + s);
+  document.getElementById("counts").textContent =
+    parts.length ? parts.join(" · ") : "no feedback yet";
+}
+
+function addItem(blockId, quote) {
+  state.items.push({ block:blockId, severity:"MINOR", quote:quote||"", feedback:"",
+                     before:"", after:"" });
+  save(); render();
+  const boxes = document.querySelectorAll("#items .item textarea");
+  if (boxes.length) boxes[boxes.length - 2] && boxes[boxes.length - 2].focus();
+}
+
+document.getElementById("doc").addEventListener("click", event => {
+  if (event.target.closest("a")) return;
+  const node = event.target.closest("[data-hg]");
+  if (!node) return;
+  const picked = String(window.getSelection());
+  addItem(node.getAttribute("data-hg"), picked.trim() || "");
+});
+
+document.getElementById("reviewer").oninput = e => { state.reviewer = e.target.value; save(); };
+document.getElementById("add-note").onclick = () => {
+  document.querySelector("#items .item:last-child textarea").focus();
+};
+
+function sidecar() {
+  const lines = [];
+  lines.push("# Review feedback: " + CFG.target);
+  lines.push("<!-- human-gate:v1 target=" + CFG.target + " round=" + CFG.round + " -->");
+  lines.push("");
+  lines.push("reviewer: " + (state.reviewer || ""));
+  lines.push("");
+  state.items.forEach(item => {
+    lines.push("## " + item.severity + " " + item.block);
+    if (item.quote) {
+      String(item.quote).split("\n").forEach(l => lines.push("> " + l));
+    }
+    if (item.severity === "EDIT") {
+      lines.push("- before: " + (item.before || ""));
+      lines.push("+ after: " + (item.after || ""));
+      if (item.feedback) lines.push(item.feedback);
+    } else if (item.feedback) {
+      lines.push(item.feedback);
+    }
+    lines.push("");
+  });
+  if (state.note && state.note.trim()) {
+    lines.push("## NOTE");
+    lines.push(state.note.trim());
+    lines.push("");
+  }
+  return lines.join("\n");
+}
+
+document.getElementById("copy").onclick = async () => {
+  const text = sidecar();
+  try { await navigator.clipboard.writeText(text); toast("Copied — paste into " + CFG.sidecar); }
+  catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove();
+    toast("Copied — paste into " + CFG.sidecar);
+  }
+};
+
+document.getElementById("export").onclick = () => {
+  const blob = new Blob([sidecar()], {type:"text/markdown"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = CFG.sidecar.split("/").pop();
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("Saved — move it next to the artifact as " + CFG.sidecar);
+};
+
+document.getElementById("reviewer").value = state.reviewer || "";
+render();
+</script>
+</body>
+</html>

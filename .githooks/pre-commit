@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# WILD FRAME — Git Pre-Commit Hook
+# Wires:
+#   1. karpathy-coder gate (non-blocking complexity & diff-noise review)
+#   2. wf-godot-conventions gate (blocking GDScript typing & module-boundary check)
+
+set -euo pipefail
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+
+# 1. Karpathy Coder Gate (non-blocking warning pass)
+if [[ -x "$REPO_ROOT/.skills/karpathy-coder/hooks/karpathy-gate.sh" ]]; then
+  bash "$REPO_ROOT/.skills/karpathy-coder/hooks/karpathy-gate.sh"
+fi
+
+# 2. WILD FRAME GDScript Conventions Gate (blocking on staged .gd violations)
+STAGED_GD=()
+while IFS= read -r line; do
+  [[ -n "$line" ]] && STAGED_GD+=("$line")
+done < <(git diff --cached --name-only --diff-filter=ACMR | grep -E '\.gd$' | grep -v '^addons/' || true)
+
+if [[ ${#STAGED_GD[@]} -gt 0 ]]; then
+  python3 "$REPO_ROOT/.skills/wf-godot-conventions/scripts/check_gdscript_conventions.py" "${STAGED_GD[@]}"
+fi

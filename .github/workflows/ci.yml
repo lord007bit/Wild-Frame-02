@@ -1,0 +1,32 @@
+name: WILD FRAME CI
+
+on:
+  push:
+    branches: ["main", "arena/**"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  verify-godot-4-7-2:
+    name: Headless Boot, Addons & Unit Tests (Godot 4.7.2-stable)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Cache Godot 4.7.2-stable binary
+        uses: actions/cache@v4
+        with:
+          path: .cache/godot
+          key: godot-4.7.2-stable-linux-x86_64
+
+      - name: Validate wf-godot-conventions skill structure
+        run: |
+          python3 .skills/write-a-skill/scripts/skill_description_validator.py .skills/wf-godot-conventions/SKILL.md
+          python3 .skills/write-a-skill/scripts/skill_structure_validator.py .skills/wf-godot-conventions
+          python3 .skills/write-a-skill/scripts/skill_review_checklist_runner.py .skills/wf-godot-conventions
+
+      - name: Run headless smoke boot & test suite
+        run: ./scripts/run_tests.sh
