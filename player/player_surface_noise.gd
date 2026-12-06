@@ -133,16 +133,61 @@ func _detect_surface() -> StringName:
 	if _ground_ray == null or not _ground_ray.is_colliding():
 		return current_surface_id
 	_last_ground_normal = _ground_ray.get_collision_normal()
+	var hit_point: Vector3 = _ground_ray.get_collision_point()
 	var collider: Object = _ground_ray.get_collider()
-	if collider == null:
-		return SurfaceCatalog.SURFACE_GRASS
-	if collider.has_meta(&"surface_id"):
-		return StringName(str(collider.get_meta(&"surface_id")))
-	if collider is Node and (collider as Node).get_parent() != null:
-		var parent_node: Node = (collider as Node).get_parent()
-		if parent_node.has_meta(&"surface_id"):
-			return StringName(str(parent_node.get_meta(&"surface_id")))
+	if collider != null:
+		if collider.has_meta(&"surface_id"):
+			return StringName(str(collider.get_meta(&"surface_id")))
+		if collider is Node and (collider as Node).get_parent() != null:
+			var parent_node: Node = (collider as Node).get_parent()
+			if parent_node.has_meta(&"surface_id"):
+				return StringName(str(parent_node.get_meta(&"surface_id")))
+		var direct_splat: StringName = _sample_terrain_object_splat(collider, hit_point)
+		if direct_splat != &"":
+			return direct_splat
+	if is_inside_tree():
+		var terrain_provider: Node = get_tree().get_first_node_in_group(&"terrain_3d_provider")
+		if terrain_provider != null:
+			var group_splat: StringName = _sample_terrain_object_splat(terrain_provider, hit_point)
+			if group_splat != &"":
+				return group_splat
 	return SurfaceCatalog.SURFACE_GRASS
+
+
+func _sample_terrain_object_splat(candidate: Object, world_pos: Vector3) -> StringName:
+	var target: Object = candidate
+	if target.get_class() != "Terrain3D" and target is Node and (target as Node).get_parent() != null:
+		target = (target as Node).get_parent()
+	if target == null or target.get_class() != "Terrain3D":
+		return &""
+	var t_data: Variant = target.get("data")
+	if t_data == null or not (t_data is Object):
+		return &""
+	var data_obj: Object = t_data as Object
+	if not data_obj.has_method(&"get_texture_id"):
+		return &""
+	var tex_info: Variant = data_obj.call(&"get_texture_id", world_pos)
+	if not (tex_info is Vector3):
+		return &""
+	var tv: Vector3 = tex_info
+	if is_nan(tv.x) or is_nan(tv.y):
+		return &""
+	var dominant_id: int = int(roundf(tv.y)) if tv.z >= 0.48 else int(roundf(tv.x))
+	return _map_terrain_texture_to_surface(dominant_id)
+
+
+func _map_terrain_texture_to_surface(tex_id: int) -> StringName:
+	match tex_id:
+		ReserveLayout.TEX_FOREST_LITTER:
+			return SurfaceCatalog.SURFACE_LEAVES
+		ReserveLayout.TEX_ALPINE_ROCK:
+			return SurfaceCatalog.SURFACE_ROCK
+		ReserveLayout.TEX_WETLAND_MUD:
+			return SurfaceCatalog.SURFACE_MUD
+		ReserveLayout.TEX_GRAVEL_TRAIL:
+			return SurfaceCatalog.SURFACE_GRAVEL
+		_:
+			return SurfaceCatalog.SURFACE_GRASS
 
 
 func _setup_detectors() -> void:

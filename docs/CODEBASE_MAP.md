@@ -1,6 +1,6 @@
 # WILD FRAME — Living Codebase Map
 
-**Stage Status:** Stage 1 — First-Person Core & Movement  
+**Stage Status:** Stage 2 — Large World & Terrain (`0.3.0-stage2`)  
 **Pinned Engine:** Godot `4.7.2-stable` (`Forward+`, GDScript-first)  
 **Primary Export Target:** Windows Desktop (`x86_64`) + Linux (`x86_64` dev/CI)
 
@@ -31,34 +31,50 @@ Wild-Frame-02/
 ├── ASSET_AUDIT_REPORT.md             # Forensic Batch 1 & 2 asset audit, 32-file 48kHz audio DSP log & 4B stage schedule
 │
 ├── core/                             # App bootstrap & global singletons (Autoloads)
-│   ├── signals.gd                    # `Signals` autoload — typed EventBus (world, player, noise, gear, AI, photo)
+│   ├── signals.gd                    # `Signals` autoload — typed EventBus (world, POI, streaming, player, noise, gear, AI, photo)
 │   ├── app_config.gd                 # `AppConfig` autoload — collision layers, presets & comfort/accessibility flags
 │   ├── deterministic_rng.gd          # `DeterministicRng` autoload — seeded named RNG streams
 │   ├── game_clock.gd                 # `GameClock` autoload — 24h clock & dawn/day/dusk/night phase transitions
+│   ├── perf_monitor.gd               # `PerfMonitor` — FPS, frame-ms, draw-call, node-count & static-RAM sampler
 │   └── bootstrap/
 │       ├── main.tscn / main.gd       # Stage 0 empty lit scene (`MainBootstrap`)
-│       └── stage1_test_arena.tscn/.gd# Stage 1 80m×80m FP proving ground (7 surfaces, slopes, overhang, mantle, props)
+│       ├── stage1_test_arena.tscn/.gd# Stage 1 80m×80m FP proving ground (7 surfaces, slopes, overhang, mantle, props)
+│       └── stage2_reserve_main.tscn/.gd # Stage 2 playable 4×4 km reserve main scene (`Stage2ReserveMain`)
 │
-├── world/                            # Reserve props, blockout meshes & [Stage 2] Terrain3D biome streaming
+├── world/                            # Stage 2 4.096×4.096 km Terrain3D Reserve, Water, Foliage, POIs & Streaming
+│   ├── reserve_world.tscn / .gd      # `ReserveWorld` — orchestrates Terrain3D, foliage, water, horizon & streaming
+│   ├── terrain/reserve_terrain_generator.gd # `ReserveTerrainGenerator` — 16-region heightmap, 5-layer PBR splat & collision
+│   ├── vegetation/reserve_vegetation_distributor.gd # `ReserveVegetationDistributor` — 5 `Terrain3DMeshAsset` slots + LOD2 impostors
+│   ├── water/
+│   │   ├── reserve_water.gdshader    # Depth-absorption, refraction, Fresnel, flow & shoreline foam spatial shader
+│   │   └── reserve_water_system.gd   # `ReserveWaterSystem` — Mirror Lake, East River ribbon, SW Marsh & 3 wading `Area3D`s
+│   ├── pois/poi_builder.gd           # `PoiBuilder` — instantiates 9 reserve POIs + grounded colliders + `InteractableProp`s
+│   ├── streaming/region_streaming_manager.gd # `RegionStreamingManager` — 16×16 cell (`256m`) hysteresis streamer
 │   ├── props/interactable_prop.gd    # `InteractableProp` (`LAYER_INTERACTABLE` trail boards, stations, blinds)
-│   └── blockout_meshes/              # CC0 Kenney Nature Kit `.glb` greybox props (`sign`, `tree_*`, `rock_*`, `log_*`, `bridge_wood`)
+│   ├── landmarks/                    # Game-ready `.glb` landmarks (`ranger_camp_cabin`, `ranger_station_cabin`, `observation_tower`, `lakeshore_blind`, `timber_boardwalk`)
+│   ├── foliage/                      # `english_oak_set` (`ALPHA_MASK`), `nordic_cliff`, pine/oak/shrub/reed/boulder `.glb`s
+│   ├── textures/                     # 5 packed `512×512` `RGBA8` `Terrain3D` `Albedo+Height` & `Normal+Roughness` pairs
+│   └── blockout_meshes/              # CC0 Kenney Nature Kit `.glb` greybox props
 │
-├── player/                           # Stage 1 First-Person Core & Movement (`res://player/`)
+├── player/                           # Stage 1–2 First-Person Core & Terrain3D Splat Acoustics (`res://player/`)
 │   ├── player.tscn                   # Assembled `CharacterBody3D` first-person rig
 │   ├── player_controller.gd          # `PlayerController` — slopes (<=42°), ceiling crouch guard, kinematic mantle
 │   ├── player_state_machine.gd       # `PlayerStateMachine` (`idle`, `walk`, `sprint`, `crouch`, `careful`, `air`, `photo`, `binoculars`)
 │   ├── player_stamina_breath.gd      # `PlayerStaminaBreath` — sprint stamina hysteresis & ~4s breath-hold sway damping
-│   ├── player_surface_noise.gd       # `PlayerSurfaceNoise` — 7-surface ray/water detector, stride steps, noise & decals
+│   ├── player_surface_noise.gd       # `PlayerSurfaceNoise` — 7-surface ray/water + live `Terrain3D` splat detector
 │   ├── player_camera_rig.gd          # `PlayerCameraRig` — head-bob, landing dip, look-ahead, wall-safe lean & PCamHost
 │   ├── player_equipment_rig.gd       # `PlayerEquipmentRig` — weighted spring/overshoot camera & binoculars socket + tripod
 │   └── player_interactor.gd          # `PlayerInteractor` — 2.6m context-sensitive `RayCast3D`
 │
-├── wildlife/                         # [Stage 3] Species framework, Creature, LimboAI BT/HSM, perception, flocks
+├── wildlife/                         # [Stage 6] Species framework, Creature, LimboAI BT/HSM, perception, flocks
 ├── photography/                      # [Stage 4] Simulated camera optics, capture Viewport post-FX, 0–100 evaluator
-├── progression/                      # [Stage 5] Assignments, rewards, unlocks, Field Guide, tracking, GPS map
-├── ui/                               # `unslop`-crafted quiet chrome HUD & menus (CC-BY-4.0: @heydamir)
-│   ├── theme/wf_theme.tres           # Graphite-moss neutral ramp, 4px grid, `#D69A43` optical amber accent
-│   └── hud/player_hud.tscn / .gd     # `PlayerHud` — compass, stamina/noise hair-bars, optics frame, `[E]` keycap
+├── progression/                      # [Stage 5] Assignments, rewards, unlocks, Field Guide, tracking
+├── ui/                               # `unslop`-crafted quiet chrome HUD & GPS map (CC-BY-4.0: @heydamir)
+│   ├── theme/wf_theme.tres           # `Inter-Regular`/`Medium` + `JetBrainsMono-Regular` (`MonoLabel`), `#D69A43` accent
+│   ├── fonts/                        # SIL OFL 1.1 `Inter-Regular.ttf`, `Inter-Medium.ttf`, `JetBrainsMono-Regular.ttf`
+│   ├── icons/map/                    # 6 normalized monochrome 1.75px line SVGs (`camp`, `tower`, `blind`, `overlook`, `player_arrow`, `viewfinder`)
+│   ├── hud/player_hud.tscn / .gd     # `PlayerHud` — compass, stamina/noise hair-bars, optics frame, `[E]` keycap
+│   └── map/gps_map_panel.tscn / .gd  # `GpsMapPanel` (`[M]`) — 64×64 fog-of-war topographic map, POI pins & amber player arrow
 │
 ├── audio/                            # Bus hierarchy & spatial 3D Foley controllers (`Equipment` bus)
 │   ├── default_bus_layout.tres       # `Master` (limiter), `Music`, `Ambient`, `SFX` (`Wildlife`, `Equipment`), `Voice`
@@ -66,9 +82,10 @@ Wild-Frame-02/
 │   └── sfx/{footsteps,equipment}/    # 11 imported Mono `48 kHz` `16-bit PCM` `.wav` files
 │
 ├── save/                             # [Stage 5] Versioned `save/v1` atomic persistence & schema migration
-├── data/                             # Shared `Resource` definitions across domains
+├── data/                             # Shared `Resource` & deterministic catalog definitions across domains
 │   ├── movement/                     # `PlayerMovementConfig` (`.gd` + `default_movement_config.tres`)
-│   └── surfaces/                     # `SurfaceAcousticProfile` & `SurfaceCatalog` (7 ecological surface specs)
+│   ├── surfaces/                     # `SurfaceAcousticProfile` & `SurfaceCatalog` (7 ecological surface specs)
+│   └── world/                        # `ReserveLayout` (`4096m` relief, 9 biomes, trails) & `PoiCatalog` (9 POIs)
 │
 ├── addons/                           # Pinned third-party Godot 4.7.2 addons
 │   ├── terrain_3d/                   # TokisanGames/Terrain3D v1.1.0-stable (MIT)
@@ -77,8 +94,9 @@ Wild-Frame-02/
 │
 ├── tests/                            # Headless GDScript test runner & per-stage suites
 │   ├── run_tests.gd                  # Async-capable `SceneTree` headless runner (exits non-zero on any failure)
-│   ├── test_stage0_foundations.gd    # Engine 4.7.2, autoloads, signals, RNG, clock, buses, lit scene & addons
-│   └── test_stage1_fp_core.gd        # 8 FP states, stamina/breath, 7 surfaces + Foley, slopes, anti-clip & HUD
+│   ├── test_stage0_foundations.gd    # Engine 4.7.2, autoloads, signals, RNG, clock, buses, lit scene & addons (`54` assertions)
+│   ├── test_stage1_fp_core.gd        # 8 FP states, stamina/breath, 7 surfaces + Foley, slopes, anti-clip & HUD (`78` assertions)
+│   └── test_stage2_world_terrain.gd  # 4×4km Terrain3D, 9 biomes, splats, water, foliage LODs, streaming & GPS map (`61` assertions)
 │
 ├── scripts/                          # Deterministic build, test, hook & asset-hygiene tooling
 │   ├── ensure_godot.sh               # Resolves/verifies pinned Godot 4.7.2-stable binary in `.cache/godot/`

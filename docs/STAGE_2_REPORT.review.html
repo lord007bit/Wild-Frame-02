@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review — STAGE_2_REPORT.md</title>
+<style>
+:root {
+  --bg:#fdfcfa; --surface:#fff; --border:#e4e2db; --text:#1b1a16; --muted:#6b6862;
+  --accent:#295fcc; --blocker:#b3261e; --major:#a45c00; --minor:#3d6b2e; --nit:#6b6862;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#16151a; --surface:#1e1d24; --border:#33313c; --text:#eceaf2;
+          --muted:#a5a1b0; --accent:#8ab0ff; --blocker:#ff8a80; --major:#f0b357;
+          --minor:#8fd07a; --nit:#a5a1b0; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.65 -apple-system,
+  BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; }
+header { position:sticky; top:0; z-index:20; display:flex; gap:12px; align-items:center;
+  flex-wrap:wrap; padding:10px 16px; background:var(--surface);
+  border-bottom:1px solid var(--border); }
+header h1 { font-size:15px; margin:0; font-weight:600; }
+header .sp { flex:1; }
+input, select, textarea, button { font:inherit; color:inherit; background:var(--surface);
+  border:1px solid var(--border); border-radius:6px; padding:5px 8px; }
+button { cursor:pointer; }
+button.primary { background:var(--accent); border-color:var(--accent); color:#fff;
+  font-weight:600; }
+#counts { font-size:13px; color:var(--muted); }
+main { display:grid; grid-template-columns:minmax(0,1fr) 380px; gap:0; align-items:start; }
+#doc { padding:32px 28px 120px; max-width:78ch; }
+#doc [data-hg] { position:relative; border-radius:6px; transition:background .12s; }
+#doc [data-hg]:hover { background:color-mix(in srgb, var(--accent) 7%, transparent); }
+#doc [data-hg].tagged { box-shadow:inset 3px 0 0 var(--accent); padding-left:10px; }
+#doc [data-hg].active { background:color-mix(in srgb, var(--accent) 14%, transparent); }
+#doc h1,#doc h2,#doc h3 { line-height:1.25; margin:1.5em 0 .5em; }
+#doc h2 { border-bottom:1px solid var(--border); padding-bottom:.2em; }
+#doc pre { background:color-mix(in srgb, var(--text) 6%, transparent); padding:12px 14px;
+  border-radius:8px; overflow-x:auto; }
+#doc code { font:.88em/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+#doc table { border-collapse:collapse; width:100%; }
+#doc th,#doc td { border:1px solid var(--border); padding:6px 10px; text-align:left; }
+#doc blockquote { margin:1em 0; padding:.1em 1em; border-left:3px solid var(--border);
+  color:var(--muted); }
+#doc img { max-width:100%; height:auto; }
+aside { position:sticky; top:53px; height:calc(100vh - 53px); overflow-y:auto;
+  border-left:1px solid var(--border); background:var(--surface); padding:14px; }
+.item { border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:10px; }
+.item .row { display:flex; gap:6px; align-items:center; margin-bottom:6px; }
+.item .row select { flex:0 0 auto; }
+.item .blk { font:12px ui-monospace,monospace; color:var(--muted); flex:1; }
+.item textarea { width:100%; min-height:64px; resize:vertical; }
+.item blockquote { margin:0 0 6px; padding:4px 8px; border-left:2px solid var(--accent);
+  font-size:13px; color:var(--muted); max-height:4.5em; overflow:hidden; }
+.sev-BLOCKER { color:var(--blocker); font-weight:700; }
+.sev-MAJOR { color:var(--major); font-weight:600; }
+.sev-MINOR { color:var(--minor); }
+.sev-NIT, .sev-EDIT, .sev-NOTE { color:var(--nit); }
+.empty { color:var(--muted); font-size:14px; padding:8px 4px; }
+#toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%);
+  background:var(--text); color:var(--bg); padding:9px 16px; border-radius:8px;
+  font-size:14px; opacity:0; pointer-events:none; transition:opacity .2s; }
+#toast.on { opacity:1; }
+@media (max-width:900px) {
+  main { grid-template-columns:1fr; }
+  aside { position:static; height:auto; border-left:0; border-top:1px solid var(--border); }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Review: STAGE_2_REPORT.md</h1>
+  <span id="counts">no feedback yet</span>
+  <span class="sp"></span>
+  <label>Reviewer <input id="reviewer" placeholder="your name" size="14"></label>
+  <button id="add-note">Overall note</button>
+  <button id="copy">Copy</button>
+  <button id="export" class="primary">Export feedback</button>
+</header>
+<main>
+  <div id="doc"><h1 data-hg="b1">WILD FRAME — Stage 2 Report: Large World &amp; Terrain</h1>
+<p data-hg="b2"><strong>Version:</strong> <code>0.3.0-stage2</code> <strong>Engine:</strong> Godot <code>4.7.2-stable</code> (<code>Forward+</code>, Linux <code>x86_64</code> headless &amp; desktop verified) <strong>Branch:</strong> <code>arena/77fe31a4-wild-frame-02</code> <strong>Verification Status:</strong> <strong>PASS</strong> — <code>34</code> project <code>.gd</code> files (<code>0</code> convention violations), clean headless <code>--import</code> &amp; <code>--smoke-boot</code>, <strong><code>193 / 193</code> headless assertions passing (<code>54</code> Stage 0 + <code>78</code> Stage 1 + <code>61</code> Stage 2)</strong> with <strong><code>0</code> warnings, <code>0</code> script errors, and <code>0</code> leaked <code>ObjectDB</code> / <code>Resource</code> instances</strong>.</p>
+<hr data-hg="b3">
+<h2 data-hg="b4">1. Forensic Audit &amp; Integration of <code>"Stage 2 Optional 4B assets uploads"</code> (<code>02929c1</code>)</h2>
+<p data-hg="b5">Before building Stage 2, all <strong>15 uploaded files (<code>73.43 MiB</code>)</strong> under <code>origin/main:"Stage 2 Optional 4B assets uploads"</code> were forensically inspected for licensing, geometry scale, embedded buffer hygiene, and UI design compliance. Original uploads on <code>main</code> remain 100% untouched, while compact, game-ready assets (<code>~32.8 MB</code> total across fonts, icons, landmarks, foliage, and packed PBR terrain textures) were generated into <code>res://</code>:</p>
+<h3 data-hg="b6">1.1 UI &amp; Telemetry Fonts (<code>SIL Open Font License 1.1</code> — Approved &amp; Wired)</h3>
+<ul data-hg="b7"><li><strong><code>Inter font.zip</code> (<code>19.51 MiB</code>)</strong> -&gt; Extracted <code>Inter-Regular.ttf</code> (<code>400</code>, <code>334 KB</code>), <code>Inter-Medium.ttf</code> (<code>500</code>, <code>335 KB</code>), and <code>Inter-OFL.txt</code> into <code>res://ui/fonts/</code> (<code>unslop</code> two-weight discipline). Wired as <code>default_font</code> and <code>HeadingLabel</code>/<code>Button</code> font in <code>res://ui/theme/wf_theme.tres</code>.</li><li><strong><code>JetBrainsMono-2.304 font.zip</code> (<code>5.36 MiB</code>)</strong> -&gt; Extracted <code>JetBrainsMono-Regular.ttf</code> (<code>267 KB</code>) and <code>JetBrainsMono-OFL.txt</code> into <code>res://ui/fonts/</code>. Wired as the <code>MonoLabel</code> theme variation in <code>res://ui/theme/wf_theme.tres</code> for tabular GPS coordinates, distances, and camera telemetry.</li></ul>
+<h3 data-hg="b8">1.2 GPS Map &amp; HUD Line Icons (<code>6</code> SVGs — Normalized to Monochrome <code>1.75px</code> Stroke)</h3>
+<ul data-hg="b9"><li><strong>Clean Monochrome Uploads:</strong> <code>Campsite Marker SVG.svg</code>, <code>Observation Tower Marker SVG.svg</code>, <code>Photography Blind Marker SVG.svg</code>, <code>Scenic Overlook Marker SVG.svg</code>.</li><li><strong>Gradient Uploads Normalized per <code>unslop</code> Pass 2 &amp; Pass 3:</strong> <code>Camera Viewfinder Icon SVG.svg</code> and <code>Compass_Player Direction Arrow SVG.svg</code> contained hardcoded multi-hue <code>&lt;linearGradient&gt;</code> cyan/emerald fills (<code>#2DD4BF -&gt; #38BDF8</code>, <code>#34D399 -&gt; #047857</code>). All 6 vector geometries were normalized into crisp monochrome <code>#FFFFFF</code> <code>1.75px</code> stroke SVGs in <code>res://ui/icons/map/</code> (<code>icon_camp.svg</code>, <code>icon_tower.svg</code>, <code>icon_blind.svg</code>, <code>icon_overlook.svg</code>, <code>icon_player_arrow.svg</code>, <code>icon_viewfinder.svg</code>) so Godot <code>modulate</code> tints them cleanly to <code>COLOR_TEXT_PRIMARY</code> (<code>#E6EAE7</code>) or our single warm amber accent (<code>#D69A43</code>) with zero gradient slop.</li></ul>
+<h3 data-hg="b10">1.3 Landmark <code>.glb</code> Props (<code>5</code> <code>.glb</code>s + <code>Wooden Cabin credits.txt</code> — Optimized &amp; Grounded)</h3>
+<table data-hg="b11"><thead><tr><th>Uploaded File</th><th>Raw Size</th><th>Optimized <code>res://world/landmarks/</code> Path</th><th>Optimized Size</th><th>Forensic Notes &amp; Fixes Applied</th></tr></thead><tbody><tr><td><code>Ranger camp Cabin.glb</code></td><td><code>4.01 MiB</code></td><td><code>ranger_camp_cabin.glb</code></td><td><code>3.68 MiB</code></td><td>Real-meter (<code>8.9 × 5.8 × 8.1 m</code>) log cabin; placed at <strong>Central Ranger Camp (<code>0, 0</code>)</strong> with wooden porch/body colliders.</td></tr><tr><td><code>wildlife observation tower.glb</code></td><td><code>8.22 MiB</code></td><td><code>observation_tower.glb</code></td><td><code>2.83 MiB</code></td><td>Real-meter (<code>5.7 × 10.8 × 5.7 m</code>) timber watchtower; embedded PNGs compressed; placed at <strong>NW Alpine Ridge (<code>-1180, -1120</code>)</strong> and <strong>SE Scenic Overlook (<code>520, 1180</code>)</strong>.</td></tr><tr><td><code>lakeshore wildlife photography blind.glb</code></td><td><code>6.34 MiB</code></td><td><code>lakeshore_blind.glb</code></td><td><code>1.94 MiB</code></td><td>Real-meter (<code>5.2 × 5.1 × 6.2 m</code>) elevated hide; placed on <strong>Mirror Lake's western reed shore (<code>790, -980</code>)</strong> with approach boardwalk.</td></tr><tr><td><code>timber_boardwalk_full.glb</code></td><td><code>11.59 MiB</code></td><td><code>timber_boardwalk.glb</code></td><td><strong><code>842 KB</code></strong></td><td><code>THREE.GLTFExporter</code> had embedded <code>9.35 MB</code> of <code>node.extras</code> JSON metadata on a <code>7,312</code>-tri model! Stripping <code>extras</code> + compressing maps reduced it by <strong>93%</strong> (<code>23.8 m</code> boardwalk placed at <strong>SW Marsh</strong> and <strong>NE Lakeshore Blind</strong> with <code>surface_id = &amp;"wood"</code> planks).</td></tr><tr><td><code>wooden_cabin.glb</code> + <code>Wooden Cabin credits.txt</code></td><td><code>18.39 MiB</code></td><td><code>ranger_station_cabin.glb</code></td><td><strong><code>609 KB</code></strong></td><td><strong>CC-BY-4.0</strong> by <strong>Gunnar Correa</strong> (<code>https://skfb.ly/6WPzZ</code>) — recorded in <code>MANIFEST.csv</code> &amp; <code>CREDITS.md</code>. Stripped the <code>3,479 m</code> Sketchfab backdrop sphere (<code>RoundLight</code>), normalized centimeter scale to <code>~6.8 m</code> width, and compressed 4K PNGs; placed at <strong>North Pine Ranger Outpost (<code>80, -1480</code>)</strong>.</td></tr></tbody></table>
+<p data-hg="b12">Additionally, <code>3_english_oak_set_quercus_robur_updated.glb</code> (<code>ALPHA_BLEND</code> -&gt; <code>ALPHA_MASK</code> <code>alphaCutoff = 0.5</code> per <code>ASSET_AUDIT_REPORT.md</code> §2.1, <code>2.3 MB</code>) and <code>huge_nordic_coastal_cliff_vefkehbva_high.glb</code> (<code>56.5 MiB</code> -&gt; <code>1.9 MB</code> at <strong>Eagle Aerie Crag <code>1520, 1520</code></strong>) were integrated into <code>res://world/foliage/</code>.</p>
+<hr data-hg="b13">
+<h2 data-hg="b14">2. Stage 2 Subsystems Implemented</h2>
+<ol data-hg="b15"><li><strong><code>4.096 km × 4.096 km</code> (<code>16.78 km²</code>) Authored <code>Terrain3D</code> Reserve (<code>data/world/reserve_layout.gd</code>, <code>world/terrain/reserve_terrain_generator.gd</code>):</strong></li><li>Populates <strong>16 active <code>Terrain3DRegion</code>s (<code>4 × 4</code> grid of <code>1024 m × 1024 m</code> regions)</strong> across <code>X, Z ∈ [-2048, +2048] m</code> using fast lookup-table <code>PackedFloat32Array</code> / <code>PackedInt32Array</code> buffer generation (<code>0</code> per-pixel Variant marshaling overhead) + <code>FullGame</code> <code>Terrain3DCollision</code> on <code>LAYER_TERRAIN</code> + an 8-segment outer distant mountain silhouette ring (<code>~3.0 km</code> radius).</li><li>Implements all <strong>9 ecological sectors/biomes</strong> matching <code>PLAN.md</code> §22:</li></ol>
+<p data-hg="b16"><code>mountain_cliff</code> (<code>NW</code>, <code>+115..+182 m</code>), <code>dense_forest</code> (<code>N</code>), <code>wetland_lake</code> (<code>NE</code> Mirror Lake basin down to <code>+6.2 m</code>), <code>grassland</code> (<code>W</code>), <code>mixed_woodland</code> (<code>Center</code> Ranger Camp hub), <code>river_valley</code> (<code>E</code> meandering river + <code>+13.64 m</code> shallow gravel ford), <code>marsh_reedbeds</code> (<code>SW</code>), <code>rolling_hills</code> (<code>SE</code> Scenic Overlook <code>+64 m</code>), and <code>remote_cliff</code> (<code>SE</code> Eagle Aerie <code>+138 m</code>).</p>
+<ul data-hg="b17"><li>Packs and registers <strong>5 seamless CC0 Poly Haven PBR ground splat pairs</strong> (<code>Albedo+Height</code> &amp; <code>Normal+Roughness</code> <code>512×512</code> <code>RGBA8</code> with hardware mipmaps): <code>0: MeadowGrass</code>, <code>1: ForestLitter</code>, <code>2: AlpineRock</code>, <code>3: WetlandMud</code>, <code>4: GravelTrail</code>.</li><li><strong>Live <code>Terrain3D</code> Splat -&gt; 7-Substrate Footsteps &amp; Acoustics (<code>player/player_surface_noise.gd</code>):</strong></li><li>Queries <code>Terrain3D.data.get_texture_id(hit_point)</code> directly beneath the player (without violating <code>player/</code> &lt;-&gt; <code>world/</code> domain isolation) so footsteps, Foley slices, movement speed multipliers, and wildlife-consumable <code>Signals.noise_emitted</code> automatically transition across <code>grass</code>, <code>leaves</code>, <code>rock</code>, <code>mud</code>, <code>gravel</code> trails, <code>wood</code> boardwalks/cabins, and <code>water_shallow</code> river fords.</li><li><strong>Biome-Driven Vegetation Scattering &amp; 3-Tier Impostor LODs (<code>world/vegetation/reserve_vegetation_distributor.gd</code>):</strong></li><li>Registers 5 <code>Terrain3DMeshAsset</code> slots (<code>ConiferPine</code>, <code>BroadleafOak</code>, <code>WoodlandShrub</code>, <code>WetlandReeds</code>, <code>GraniteBoulder</code>) backed by <code>Terrain3DInstancer</code> hardware <code>MultiMesh</code> culling, each carrying <code>LOD0</code>, <code>LOD1</code>, and a <code>LOD2</code> <strong>crossed-card distant impostor mesh</strong> (<code>lod2_range</code> up to <code>1,150 m</code>).</li><li>Enforces strict hydrological, slope (<code>&gt;34°</code> granite cliffs = boulders only, zero floating trees), trail-corridor, and POI-pad exclusions.</li><li><strong>Custom Water Shader &amp; Shallow Wading System (<code>world/water/reserve_water.gdshader</code>, <code>world/water/reserve_water_system.gd</code>):</strong></li><li>Custom Godot 4 <code>spatial</code> shader featuring dual-scrolling directional wave normals (<code>flow_direction</code> southward along the East River ribbon), Beer-Lambert depth absorption (<code>DEPTH_TEXTURE</code>), screen-space refraction (<code>SCREEN_TEXTURE</code>), Schlick Fresnel sky reflection, and animated shoreline foam.</li><li>Places <code>3</code> <code>LAYER_WATER</code> wading <code>Area3D</code> sensors (<strong>East River Gravel Ford</strong>, <strong>Mirror Lake West Shore</strong>, <strong>Southwest Marsh</strong>).</li><li><strong>9 Hand-Authored POIs &amp; <code>16 × 16</code> Cell <code>RegionStreamingManager</code> (<code>data/world/poi_catalog.gd</code>, <code>world/pois/poi_builder.gd</code>, <code>world/streaming/region_streaming_manager.gd</code>):</strong></li><li>Partitions the <code>4096 m × 4096 m</code> reserve into <code>256</code> cells (<code>256 m × 256 m</code> each) with <strong>hysteresis</strong> (<code>load_radius_cells = 2</code>, <code>unload_radius_cells = 3</code>) and per-frame operation budgets (<code>max_cell_ops_per_frame = 3</code>), eliminating boundary thrashing and frame-time spikes while emitting <code>Signals.region_entered</code> and <code>Signals.poi_discovered</code>.</li><li><strong>Quiet-Chrome Fogged GPS Reserve Map (<code>ui/map/gps_map_panel.gd</code>, <code>[M]</code> <code>toggle_map</code>):</strong></li><li><code>unslop</code>-crafted topographic map panel with a <code>64 × 64</code> <strong>fog-of-war grid</strong> (<code>220 m</code> reveal radius around player movement — unvisited corners remain fogged), monochrome <code>1.75px</code> SVG pins for <strong>discovered POIs only</strong>, a live rotating <code>#D69A43</code> amber player heading cursor, and <code>JetBrains Mono</code> tabular coordinates + exploration readout.</li></ul>
+<hr data-hg="b18">
+<h2 data-hg="b19">3. Stage 2 Acceptance Checklist (<code>PLAN.md</code> §13 &amp; §23)</h2>
+<ul data-hg="b20"><li>[x] <strong>Multi-kilometer terrain (<code>4.096 km × 4.096 km</code> = <code>16.78 km²</code>, 16 <code>Terrain3D</code> regions) navigable end-to-end without seams or fall-through:</strong> Verified by live <code>PlayerController</code> grounding &amp; cross-reserve traversal in <code>test_stage2_world_terrain.gd</code>.</li><li>[x] <strong>All distinct reserve biomes visually differentiated via elevation, 5-layer PBR splats, and flora rules (<code>9</code> ecological sectors):</strong> Verified across <code>mountain_cliff</code>, <code>dense_forest</code>, <code>wetland_lake</code>, <code>grassland</code>, <code>mixed_woodland</code>, <code>river_valley</code>, <code>marsh_reedbeds</code>, <code>rolling_hills</code>, and <code>remote_cliff</code>.</li><li>[x] <strong>Surface types mapped to footstep audio &amp; acoustic noise profiles:</strong> Verified live on <code>Terrain3D</code> (<code>leaves</code>, <code>rock</code>, <code>gravel</code>, <code>grass</code>, <code>mud</code>), <code>wood</code> boardwalks/cabins, and <code>water_shallow</code> at the East River Gravel Ford.</li><li>[x] <strong>Vegetation LOD + distant impostor tiers active &amp; free of water/cliff/trail placement errors:</strong> Verified (<code>5</code> <code>Terrain3DMeshAsset</code>s with <code>last_lod = 2</code> crossed impostors, <code>&gt;400</code> instances, <code>0</code> trees in Mirror Lake or POI pads).</li><li>[x] <strong>Custom water shader active on Mirror Lake, meandering East River &amp; SW Marsh + shallow wading zones:</strong> Verified (<code>reserve_water.gdshader</code> + <code>3</code> <code>LAYER_WATER</code> wading zones).</li><li>[x] <strong>Hand-authored POIs grounded &amp; streamed via cell-based <code>RegionStreamingManager</code> with hysteresis:</strong> Verified (<code>25</code> active cells in <code>5×5</code> window, <code>0</code> unload thrashing across cell boundaries, <code>poi_discovered</code> &amp; <code>region_entered</code> signals verified).</li><li>[x] <strong>Fogged GPS Map (<code>[M]</code>) reveals explored sectors &amp; discovered POIs while keeping unvisited areas fogged:</strong> Verified (<code>GpsMapPanel</code> + <code>Inter</code> / <code>JetBrains Mono</code> OFL fonts + normalized monochrome SVG markers).</li><li>[x] <strong>Static conventions, headless boot &amp; full automated test suite 100% green (<code>0</code> warnings / <code>0</code> errors / <code>0</code> leaks):</strong> Verified (<code>34</code> <code>.gd</code> files, <code>193 / 193</code> assertions passed, empty <code>stderr</code>).</li></ul>
+<hr data-hg="b21">
+<h2 data-hg="b22">4. Pre-Stage 3 (<code>Atmosphere, Lighting, Day/Night &amp; Weather</code>) 4B Pending Asset Check</h2>
+<p data-hg="b23">Per <code>AGENTS.md</code> §6 and <code>ASSET_AUDIT_REPORT.md</code> §7, we checked the <strong>4B Pending Asset Schedule</strong> ahead of <strong>Stage 3 (<code>Atmosphere, Lighting, Day/Night &amp; Weather</code>)</strong>:</p>
+<ul data-hg="b24"><li><strong>Stage 3 Blocking Uploads Required Now:</strong> <strong>NONE.</strong> All sky HDRIs (<code>Poly Haven</code> dawn/day/overcast/sunset/clear-night 4K <code>.hdr</code>s) and environmental weather/ambience audio (<code>48 kHz</code> forest dawn/day/night loops, wind through trees, storm wind, open-area rain loop, distant thunder, lake shore, river rapids) are <strong>already audited and ready</strong> from Batch 1 &amp; Batch 2!</li><li><strong>Upcoming Future-Stage 4B Reminders (Not Needed Until Stage 4 / Stage 6):</strong></li><li><em>Before Stage 4 (<code>Photography Core</code>)</em>: <strong>4B.5 Mechanical Camera Shutter, Autofocus Beep &amp; Dial Click SFX</strong> (optional upload; procedural/Foley fallback available if skipped).</li><li><em>Before Stage 6 (<code>Wildlife AI &amp; Flagship Species</code>)</em>: <strong>4B.1 Photoreal Rigged Hero Fauna</strong> (Red Deer, Grey Wolf, Red Fox, Brown Bear, Raptor, Songbird, Waterfowl) &amp; <strong>4B.4 Fauna Vocalizations</strong> (Quaternius low-poly placeholders remain excluded from final build unless explicitly approved as dev blockouts).</li></ul>
+<hr data-hg="b25">
+<h2 data-hg="b26">5. Human Gate — Awaiting Review &amp; Explicit Stage 3 Authorization</h2>
+<p data-hg="b27">Stage 2 implementation and verification are complete (<code>docs/STAGE_2_REPORT.review.html</code> generated via <code>human-gate</code>). Per <code>PLAN.md</code> §16 &amp; §23, execution is <strong>stopped at the Stage 2 boundary</strong> awaiting your review and explicit authorization before beginning <strong>Stage 3 — Atmosphere, Lighting, Day/Night &amp; Weather</strong>.</p></div>
+  <aside><div id="items"></div><div class="empty" id="hint">
+    Click any block in the document to leave feedback on it.</div></aside>
+</main>
+<div id="toast"></div>
+<script>
+const CFG = {"target": "STAGE_2_REPORT.md", "sidecar": "STAGE_2_REPORT.review.md", "round": 1, "blocks": [{"id": "b1", "text": "WILD FRAME \u2014 Stage 2 Report: Large World & Terrain"}, {"id": "b2", "text": "**Version:** `0.3.0-stage2` **Engine:** Godot `4.7.2-stable` (`Forward+`, Linux `x86_64` headless & desktop verified) **Branch:** `arena/77fe31a4-wild-frame-02` **Verification Status:** **PASS** \u2014 `34` project `.gd` files (`0` convention violations), clean headless `--import` & `--smoke-boot`, **`193 / 193` headless assertions passing (`54` Stage 0 + `78` Stage 1 + `61` Stage 2)** with **`0` warnings, `0` script errors, and `0` leaked `ObjectDB` / `Resource` instances**."}, {"id": "b3", "text": ""}, {"id": "b4", "text": "1. Forensic Audit & Integration of `\"Stage 2 Optional 4B assets uploads\"` (`02929c1`)"}, {"id": "b5", "text": "Before building Stage 2, all **15 uploaded files (`73.43 MiB`)** under `origin/main:\"Stage 2 Optional 4B assets uploads\"` were forensically inspected for licensing, geometry scale, embedded buffer hygiene, and UI design compliance. Original uploads on `main` remain 100% untouched, while compact, game-ready assets (`~32.8 MB` total across fonts, icons, landmarks, foliage, and packed PBR terrain textures) were generated into `res://`:"}, {"id": "b6", "text": "1.1 UI & Telemetry Fonts (`SIL Open Font License 1.1` \u2014 Approved & Wired)"}, {"id": "b7", "text": "**`Inter font.zip` (`19.51 MiB`)** -> Extracted `Inter-Regular.ttf` (`400`, `334 KB`), `Inter-Medium.ttf` (`500`, `335 KB`), and `Inter-OFL.txt` into `res://ui/fonts/` (`unslop` two-weight discipline). Wired as `default_font` and `HeadingLabel`/`Button` font in `res://ui/theme/wf_theme.tres`. **`JetBrainsMono-2.304 font.zip` (`5.36 MiB`)** -> Extracted `JetBrainsMono-Regular.ttf` (`267 KB`) and `JetBrainsMono-OFL.txt` into `res://ui/fonts/`. Wired as the `MonoLabel` theme variation in `res://ui/theme/wf_theme.tres` for tabular GPS coordinates, distances, and camera telemetry."}, {"id": "b8", "text": "1.2 GPS Map & HUD Line Icons (`6` SVGs \u2014 Normalized to Monochrome `1.75px` Stroke)"}, {"id": "b9", "text": "**Clean Monochrome Uploads:** `Campsite Marker SVG.svg`, `Observation Tower Marker SVG.svg`, `Photography Blind Marker SVG.svg`, `Scenic Overlook Marker SVG.svg`. **Gradient Uploads Normalized per `unslop` Pass 2 & Pass 3:** `Camera Viewfinder Icon SVG.svg` and `Compass_Player Direction Arrow SVG.svg` contained hardcoded multi-hue `<linearGradient>` cyan/emerald fills (`#2DD4BF -> #38BDF8`, `#34D399 -> #047857`). All 6 vector geometries were normalized into crisp monochrome `#FFFFFF` `1.75px` stroke SVGs in `res://ui/icons/map/` (`icon_camp.svg`, `icon_tower.svg`, `icon_blind.svg`, `icon_overlook.svg`, `icon_player_arrow.svg`, `icon_viewfinder.svg`) so Godot `modulate` tints them cleanly to `COLOR_TEXT_PRIMARY` (`#E6EAE7`) or our single warm amber accent (`#D69A43`) with zero gradient slop."}, {"id": "b10", "text": "1.3 Landmark `.glb` Props (`5` `.glb`s + `Wooden Cabin credits.txt` \u2014 Optimized & Grounded)"}, {"id": "b11", "text": "| Uploaded File | Raw Size | Optimized `res://world/landmarks/` Path | Optimized Size | Forensic Notes & Fixes Applied | | :--- | :---: | :--- | :---: | :--- | | `Ranger camp Cabin.glb` | `4.01 MiB` | `ranger_camp_cabin.glb` | `3.68 MiB` | Real-meter (`8.9 \u00d7 5.8 \u00d7 8.1 m`) log cabin; placed at **Central Ranger Camp (`0, 0`)** with wooden porch/body colliders. | | `wildlife observation tower.glb` | `8.22 MiB` | `observation_tower.glb` | `2.83 MiB` | Real-meter (`5.7 \u00d7 10.8 \u00d7 5.7 m`) timber watchtower; embedded PNGs compressed; placed at **NW Alpine Ridge (`-1180, -1120`)** and **SE Scenic Overlook (`520, 1180`)**. | | `lakeshore wildlife photography blind.glb` | `6.34 MiB` | `lakeshore_blind.glb` | `1.94 MiB` | Real-meter (`5.2 \u00d7 5.1 \u00d7 6.2 m`) elevated hide; placed on **Mirror Lake's western reed shore (`790, -980`)** with approach boardwalk. | | `timber_boardwalk_full.glb` | `11.59 MiB` | `timber_boardwalk.glb` | **`842 KB`** | `THREE.GLTFExporter` had embedded `9.35 MB` of `node.extras` JSON metadata on a `7,312`-tri model! Stripping `extras` + compressing maps reduced it by **93%** (`23.8 m` boardwalk placed at **SW Marsh** and **NE Lakeshore Blind** with `surface_id = &\"wood\"` planks). | | `wooden_cabin.glb` + `Wooden Cabin credits.txt` | `18.39 MiB` | `ranger_station_cabin.glb` | **`609 KB`** | **CC-BY-4.0** by **Gunnar Correa** (`https://skfb.ly/6WPzZ`) \u2014 recorded in `MANIFEST.csv` & `CREDITS.md`. Stripped the `3,479 m` Sketchfab backdrop sphere (`RoundLight`), normalized centimeter scale to `~6.8 m` width, and compressed 4K PNGs; placed at **North Pine Ranger Outpost (`80, -1480`)**. |"}, {"id": "b12", "text": "Additionally, `3_english_oak_set_quercus_robur_updated.glb` (`ALPHA_BLEND` -> `ALPHA_MASK` `alphaCutoff = 0.5` per `ASSET_AUDIT_REPORT.md` \u00a72.1, `2.3 MB`) and `huge_nordic_coastal_cliff_vefkehbva_high.glb` (`56.5 MiB` -> `1.9 MB` at **Eagle Aerie Crag `1520, 1520`**) were integrated into `res://world/foliage/`."}, {"id": "b13", "text": ""}, {"id": "b14", "text": "2. Stage 2 Subsystems Implemented"}, {"id": "b15", "text": "**`4.096 km \u00d7 4.096 km` (`16.78 km\u00b2`) Authored `Terrain3D` Reserve (`data/world/reserve_layout.gd`, `world/terrain/reserve_terrain_generator.gd`):** Populates **16 active `Terrain3DRegion`s (`4 \u00d7 4` grid of `1024 m \u00d7 1024 m` regions)** across `X, Z \u2208 [-2048, +2048] m` using fast lookup-table `PackedFloat32Array` / `PackedInt32Array` buffer generation (`0` per-pixel Variant marshaling overhead) + `FullGame` `Terrain3DCollision` on `LAYER_TERRAIN` + an 8-segment outer distant mountain silhouette ring (`~3.0 km` radius). Implements all **9 ecological sectors/biomes** matching `PLAN.md` \u00a722:"}, {"id": "b16", "text": "`mountain_cliff` (`NW`, `+115..+182 m`), `dense_forest` (`N`), `wetland_lake` (`NE` Mirror Lake basin down to `+6.2 m`), `grassland` (`W`), `mixed_woodland` (`Center` Ranger Camp hub), `river_valley` (`E` meandering river + `+13.64 m` shallow gravel ford), `marsh_reedbeds` (`SW`), `rolling_hills` (`SE` Scenic Overlook `+64 m`), and `remote_cliff` (`SE` Eagle Aerie `+138 m`)."}, {"id": "b17", "text": "Packs and registers **5 seamless CC0 Poly Haven PBR ground splat pairs** (`Albedo+Height` & `Normal+Roughness` `512\u00d7512` `RGBA8` with hardware mipmaps): `0: MeadowGrass`, `1: ForestLitter`, `2: AlpineRock`, `3: WetlandMud`, `4: GravelTrail`. **Live `Terrain3D` Splat -> 7-Substrate Footsteps & Acoustics (`player/player_surface_noise.gd`):** Queries `Terrain3D.data.get_texture_id(hit_point)` directly beneath the player (without violating `player/` <-> `world/` domain isolation) so footsteps, Foley slices, movement speed multipliers, and wildlife-consumable `Signals.noise_emitted` automatically transition across `grass`, `leaves`, `rock`, `mud`, `gravel` trails, `wood` boardwalks/cabins, and `water_shallow` river fords. **Biome-Driven Vegetation Scattering & 3-Tier Impostor LODs (`world/vegetation/reserve_vegetation_distributor.gd`):** Registers 5 `Terrain3DMeshAsset` slots (`ConiferPine`, `BroadleafOak`, `WoodlandShrub`, `WetlandReeds`, `GraniteBoulder`) backed by `Terrain3DInstancer` hardware `MultiMesh` culling, each carrying `LOD0`, `LOD1`, and a `LOD2` **crossed-card distant impostor mesh** (`lod2_range` up to `1,150 m`). Enforces strict hydrological, slope (`>34\u00b0` granite cliffs = boulders only, zero floating trees), trail-corridor, and POI-pad exclusions. **Custom Water Shader & Shallow Wading System (`world/water/reserve_water.gdshader`, `world/water/reserve_water_system.gd`):** Custom Godot 4 `spatial` shader featuring dual-scrolling directional wave normals (`flow_direction` southward along the East River ribbon), Beer-Lambert depth absorption (`DEPTH_TEXTURE`), screen-space refraction (`SCREEN_TEXTURE`), Schlick Fresnel sky reflection, and animated shoreline foam. Places `3` `LAYER_WATER` wading `Area3D` sensors (**East River Gravel Ford**, **Mirror Lake West Shore**, **Southwest Marsh**). **9 Hand-Authored POIs & `16 \u00d7 16` Cell `RegionStreamingManager` (`data/world/poi_catalog.gd`, `world/pois/poi_builder.gd`, `world/streaming/region_streaming_manager.gd`):** Partitions the `4096 m \u00d7 4096 m` reserve into `256` cells (`256 m \u00d7 256 m` each) with **hysteresis** (`load_radius_cells = 2`, `unload_radius_cells = 3`) and per-frame operation budgets (`max_cell_ops_per_frame = 3`), eliminating boundary thrashing and frame-time spikes while emitting `Signals.region_entered` and `Signals.poi_discovered`. **Quiet-Chrome Fogged GPS Reserve Map (`ui/map/gps_map_panel.gd`, `[M]` `toggle_map`):** `unslop`-crafted topographic map panel with a `64 \u00d7 64` **fog-of-war grid** (`220 m` reveal radius around player movement \u2014 unvisited corners remain fogged), monochrome `1.75px` SVG pins for **discovered POIs only**, a live rotating `#D69A43` amber player heading cursor, and `JetBrains Mono` tabular coordinates + exploration readout."}, {"id": "b18", "text": ""}, {"id": "b19", "text": "3. Stage 2 Acceptance Checklist (`PLAN.md` \u00a713 & \u00a723)"}, {"id": "b20", "text": "[x] **Multi-kilometer terrain (`4.096 km \u00d7 4.096 km` = `16.78 km\u00b2`, 16 `Terrain3D` regions) navigable end-to-end without seams or fall-through:** Verified by live `PlayerController` grounding & cross-reserve traversal in `test_stage2_world_terrain.gd`. [x] **All distinct reserve biomes visually differentiated via elevation, 5-layer PBR splats, and flora rules (`9` ecological sectors):** Verified across `mountain_cliff`, `dense_forest`, `wetland_lake`, `grassland`, `mixed_woodland`, `river_valley`, `marsh_reedbeds`, `rolling_hills`, and `remote_cliff`. [x] **Surface types mapped to footstep audio & acoustic noise profiles:** Verified live on `Terrain3D` (`leaves`, `rock`, `gravel`, `grass`, `mud`), `wood` boardwalks/cabins, and `water_shallow` at the East River Gravel Ford. [x] **Vegetation LOD + distant impostor tiers active & free of water/cliff/trail placement errors:** Verified (`5` `Terrain3DMeshAsset`s with `last_lod = 2` crossed impostors, `>400` instances, `0` trees in Mirror Lake or POI pads). [x] **Custom water shader active on Mirror Lake, meandering East River & SW Marsh + shallow wading zones:** Verified (`reserve_water.gdshader` + `3` `LAYER_WATER` wading zones). [x] **Hand-authored POIs grounded & streamed via cell-based `RegionStreamingManager` with hysteresis:** Verified (`25` active cells in `5\u00d75` window, `0` unload thrashing across cell boundaries, `poi_discovered` & `region_entered` signals verified). [x] **Fogged GPS Map (`[M]`) reveals explored sectors & discovered POIs while keeping unvisited areas fogged:** Verified (`GpsMapPanel` + `Inter` / `JetBrains Mono` OFL fonts + normalized monochrome SVG markers). [x] **Static conventions, headless boot & full automated test suite 100% green (`0` warnings / `0` errors / `0` leaks):** Verified (`34` `.gd` files, `193 / 193` assertions passed, empty `stderr`)."}, {"id": "b21", "text": ""}, {"id": "b22", "text": "4. Pre-Stage 3 (`Atmosphere, Lighting, Day/Night & Weather`) 4B Pending Asset Check"}, {"id": "b23", "text": "Per `AGENTS.md` \u00a76 and `ASSET_AUDIT_REPORT.md` \u00a77, we checked the **4B Pending Asset Schedule** ahead of **Stage 3 (`Atmosphere, Lighting, Day/Night & Weather`)**:"}, {"id": "b24", "text": "**Stage 3 Blocking Uploads Required Now:** **NONE.** All sky HDRIs (`Poly Haven` dawn/day/overcast/sunset/clear-night 4K `.hdr`s) and environmental weather/ambience audio (`48 kHz` forest dawn/day/night loops, wind through trees, storm wind, open-area rain loop, distant thunder, lake shore, river rapids) are **already audited and ready** from Batch 1 & Batch 2! **Upcoming Future-Stage 4B Reminders (Not Needed Until Stage 4 / Stage 6):** *Before Stage 4 (`Photography Core`)*: **4B.5 Mechanical Camera Shutter, Autofocus Beep & Dial Click SFX** (optional upload; procedural/Foley fallback available if skipped). *Before Stage 6 (`Wildlife AI & Flagship Species`)*: **4B.1 Photoreal Rigged Hero Fauna** (Red Deer, Grey Wolf, Red Fox, Brown Bear, Raptor, Songbird, Waterfowl) & **4B.4 Fauna Vocalizations** (Quaternius low-poly placeholders remain excluded from final build unless explicitly approved as dev blockouts)."}, {"id": "b25", "text": ""}, {"id": "b26", "text": "5. Human Gate \u2014 Awaiting Review & Explicit Stage 3 Authorization"}, {"id": "b27", "text": "Stage 2 implementation and verification are complete (`docs/STAGE_2_REPORT.review.html` generated via `human-gate`). Per `PLAN.md` \u00a716 & \u00a723, execution is **stopped at the Stage 2 boundary** awaiting your review and explicit authorization before beginning **Stage 3 \u2014 Atmosphere, Lighting, Day/Night & Weather**."}]};
+const KEY = "human-gate:" + CFG.target;
+const SEV = ["BLOCKER","MAJOR","MINOR","NIT","EDIT"];
+let state = { reviewer:"", items:[], note:"" };
+
+try { const saved = localStorage.getItem(KEY); if (saved) state = JSON.parse(saved); }
+catch (e) { /* private mode or corrupt entry — start clean */ }
+
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} };
+const blockText = id => (CFG.blocks.find(b => b.id === id) || {}).text || "";
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("on");
+  setTimeout(() => el.classList.remove("on"), 1600);
+}
+
+function render() {
+  const wrap = document.getElementById("items");
+  wrap.innerHTML = "";
+  document.querySelectorAll("#doc [data-hg]").forEach(el => el.classList.remove("tagged"));
+
+  state.items.forEach((item, i) => {
+    const node = document.getElementById("doc").querySelector('[data-hg="'+item.block+'"]');
+    if (node) node.classList.add("tagged");
+
+    const box = document.createElement("div");
+    box.className = "item";
+
+    const row = document.createElement("div");
+    row.className = "row";
+    const sel = document.createElement("select");
+    SEV.forEach(s => {
+      const opt = document.createElement("option");
+      opt.value = s; opt.textContent = s;
+      if (s === item.severity) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    sel.className = "sev-" + item.severity;
+    sel.onchange = () => { item.severity = sel.value; save(); render(); };
+    const blk = document.createElement("span");
+    blk.className = "blk"; blk.textContent = item.block;
+    blk.onclick = () => node && node.scrollIntoView({behavior:"smooth", block:"center"});
+    const del = document.createElement("button");
+    del.textContent = "×"; del.title = "remove";
+    del.onclick = () => { state.items.splice(i,1); save(); render(); };
+    row.append(sel, blk, del);
+    box.appendChild(row);
+
+    if (item.quote) {
+      const q = document.createElement("blockquote");
+      q.textContent = item.quote;
+      box.appendChild(q);
+    }
+
+    if (item.severity === "EDIT") {
+      const before = document.createElement("textarea");
+      before.placeholder = "before (exact current text)";
+      before.value = item.before || "";
+      before.oninput = () => { item.before = before.value; save(); };
+      const after = document.createElement("textarea");
+      after.placeholder = "after (your exact replacement — carried across verbatim)";
+      after.value = item.after || "";
+      after.oninput = () => { item.after = after.value; save(); };
+      box.append(before, after);
+    } else {
+      const body = document.createElement("textarea");
+      body.placeholder = "what needs to change, and why";
+      body.value = item.feedback || "";
+      body.oninput = () => { item.feedback = body.value; save(); update(); };
+      box.appendChild(body);
+    }
+    wrap.appendChild(box);
+  });
+
+  const noteBox = document.createElement("div");
+  noteBox.className = "item";
+  const noteLabel = document.createElement("div");
+  noteLabel.className = "row"; noteLabel.innerHTML = "<span class='blk'>OVERALL NOTE</span>";
+  const note = document.createElement("textarea");
+  note.placeholder = "unanchored commentary (optional)";
+  note.value = state.note || "";
+  note.oninput = () => { state.note = note.value; save(); };
+  noteBox.append(noteLabel, note);
+  wrap.appendChild(noteBox);
+
+  document.getElementById("hint").style.display = state.items.length ? "none" : "block";
+  update();
+}
+
+function update() {
+  const tally = {};
+  state.items.forEach(i => { tally[i.severity] = (tally[i.severity]||0) + 1; });
+  const parts = SEV.filter(s => tally[s]).map(s => tally[s] + " " + s);
+  document.getElementById("counts").textContent =
+    parts.length ? parts.join(" · ") : "no feedback yet";
+}
+
+function addItem(blockId, quote) {
+  state.items.push({ block:blockId, severity:"MINOR", quote:quote||"", feedback:"",
+                     before:"", after:"" });
+  save(); render();
+  const boxes = document.querySelectorAll("#items .item textarea");
+  if (boxes.length) boxes[boxes.length - 2] && boxes[boxes.length - 2].focus();
+}
+
+document.getElementById("doc").addEventListener("click", event => {
+  if (event.target.closest("a")) return;
+  const node = event.target.closest("[data-hg]");
+  if (!node) return;
+  const picked = String(window.getSelection());
+  addItem(node.getAttribute("data-hg"), picked.trim() || "");
+});
+
+document.getElementById("reviewer").oninput = e => { state.reviewer = e.target.value; save(); };
+document.getElementById("add-note").onclick = () => {
+  document.querySelector("#items .item:last-child textarea").focus();
+};
+
+function sidecar() {
+  const lines = [];
+  lines.push("# Review feedback: " + CFG.target);
+  lines.push("<!-- human-gate:v1 target=" + CFG.target + " round=" + CFG.round + " -->");
+  lines.push("");
+  lines.push("reviewer: " + (state.reviewer || ""));
+  lines.push("");
+  state.items.forEach(item => {
+    lines.push("## " + item.severity + " " + item.block);
+    if (item.quote) {
+      String(item.quote).split("\n").forEach(l => lines.push("> " + l));
+    }
+    if (item.severity === "EDIT") {
+      lines.push("- before: " + (item.before || ""));
+      lines.push("+ after: " + (item.after || ""));
+      if (item.feedback) lines.push(item.feedback);
+    } else if (item.feedback) {
+      lines.push(item.feedback);
+    }
+    lines.push("");
+  });
+  if (state.note && state.note.trim()) {
+    lines.push("## NOTE");
+    lines.push(state.note.trim());
+    lines.push("");
+  }
+  return lines.join("\n");
+}
+
+document.getElementById("copy").onclick = async () => {
+  const text = sidecar();
+  try { await navigator.clipboard.writeText(text); toast("Copied — paste into " + CFG.sidecar); }
+  catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove();
+    toast("Copied — paste into " + CFG.sidecar);
+  }
+};
+
+document.getElementById("export").onclick = () => {
+  const blob = new Blob([sidecar()], {type:"text/markdown"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = CFG.sidecar.split("/").pop();
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("Saved — move it next to the artifact as " + CFG.sidecar);
+};
+
+document.getElementById("reviewer").value = state.reviewer || "";
+render();
+</script>
+</body>
+</html>

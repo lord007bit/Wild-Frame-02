@@ -1,0 +1,141 @@
+class_name ReserveWorld
+extends Node3D
+## Root world node for the 4.096 km x 4.096 km WILD FRAME nature reserve
+## (PLAN.md §2.1, §4, §13 Stage 2, §22). Owns Terrain3D, 5-layer PBR splat maps,
+## vegetation/rock instancing with distant impostor LODs, lake/river/marsh water,
+## distant horizon ridge silhouettes, and the 16x16 cell RegionStreamingManager.
+## Zero direct dependencies on `player/`, `ui/`, or `audio/` — tracks focus via `Signals`.
+
+@export var terrain_vertex_spacing_m: float = 8.0
+@export var terrain_region_px: int = 128
+@export var foliage_sample_step_m: float = 34.0
+@export var auto_build_on_ready: bool = true
+
+var terrain: Terrain3D
+var water_system: ReserveWaterSystem
+var streaming_manager: RegionStreamingManager
+var sun_light: DirectionalLight3D
+var world_env: WorldEnvironment
+var vegetation_summary: Dictionary = {}
+var is_built: bool = false
+
+
+func _ready() -> void:
+	Signals.player_heading_changed.connect(_on_player_heading_changed)
+	if auto_build_on_ready and not is_built:
+		build_world()
+
+
+func _exit_tree() -> void:
+	if Signals.player_heading_changed.is_connected(_on_player_heading_changed):
+		Signals.player_heading_changed.disconnect(_on_player_heading_changed)
+
+
+func build_world() -> void:
+	if is_built:
+		return
+	var seed_val: int = DeterministicRng.get_master_seed() if DeterministicRng != null else 472026
+	_setup_lighting_and_atmosphere()
+	_setup_distant_horizon_ring()
+
+	terrain = ReserveTerrainGenerator.create_terrain_node(
+		terrain_vertex_spacing_m, terrain_region_px
+	)
+	add_child(terrain)
+	ReserveTerrainGenerator.populate_terrain_data(terrain, seed_val, terrain_region_px)
+
+	var foliage_rng: RandomNumberGenerator = (
+		DeterministicRng.stream(&"world_foliage")
+		if DeterministicRng != null
+		else RandomNumberGenerator.new()
+	)
+	vegetation_summary = ReserveVegetationDistributor.populate_vegetation(
+		terrain, foliage_rng, foliage_sample_step_m
+	)
+
+	water_system = ReserveWaterSystem.new()
+	water_system.name = "ReserveWaterSystem"
+	add_child(water_system)
+	water_system.build_water_bodies()
+
+	streaming_manager = RegionStreamingManager.new()
+	streaming_manager.name = "RegionStreamingManager"
+	add_child(streaming_manager)
+	streaming_manager.setup(terrain)
+	streaming_manager.update_focus(Vector3.ZERO, true)
+	is_built = true
+
+
+func sample_ground_height(x: float, z: float) -> float:
+	if terrain != null and terrain.data != null:
+		var h: float = float(terrain.data.get_height(Vector3(x, 0.0, z)))
+		if not is_nan(h):
+			return h
+	var fallback_noise: FastNoiseLite = ReserveLayout.make_terrain_noise(472026)
+	return ReserveLayout.sample_height(x, z, fallback_noise)
+
+
+func _setup_lighting_and_atmosphere() -> void:
+	sun_light = DirectionalLight3D.new()
+	sun_light.name = "ReserveSunLight"
+	sun_light.rotation_degrees = Vector3(-42.0, -34.0, 0.0)
+	sun_light.light_color = Color(1.0, 0.96, 0.89)
+	sun_light.light_energy = 1.25
+	sun_light.shadow_enabled = not AppConfig.headless_mode
+	sun_light.directional_shadow_max_distance = 220.0
+	add_child(sun_light)
+
+	var sky_mat := ProceduralSkyMaterial.new()
+	sky_mat.sky_top_color = Color(0.22, 0.38, 0.58)
+	sky_mat.sky_horizon_color = Color(0.64, 0.72, 0.78)
+	sky_mat.ground_horizon_color = Color(0.46, 0.50, 0.48)
+	sky_mat.ground_bottom_color = Color(0.16, 0.19, 0.17)
+
+	var sky := Sky.new()
+	sky.sky_material = sky_mat
+
+	var env := Environment.new()
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_sky_contribution = 0.72
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.62, 0.70, 0.75)
+	env.fog_density = 0.00045
+	env.fog_aerial_perspective = 0.65
+
+	world_env = WorldEnvironment.new()
+	world_env.name = "ReserveEnvironment"
+	world_env.environment = env
+	add_child(world_env)
+
+
+func _setup_distant_horizon_ring() -> void:
+	# 8-segment outer mountain silhouette ring (~3.2 km radius) framing the 4x4 km playable core
+	var ring_root := Node3D.new()
+	ring_root.name = "DistantHorizonRing"
+	add_child(ring_root)
+
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.24, 0.29, 0.33)
+	mat.roughness = 0.96
+
+	for seg: int in range(8):
+		var angle: float = float(seg) * (TAU / 8.0)
+		var dist: float = 2950.0
+		var peak := MeshInstance3D.new()
+		peak.name = "HorizonRidge_%d" % seg
+		var prism := PrismMesh.new()
+		prism.size = Vector3(2450.0, 340.0 + float(seg % 3) * 85.0, 920.0)
+		peak.mesh = prism
+		peak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		peak.material_override = mat
+		peak.position = Vector3(cos(angle) * dist, 120.0, sin(angle) * dist)
+		peak.rotation.y = -angle + PI * 0.5
+		ring_root.add_child(peak)
+
+
+func _on_player_heading_changed(_yaw_deg: float, world_pos: Vector3) -> void:
+	if streaming_manager != null:
+		streaming_manager.update_focus(world_pos, false)
