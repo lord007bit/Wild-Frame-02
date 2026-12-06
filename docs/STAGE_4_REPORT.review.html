@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review — STAGE_4_REPORT.md</title>
+<style>
+:root {
+  --bg:#fdfcfa; --surface:#fff; --border:#e4e2db; --text:#1b1a16; --muted:#6b6862;
+  --accent:#295fcc; --blocker:#b3261e; --major:#a45c00; --minor:#3d6b2e; --nit:#6b6862;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#16151a; --surface:#1e1d24; --border:#33313c; --text:#eceaf2;
+          --muted:#a5a1b0; --accent:#8ab0ff; --blocker:#ff8a80; --major:#f0b357;
+          --minor:#8fd07a; --nit:#a5a1b0; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.65 -apple-system,
+  BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; }
+header { position:sticky; top:0; z-index:20; display:flex; gap:12px; align-items:center;
+  flex-wrap:wrap; padding:10px 16px; background:var(--surface);
+  border-bottom:1px solid var(--border); }
+header h1 { font-size:15px; margin:0; font-weight:600; }
+header .sp { flex:1; }
+input, select, textarea, button { font:inherit; color:inherit; background:var(--surface);
+  border:1px solid var(--border); border-radius:6px; padding:5px 8px; }
+button { cursor:pointer; }
+button.primary { background:var(--accent); border-color:var(--accent); color:#fff;
+  font-weight:600; }
+#counts { font-size:13px; color:var(--muted); }
+main { display:grid; grid-template-columns:minmax(0,1fr) 380px; gap:0; align-items:start; }
+#doc { padding:32px 28px 120px; max-width:78ch; }
+#doc [data-hg] { position:relative; border-radius:6px; transition:background .12s; }
+#doc [data-hg]:hover { background:color-mix(in srgb, var(--accent) 7%, transparent); }
+#doc [data-hg].tagged { box-shadow:inset 3px 0 0 var(--accent); padding-left:10px; }
+#doc [data-hg].active { background:color-mix(in srgb, var(--accent) 14%, transparent); }
+#doc h1,#doc h2,#doc h3 { line-height:1.25; margin:1.5em 0 .5em; }
+#doc h2 { border-bottom:1px solid var(--border); padding-bottom:.2em; }
+#doc pre { background:color-mix(in srgb, var(--text) 6%, transparent); padding:12px 14px;
+  border-radius:8px; overflow-x:auto; }
+#doc code { font:.88em/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+#doc table { border-collapse:collapse; width:100%; }
+#doc th,#doc td { border:1px solid var(--border); padding:6px 10px; text-align:left; }
+#doc blockquote { margin:1em 0; padding:.1em 1em; border-left:3px solid var(--border);
+  color:var(--muted); }
+#doc img { max-width:100%; height:auto; }
+aside { position:sticky; top:53px; height:calc(100vh - 53px); overflow-y:auto;
+  border-left:1px solid var(--border); background:var(--surface); padding:14px; }
+.item { border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:10px; }
+.item .row { display:flex; gap:6px; align-items:center; margin-bottom:6px; }
+.item .row select { flex:0 0 auto; }
+.item .blk { font:12px ui-monospace,monospace; color:var(--muted); flex:1; }
+.item textarea { width:100%; min-height:64px; resize:vertical; }
+.item blockquote { margin:0 0 6px; padding:4px 8px; border-left:2px solid var(--accent);
+  font-size:13px; color:var(--muted); max-height:4.5em; overflow:hidden; }
+.sev-BLOCKER { color:var(--blocker); font-weight:700; }
+.sev-MAJOR { color:var(--major); font-weight:600; }
+.sev-MINOR { color:var(--minor); }
+.sev-NIT, .sev-EDIT, .sev-NOTE { color:var(--nit); }
+.empty { color:var(--muted); font-size:14px; padding:8px 4px; }
+#toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%);
+  background:var(--text); color:var(--bg); padding:9px 16px; border-radius:8px;
+  font-size:14px; opacity:0; pointer-events:none; transition:opacity .2s; }
+#toast.on { opacity:1; }
+@media (max-width:900px) {
+  main { grid-template-columns:1fr; }
+  aside { position:static; height:auto; border-left:0; border-top:1px solid var(--border); }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Review: STAGE_4_REPORT.md</h1>
+  <span id="counts">no feedback yet</span>
+  <span class="sp"></span>
+  <label>Reviewer <input id="reviewer" placeholder="your name" size="14"></label>
+  <button id="add-note">Overall note</button>
+  <button id="copy">Copy</button>
+  <button id="export" class="primary">Export feedback</button>
+</header>
+<main>
+  <div id="doc"><h1 data-hg="b1">WILD FRAME — Stage 4 Completion Report (<code>0.5.0-stage4</code>)</h1>
+<p data-hg="b2"><strong>Stage:</strong> Stage 4 — Photography System (The Core) (<code>PLAN.md</code> §§5, 13, 21.1–21.3, 23) <strong>Engine &amp; Addons:</strong> Godot <code>4.7.2-stable</code> (<code>Forward+</code>), <code>Terrain3D v1.1.0-stable</code>, <code>LimboAI v1.8.1</code>, <code>Phantom Camera v0.12.1.1</code> <strong>Branch:</strong> <code>arena/77fe31a4-wild-frame-02</code> <strong>Verification Verdict:</strong> <strong>PASS (<code>322 / 322</code> headless assertions across 5 suites, <code>64</code> <code>.gd</code> files with <code>0</code> convention violations, <code>0</code> warnings, <code>0</code> errors, <code>0</code> RID/Object leaks)</strong></p>
+<hr data-hg="b3">
+<h2 data-hg="b4">1. Stage 4 Acceptance Criteria Matrix (<code>PLAN.md</code> §13 Stage 4 &amp; §21)</h2>
+<table data-hg="b5"><thead><tr><th>#</th><th><code>PLAN.md</code> Stage 4 Requirement</th><th>Implementation</th><th>Headless Verification Evidence</th></tr></thead><tbody><tr><td><strong>1</strong></td><td><strong>Data-driven camera &amp; lens optical model (<code>CameraSpec</code> / <code>CameraCatalog</code>: full-frame FOV, EV100 exposure triangle, thin-lens DoF CoC, motion blur, ISO Gaussian grain, Kelvin white balance, AF-S/AF-C/MF, IS, burst)</strong></td><td><code>data/photography/{camera_spec,camera_catalog,photo_subject_info,photo_record}.gd</code>, <code>photography/optics/camera_optics_math.gd</code>, and <code>photography/camera_system.gd</code> (<code>Harrier M1</code> <code>36×24 mm</code> body + <code>100–400mm f/4.5–5.6</code> zoom &amp; <code>600mm f/4</code> prime).</td><td>Verified exact <code>vFOV = 2·atan(24/(2·f))</code> (<code>13.69°</code> at <code>100 mm</code>, <code>2.29°</code> at <code>600 mm</code>), variable aperture ramp (<code>f/4.5 → f/5.6</code>), thin-lens <code>CoC</code>, EV100 exposure stops, Tanner-Helland Kelvin RGB gains, AF-S/AF-C/MF focus locking, IS + tripod + breath-hold stabilization, and 3-frame burst capture.</td></tr><tr><td><strong>2</strong></td><td><strong>Capture pipeline (<code>SubViewport → Image</code> + live viewfinder) with §21.2 ordered post-processing chain emitting <code>PhotoRecord</code> + EXIF + thumbnail + subject record</strong></td><td><code>photography/pipeline/{scene_frame_synthesizer,optical_post_processor}.gd</code>, <code>photography/shaders/viewfinder_post.gdshader</code>, and <code>photography/storage/photo_gallery_store.gd</code>.</td><td>Scripted pixel-level assertions prove captured <code>Image</code> pixels materially change across <strong>White Balance</strong> (<code>7500K</code> vs <code>3200K</code> R/B ratio), <strong>Exposure</strong> (<code>+2 EV</code> vs <code>-2 EV</code> luminance &amp; clipping), <strong>Focus</strong> (<code>30 m</code> sharp vs <code>4 m</code> misfocused edge gradient), <strong>Aperture DoF</strong> (<code>f/4</code> bokeh vs <code>f/16</code> deep DoF), <strong>Shutter Motion Blur</strong> (<code>1/2000 s</code> freeze vs <code>1/15 s</code> smear), and <strong>ISO Grain</strong> (<code>ISO 12800 &gt; 4× ISO 100</code> sky noise).</td></tr><tr><td><strong>3</strong></td><td><strong>Quiet-chrome <code>CameraViewfinderHud</code> + <code>PhotoGalleryPanel</code> + 20 integrated Stage 4 3D/SVG/WAV assets</strong></td><td><code>ui/camera/camera_viewfinder_hud.{tscn,gd}</code>, <code>ui/gallery/photo_gallery_panel.{tscn,gd}</code>, <code>player/player_equipment_rig.gd</code>, <code>world/pois/poi_builder.gd</code>, and <code>audio/player_foley_controller.gd</code>.</td><td>Verified all <code>9</code> <code>#FFFFFF</code> SVGs (<code>ui/icons/camera/</code>), <code>6</code> PBR <code>.glb</code> models (<code>28.09 MB → 15.18 MB</code>), and <code>5</code> <code>48 kHz</code> camera <code>.wav</code>s load with <code>0</code> warnings; raising <code>Harrier M1</code> activates viewfinder, plays shutter/AF/zoom/dial Foley, and persists PNG + <code>160×90</code> thumb + atomic <code>gallery_index.json</code> (with favorite/delete round-trip).</td></tr><tr><td><strong>4</strong></td><td><strong><code>PhotoEvaluator</code> (<code>0–100</code> score, <code>1–5</code> stars, Bronze..Diamond badge &amp; specific actionable teaching tips)</strong></td><td><code>photography/evaluation/photo_evaluator.gd</code> (<code>focus /20 + sharpness /25 + exposure /15 + composition /20 + subject /20 - disturbance_penalty</code>).</td><td>Verified golden-hour <code>600mm f/4</code> rule-of-thirds portrait earns <code>&gt;= 78</code> (<code>Gold</code>/<code>Diamond</code>, <code>4–5 ★</code>), while misfocus (<code>&gt;20 pt</code> drop), slow-shutter motion blur, high-ISO grain, spooked wildlife (<code>&gt;= 14 pt</code> disturbance penalty), and rock occlusion (<code>&lt;= 42 pt</code> cap) emit exact diagnostic fieldcraft tips.</td></tr></tbody></table>
+<hr data-hg="b6">
+<h2 data-hg="b7">2. Integrated Stage 4 User-Uploaded Assets (<code>b9d343f</code>) &amp; DSP Foley</h2>
+<ol data-hg="b8"><li><strong>6 PBR 3D Equipment &amp; Landmark Models (<code>28.09 MB → 15.18 MB</code>, <code>-46%</code>, <code>&lt;=1024px</code> Lanczos PBR textures):</strong></li><li><code>res://player/models/harrier_m1_camera_body.glb</code> (<code>4.73 MB</code>, normalized <code>0.10×</code> to <code>17.8 cm</code> full-frame body width in <code>PlayerEquipmentRig</code>).</li><li><code>res://player/models/lens_100_400mm.glb</code> (<code>2.19 MB</code>, <code>1:1</code> flange-mounted zoom barrel; swaps live on <code>[L]</code>).</li><li><code>res://player/models/lens_600mm_f4.glb</code> (<code>0.93 MB</code>, <code>1:1</code> super-telephoto prime barrel; swaps live on <code>[L]</code>).</li><li><code>res://player/models/binoculars_10x42.glb</code> (<code>0.73 MB</code>, mounted on <code>[B]</code> binoculars viewmodel socket).</li><li><code>res://player/models/tripod.glb</code> (<code>3.81 MB</code>, <code>1.48 m</code> carbon-fiber tripod planted in world space on <code>[T]</code>).</li><li><code>res://world/landmarks/photographer_backpack.glb</code> (<code>2.79 MB</code>, placed on the <code>ranger_camp</code> cabin porch in <code>PoiBuilder</code>).</li><li>**9 Viewfinder &amp; Rating Badge Vector Icons (<code>res://ui/icons/camera/*.svg</code>):**</li><li><code>hud_af_brackets.svg</code>, <code>hud_battery.svg</code>, <code>hud_histogram.svg</code>, <code>hud_metering_mode.svg</code>, <code>hud_sd_card.svg</code>, <code>badge_bronze.svg</code>, <code>badge_silver.svg</code>, <code>badge_gold.svg</code>, <code>badge_diamond.svg</code> — normalized from <code>stroke="currentColor"</code> to <code>#FFFFFF</code> so Godot <code>4.7.2</code> <code>thorvg</code> rasterizes crisp tintable white strokes/fills.</li><li><strong>5 Mechanical Camera Foley Sounds (<code>48 kHz</code> Mono <code>16-bit PCM</code> <code>.wav</code> in <code>res://audio/sfx/equipment/</code>):</strong></li><li><code>camera_shutter_single_mono_48k.wav</code>, <code>camera_shutter_burst_mono_48k.wav</code>, <code>camera_autofocus_motor_normalized_mono_48k.wav</code>, <code>camera_command_dial_clicks_mono_48k.wav</code>, and <code>camera_zoom_lens_servo_mono_48k.wav</code> wired in <code>PlayerFoleyController</code> via <code>Signals.camera_*</code> and emitting acoustic <code>Signals.noise_emitted</code> into the Stage 3 wildlife perception loop.</li></ol>
+<hr data-hg="b9">
+<h2 data-hg="b10">3. Architecture &amp; Domain Isolation Highlights</h2>
+<ul data-hg="b11"><li><strong>Strict Zero-Coupling Domain Boundaries (<code>wf-godot-conventions</code>):</strong></li><li><code>photography/</code> imports <strong>zero</strong> scripts from <code>player/</code>, <code>world/</code>, <code>wildlife/</code>, <code>ui/</code>, or <code>audio/</code>.</li><li><code>CameraSystem</code> discovers <code>LAYER_PHOTO_SUBJECT</code> colliders via 3D physics/scene queries, reads <code>SpeciesResource</code> (<code>data/wildlife/</code>), and communicates with <code>PlayerEquipmentRig</code>, <code>PlayerFoleyController</code>, <code>CameraViewfinderHud</code>, and <code>PhotoGalleryPanel</code> exclusively via <code>Signals</code> and <code>PhotoRecord</code> (<code>data/photography/</code>).</li><li><strong>Dual Desktop-GPU + Deterministic Headless Capture Pipeline:</strong></li><li>On desktop <code>Forward+</code> GPU, <code>CameraSystem</code> binds <code>OpticalCaptureViewport</code> (<code>SubViewport</code>) to the active reserve <code>World3D</code> with <code>CameraAttributesPractical</code> optical DoF and <code>viewfinder_post.gdshader</code> live viewfinder grading.</li><li>Under <code>--headless</code> (<code>Dummy</code> renderer), <code>SceneFrameSynthesizer</code> projects live 3D camera frustum depth &amp; <code>PhotoSubjectInfo</code> silhouettes directly into <code>OpticalPostProcessor</code>, executing the identical §21.2 optical chain (<code>WB → EV → thin-lens CoF DoF → directional motion/shake blur → ISO Gaussian grain → jitter</code>) so automated CI tests verify real pixel physics without a GPU display server.</li></ul>
+<hr data-hg="b12">
+<h2 data-hg="b13">4. Verification &amp; Benchmark Log</h2>
+<p data-hg="b14">Executed via <code>./scripts/run_tests.sh</code>:</p>
+<pre data-hg="b15"><code>[1/4] Checking GDScript conventions...
+[OK] GDScript conventions verified (64 project .gd file(s), 0 violations).
+[2/4] Using Godot binary: 4.7.2.stable.custom_build
+[3/4] Running headless main scene smoke test...
+[Stage4PhotographyMain] 4x4 km reserve + wildlife AI + photography optics booted cleanly under Godot 4.7.2-stable (custom_build).
+[4/4] Running headless unit &amp; addon verification suite...
+=== WILD FRAME Headless Test Runner ===
+Engine: Godot 4.7.2-stable (custom_build) (headless)
+-- Running res://tests/test_stage0_foundations.gd
+-- Running res://tests/test_stage1_fp_core.gd
+-- Running res://tests/test_stage2_world_terrain.gd
+-- Running res://tests/test_stage3_wildlife_ai.gd
+  [Perf] WildlifeSpawnManager (68 active agents): 0.329 ms / physics frame
+-- Running res://tests/test_stage4_photography.gd
+  [Perf] CameraSystem capture + post-FX + evaluator + disk save: 346.87 ms / frame
+
+[PASSED] All 322 assertion(s) across 5 suite(s) succeeded.</code></pre>
+<ul data-hg="b16"><li><strong>Assertion Breakdown:</strong> Stage 0 (<code>54</code>) + Stage 1 (<code>78</code>) + Stage 2 (<code>61</code>) + Stage 3 (<code>69</code>) + Stage 4 (<code>60</code>) = <strong><code>322 / 322</code> passed</strong>.</li><li><strong>Stderr / Leaks:</strong> <code>0</code> script errors, <code>0</code> engine/GLTF warnings, <code>0</code> orphaned nodes/RIDs at exit.</li></ul>
+<hr data-hg="b17">
+<h2 data-hg="b18">5. Pre-Stage 5 (<code>Progression &amp; Gameplay Loop</code>) 4B Asset Readiness &amp; Reminder</h2>
+<p data-hg="b19">Per your standing <strong>Pre-Stage 4B Asset Reminder</strong> rule (<code>ASSET_AUDIT_REPORT.md</code> §7 mapped to canonical <code>PLAN.md</code> §13 <strong>Stage 5 — Progression &amp; Gameplay Loop: Field Guide, Photo Assignments, Gear Unlocks &amp; Save/Load</strong>):</p>
+<h3 data-hg="b20">Already 100% Ready in Workspace (No Upload Required to Start Stage 5)</h3>
+<ul data-hg="b21"><li><strong>Rating Medals &amp; Camera/Map Icons:</strong> Bronze, Silver, Gold, and Diamond badges (<code>ui/icons/camera/badge_<em>.svg</code>) + map/POI icons (<code>ui/icons/map/</em>.svg</code>) are already integrated.</li><li><strong>UI Body &amp; Telemetry Fonts (<code>SIL OFL 1.1</code>):</strong> <code>Inter-Regular.ttf</code>, <code>Inter-Medium.ttf</code>, and <code>JetBrainsMono-Regular.ttf</code> are already wired in <code>ui/theme/wf_theme.tres</code>.</li><li><strong>Pack/Paper Foley Audio (<code>48 kHz</code> <code>.wav</code>):</strong> <code>backpack_zipper_open_close_mono_48k.wav</code> and <code>paper_map_unfold_and_fold_mono_48k.wav</code> are already imported in <code>audio/sfx/equipment/</code>.</li></ul>
+<h3 data-hg="b22">Optional 4B Assets You May Provide Before Stage 5 (Or Let Us Use Clean Fallbacks)</h3>
+<ol data-hg="b23"><li><strong>Naturalist Field Guide Serif Font (<code>.ttf</code> / <code>.otf</code>, <code>SIL OFL 1.1</code>):</strong></li><li><em>Items:</em> <code>Lora</code> or <code>Newsreader</code> (<code>Regular</code> &amp; <code>Italic</code>) for Field Guide species ecology prose and assignment notes (<code>assets_research.md</code> §6).</li><li><em>Fallback if not uploaded:</em> Clean <code>Inter-Regular</code> / <code>Inter-Medium</code> typographic hierarchy already in <code>wf_theme.tres</code>.</li><li><strong>Subtle Field Guide &amp; Progression UI SFX (<code>4–6</code> short <code>48 kHz</code> <code>.wav</code>s, <code>CC0</code> / <code>CC-BY</code>):</strong></li><li><em>Items:</em> Soft journal page turn, tab switch, photo pin-to-guide, and species-discovery / assignment-complete chime (e.g., <code>Kenney UI Audio</code> CC0).</li><li><em>Fallback if not uploaded:</em> Re-use subtle pitch-shaped <code>paper_map_unfold_and_fold</code> / <code>camera_command_dial_clicks</code> micro-slices on the <code>SFX</code> bus.</li><li><strong>Species Silhouette / Stamp Vector Icons (<code>.svg</code>):</strong></li><li><em>Items:</em> Undiscovered species silhouettes (<code>roe_deer</code>, <code>red_fox</code>, <code>european_hare</code>, <code>grey_heron</code>) and completed-assignment stamp icon.</li><li><em>Fallback if not uploaded:</em> Author crisp <code>1.75px</code> <code>#FFFFFF</code> monochrome SVGs in <code>ui/icons/guide/</code> matching <code>unslop</code> quiet-chrome rules.</li></ol>
+<hr data-hg="b24">
+<h2 data-hg="b25">6. Stage Gate — Awaiting Your Review &amp; Authorization</h2>
+<p data-hg="b26"><strong>Stage 4 (<code>Photography System — The Core</code>) is complete and verified.</strong> Per <code>PLAN.md</code> §13 &amp; §23 and your explicit stage-gate instruction, work has <strong>STOPPED</strong> immediately upon Stage 4 completion. Please review <code>docs/STAGE_4_REPORT.md</code> (and <code>docs/STAGE_4_REPORT.review.html</code>) and let me know:</p>
+<ol data-hg="b27"><li>Any optical, UI, or scoring adjustments you would like on Stage 4;</li><li>Whether you wish to upload any optional Stage 5 Field Guide/UI assets first, or <strong>authorize proceeding to Stage 5 — Progression &amp; Gameplay Loop</strong>.</li></ol></div>
+  <aside><div id="items"></div><div class="empty" id="hint">
+    Click any block in the document to leave feedback on it.</div></aside>
+</main>
+<div id="toast"></div>
+<script>
+const CFG = {"target": "STAGE_4_REPORT.md", "sidecar": "STAGE_4_REPORT.review.md", "round": 1, "blocks": [{"id": "b1", "text": "WILD FRAME \u2014 Stage 4 Completion Report (`0.5.0-stage4`)"}, {"id": "b2", "text": "**Stage:** Stage 4 \u2014 Photography System (The Core) (`PLAN.md` \u00a7\u00a75, 13, 21.1\u201321.3, 23) **Engine & Addons:** Godot `4.7.2-stable` (`Forward+`), `Terrain3D v1.1.0-stable`, `LimboAI v1.8.1`, `Phantom Camera v0.12.1.1` **Branch:** `arena/77fe31a4-wild-frame-02` **Verification Verdict:** **PASS (`322 / 322` headless assertions across 5 suites, `64` `.gd` files with `0` convention violations, `0` warnings, `0` errors, `0` RID/Object leaks)**"}, {"id": "b3", "text": ""}, {"id": "b4", "text": "1. Stage 4 Acceptance Criteria Matrix (`PLAN.md` \u00a713 Stage 4 & \u00a721)"}, {"id": "b5", "text": "| # | `PLAN.md` Stage 4 Requirement | Implementation | Headless Verification Evidence | | :- | :--- | :--- | :--- | | **1** | **Data-driven camera & lens optical model (`CameraSpec` / `CameraCatalog`: full-frame FOV, EV100 exposure triangle, thin-lens DoF CoC, motion blur, ISO Gaussian grain, Kelvin white balance, AF-S/AF-C/MF, IS, burst)** | `data/photography/{camera_spec,camera_catalog,photo_subject_info,photo_record}.gd`, `photography/optics/camera_optics_math.gd`, and `photography/camera_system.gd` (`Harrier M1` `36\u00d724 mm` body + `100\u2013400mm f/4.5\u20135.6` zoom & `600mm f/4` prime). | Verified exact `vFOV = 2\u00b7atan(24/(2\u00b7f))` (`13.69\u00b0` at `100 mm`, `2.29\u00b0` at `600 mm`), variable aperture ramp (`f/4.5 \u2192 f/5.6`), thin-lens `CoC`, EV100 exposure stops, Tanner-Helland Kelvin RGB gains, AF-S/AF-C/MF focus locking, IS + tripod + breath-hold stabilization, and 3-frame burst capture. | | **2** | **Capture pipeline (`SubViewport \u2192 Image` + live viewfinder) with \u00a721.2 ordered post-processing chain emitting `PhotoRecord` + EXIF + thumbnail + subject record** | `photography/pipeline/{scene_frame_synthesizer,optical_post_processor}.gd`, `photography/shaders/viewfinder_post.gdshader`, and `photography/storage/photo_gallery_store.gd`. | Scripted pixel-level assertions prove captured `Image` pixels materially change across **White Balance** (`7500K` vs `3200K` R/B ratio), **Exposure** (`+2 EV` vs `-2 EV` luminance & clipping), **Focus** (`30 m` sharp vs `4 m` misfocused edge gradient), **Aperture DoF** (`f/4` bokeh vs `f/16` deep DoF), **Shutter Motion Blur** (`1/2000 s` freeze vs `1/15 s` smear), and **ISO Grain** (`ISO 12800 > 4\u00d7 ISO 100` sky noise). | | **3** | **Quiet-chrome `CameraViewfinderHud` + `PhotoGalleryPanel` + 20 integrated Stage 4 3D/SVG/WAV assets** | `ui/camera/camera_viewfinder_hud.{tscn,gd}`, `ui/gallery/photo_gallery_panel.{tscn,gd}`, `player/player_equipment_rig.gd`, `world/pois/poi_builder.gd`, and `audio/player_foley_controller.gd`. | Verified all `9` `#FFFFFF` SVGs (`ui/icons/camera/`), `6` PBR `.glb` models (`28.09 MB \u2192 15.18 MB`), and `5` `48 kHz` camera `.wav`s load with `0` warnings; raising `Harrier M1` activates viewfinder, plays shutter/AF/zoom/dial Foley, and persists PNG + `160\u00d790` thumb + atomic `gallery_index.json` (with favorite/delete round-trip). | | **4** | **`PhotoEvaluator` (`0\u2013100` score, `1\u20135` stars, Bronze..Diamond badge & specific actionable teaching tips)** | `photography/evaluation/photo_evaluator.gd` (`focus /20 + sharpness /25 + exposure /15 + composition /20 + subject /20 - disturbance_penalty`). | Verified golden-hour `600mm f/4` rule-of-thirds portrait earns `>= 78` (`Gold`/`Diamond`, `4\u20135 \u2605`), while misfocus (`>20 pt` drop), slow-shutter motion blur, high-ISO grain, spooked wildlife (`>= 14 pt` disturbance penalty), and rock occlusion (`<= 42 pt` cap) emit exact diagnostic fieldcraft tips. |"}, {"id": "b6", "text": ""}, {"id": "b7", "text": "2. Integrated Stage 4 User-Uploaded Assets (`b9d343f`) & DSP Foley"}, {"id": "b8", "text": "**6 PBR 3D Equipment & Landmark Models (`28.09 MB \u2192 15.18 MB`, `-46%`, `<=1024px` Lanczos PBR textures):** `res://player/models/harrier_m1_camera_body.glb` (`4.73 MB`, normalized `0.10\u00d7` to `17.8 cm` full-frame body width in `PlayerEquipmentRig`). `res://player/models/lens_100_400mm.glb` (`2.19 MB`, `1:1` flange-mounted zoom barrel; swaps live on `[L]`). `res://player/models/lens_600mm_f4.glb` (`0.93 MB`, `1:1` super-telephoto prime barrel; swaps live on `[L]`). `res://player/models/binoculars_10x42.glb` (`0.73 MB`, mounted on `[B]` binoculars viewmodel socket). `res://player/models/tripod.glb` (`3.81 MB`, `1.48 m` carbon-fiber tripod planted in world space on `[T]`). `res://world/landmarks/photographer_backpack.glb` (`2.79 MB`, placed on the `ranger_camp` cabin porch in `PoiBuilder`). **9 Viewfinder & Rating Badge Vector Icons (`res://ui/icons/camera/*.svg`):** `hud_af_brackets.svg`, `hud_battery.svg`, `hud_histogram.svg`, `hud_metering_mode.svg`, `hud_sd_card.svg`, `badge_bronze.svg`, `badge_silver.svg`, `badge_gold.svg`, `badge_diamond.svg` \u2014 normalized from `stroke=\"currentColor\"` to `#FFFFFF` so Godot `4.7.2` `thorvg` rasterizes crisp tintable white strokes/fills. **5 Mechanical Camera Foley Sounds (`48 kHz` Mono `16-bit PCM` `.wav` in `res://audio/sfx/equipment/`):** `camera_shutter_single_mono_48k.wav`, `camera_shutter_burst_mono_48k.wav`, `camera_autofocus_motor_normalized_mono_48k.wav`, `camera_command_dial_clicks_mono_48k.wav`, and `camera_zoom_lens_servo_mono_48k.wav` wired in `PlayerFoleyController` via `Signals.camera_*` and emitting acoustic `Signals.noise_emitted` into the Stage 3 wildlife perception loop."}, {"id": "b9", "text": ""}, {"id": "b10", "text": "3. Architecture & Domain Isolation Highlights"}, {"id": "b11", "text": "**Strict Zero-Coupling Domain Boundaries (`wf-godot-conventions`):** `photography/` imports **zero** scripts from `player/`, `world/`, `wildlife/`, `ui/`, or `audio/`. `CameraSystem` discovers `LAYER_PHOTO_SUBJECT` colliders via 3D physics/scene queries, reads `SpeciesResource` (`data/wildlife/`), and communicates with `PlayerEquipmentRig`, `PlayerFoleyController`, `CameraViewfinderHud`, and `PhotoGalleryPanel` exclusively via `Signals` and `PhotoRecord` (`data/photography/`). **Dual Desktop-GPU + Deterministic Headless Capture Pipeline:** On desktop `Forward+` GPU, `CameraSystem` binds `OpticalCaptureViewport` (`SubViewport`) to the active reserve `World3D` with `CameraAttributesPractical` optical DoF and `viewfinder_post.gdshader` live viewfinder grading. Under `--headless` (`Dummy` renderer), `SceneFrameSynthesizer` projects live 3D camera frustum depth & `PhotoSubjectInfo` silhouettes directly into `OpticalPostProcessor`, executing the identical \u00a721.2 optical chain (`WB \u2192 EV \u2192 thin-lens CoF DoF \u2192 directional motion/shake blur \u2192 ISO Gaussian grain \u2192 jitter`) so automated CI tests verify real pixel physics without a GPU display server."}, {"id": "b12", "text": ""}, {"id": "b13", "text": "4. Verification & Benchmark Log"}, {"id": "b14", "text": "Executed via `./scripts/run_tests.sh`:"}, {"id": "b15", "text": "[1/4] Checking GDScript conventions... [OK] GDScript conventions verified (64 project .gd file(s), 0 violations). [2/4] Using Godot binary: 4.7.2.stable.custom_build [3/4] Running headless main scene smoke test... [Stage4PhotographyMain] 4x4 km reserve + wildlife AI + photography optics booted cleanly under Godot 4.7.2-stable (custom_build). [4/4] Running headless unit & addon verification suite... === WILD FRAME Headless Test Runner === Engine: Godot 4.7.2-stable (custom_build) (headless) -- Running res://tests/test_stage0_foundations.gd -- Running res://tests/test_stage1_fp_core.gd -- Running res://tests/test_stage2_world_terrain.gd -- Running res://tests/test_stage3_wildlife_ai.gd [Perf] WildlifeSpawnManager (68 active agents): 0.329 ms / physics frame -- Running res://tests/test_stage4_photography.gd [Perf] CameraSystem capture + post-FX + evaluator + disk save: 346.87 ms / frame [PASSED] All 322 assertion(s) across 5 suite(s) succeeded."}, {"id": "b16", "text": "**Assertion Breakdown:** Stage 0 (`54`) + Stage 1 (`78`) + Stage 2 (`61`) + Stage 3 (`69`) + Stage 4 (`60`) = **`322 / 322` passed**. **Stderr / Leaks:** `0` script errors, `0` engine/GLTF warnings, `0` orphaned nodes/RIDs at exit."}, {"id": "b17", "text": ""}, {"id": "b18", "text": "5. Pre-Stage 5 (`Progression & Gameplay Loop`) 4B Asset Readiness & Reminder"}, {"id": "b19", "text": "Per your standing **Pre-Stage 4B Asset Reminder** rule (`ASSET_AUDIT_REPORT.md` \u00a77 mapped to canonical `PLAN.md` \u00a713 **Stage 5 \u2014 Progression & Gameplay Loop: Field Guide, Photo Assignments, Gear Unlocks & Save/Load**):"}, {"id": "b20", "text": "Already 100% Ready in Workspace (No Upload Required to Start Stage 5)"}, {"id": "b21", "text": "**Rating Medals & Camera/Map Icons:** Bronze, Silver, Gold, and Diamond badges (`ui/icons/camera/badge_*.svg`) + map/POI icons (`ui/icons/map/*.svg`) are already integrated. **UI Body & Telemetry Fonts (`SIL OFL 1.1`):** `Inter-Regular.ttf`, `Inter-Medium.ttf`, and `JetBrainsMono-Regular.ttf` are already wired in `ui/theme/wf_theme.tres`. **Pack/Paper Foley Audio (`48 kHz` `.wav`):** `backpack_zipper_open_close_mono_48k.wav` and `paper_map_unfold_and_fold_mono_48k.wav` are already imported in `audio/sfx/equipment/`."}, {"id": "b22", "text": "Optional 4B Assets You May Provide Before Stage 5 (Or Let Us Use Clean Fallbacks)"}, {"id": "b23", "text": "**Naturalist Field Guide Serif Font (`.ttf` / `.otf`, `SIL OFL 1.1`):** *Items:* `Lora` or `Newsreader` (`Regular` & `Italic`) for Field Guide species ecology prose and assignment notes (`assets_research.md` \u00a76). *Fallback if not uploaded:* Clean `Inter-Regular` / `Inter-Medium` typographic hierarchy already in `wf_theme.tres`. **Subtle Field Guide & Progression UI SFX (`4\u20136` short `48 kHz` `.wav`s, `CC0` / `CC-BY`):** *Items:* Soft journal page turn, tab switch, photo pin-to-guide, and species-discovery / assignment-complete chime (e.g., `Kenney UI Audio` CC0). *Fallback if not uploaded:* Re-use subtle pitch-shaped `paper_map_unfold_and_fold` / `camera_command_dial_clicks` micro-slices on the `SFX` bus. **Species Silhouette / Stamp Vector Icons (`.svg`):** *Items:* Undiscovered species silhouettes (`roe_deer`, `red_fox`, `european_hare`, `grey_heron`) and completed-assignment stamp icon. *Fallback if not uploaded:* Author crisp `1.75px` `#FFFFFF` monochrome SVGs in `ui/icons/guide/` matching `unslop` quiet-chrome rules."}, {"id": "b24", "text": ""}, {"id": "b25", "text": "6. Stage Gate \u2014 Awaiting Your Review & Authorization"}, {"id": "b26", "text": "**Stage 4 (`Photography System \u2014 The Core`) is complete and verified.** Per `PLAN.md` \u00a713 & \u00a723 and your explicit stage-gate instruction, work has **STOPPED** immediately upon Stage 4 completion. Please review `docs/STAGE_4_REPORT.md` (and `docs/STAGE_4_REPORT.review.html`) and let me know:"}, {"id": "b27", "text": "Any optical, UI, or scoring adjustments you would like on Stage 4; Whether you wish to upload any optional Stage 5 Field Guide/UI assets first, or **authorize proceeding to Stage 5 \u2014 Progression & Gameplay Loop**."}]};
+const KEY = "human-gate:" + CFG.target;
+const SEV = ["BLOCKER","MAJOR","MINOR","NIT","EDIT"];
+let state = { reviewer:"", items:[], note:"" };
+
+try { const saved = localStorage.getItem(KEY); if (saved) state = JSON.parse(saved); }
+catch (e) { /* private mode or corrupt entry — start clean */ }
+
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} };
+const blockText = id => (CFG.blocks.find(b => b.id === id) || {}).text || "";
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("on");
+  setTimeout(() => el.classList.remove("on"), 1600);
+}
+
+function render() {
+  const wrap = document.getElementById("items");
+  wrap.innerHTML = "";
+  document.querySelectorAll("#doc [data-hg]").forEach(el => el.classList.remove("tagged"));
+
+  state.items.forEach((item, i) => {
+    const node = document.getElementById("doc").querySelector('[data-hg="'+item.block+'"]');
+    if (node) node.classList.add("tagged");
+
+    const box = document.createElement("div");
+    box.className = "item";
+
+    const row = document.createElement("div");
+    row.className = "row";
+    const sel = document.createElement("select");
+    SEV.forEach(s => {
+      const opt = document.createElement("option");
+      opt.value = s; opt.textContent = s;
+      if (s === item.severity) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    sel.className = "sev-" + item.severity;
+    sel.onchange = () => { item.severity = sel.value; save(); render(); };
+    const blk = document.createElement("span");
+    blk.className = "blk"; blk.textContent = item.block;
+    blk.onclick = () => node && node.scrollIntoView({behavior:"smooth", block:"center"});
+    const del = document.createElement("button");
+    del.textContent = "×"; del.title = "remove";
+    del.onclick = () => { state.items.splice(i,1); save(); render(); };
+    row.append(sel, blk, del);
+    box.appendChild(row);
+
+    if (item.quote) {
+      const q = document.createElement("blockquote");
+      q.textContent = item.quote;
+      box.appendChild(q);
+    }
+
+    if (item.severity === "EDIT") {
+      const before = document.createElement("textarea");
+      before.placeholder = "before (exact current text)";
+      before.value = item.before || "";
+      before.oninput = () => { item.before = before.value; save(); };
+      const after = document.createElement("textarea");
+      after.placeholder = "after (your exact replacement — carried across verbatim)";
+      after.value = item.after || "";
+      after.oninput = () => { item.after = after.value; save(); };
+      box.append(before, after);
+    } else {
+      const body = document.createElement("textarea");
+      body.placeholder = "what needs to change, and why";
+      body.value = item.feedback || "";
+      body.oninput = () => { item.feedback = body.value; save(); update(); };
+      box.appendChild(body);
+    }
+    wrap.appendChild(box);
+  });
+
+  const noteBox = document.createElement("div");
+  noteBox.className = "item";
+  const noteLabel = document.createElement("div");
+  noteLabel.className = "row"; noteLabel.innerHTML = "<span class='blk'>OVERALL NOTE</span>";
+  const note = document.createElement("textarea");
+  note.placeholder = "unanchored commentary (optional)";
+  note.value = state.note || "";
+  note.oninput = () => { state.note = note.value; save(); };
+  noteBox.append(noteLabel, note);
+  wrap.appendChild(noteBox);
+
+  document.getElementById("hint").style.display = state.items.length ? "none" : "block";
+  update();
+}
+
+function update() {
+  const tally = {};
+  state.items.forEach(i => { tally[i.severity] = (tally[i.severity]||0) + 1; });
+  const parts = SEV.filter(s => tally[s]).map(s => tally[s] + " " + s);
+  document.getElementById("counts").textContent =
+    parts.length ? parts.join(" · ") : "no feedback yet";
+}
+
+function addItem(blockId, quote) {
+  state.items.push({ block:blockId, severity:"MINOR", quote:quote||"", feedback:"",
+                     before:"", after:"" });
+  save(); render();
+  const boxes = document.querySelectorAll("#items .item textarea");
+  if (boxes.length) boxes[boxes.length - 2] && boxes[boxes.length - 2].focus();
+}
+
+document.getElementById("doc").addEventListener("click", event => {
+  if (event.target.closest("a")) return;
+  const node = event.target.closest("[data-hg]");
+  if (!node) return;
+  const picked = String(window.getSelection());
+  addItem(node.getAttribute("data-hg"), picked.trim() || "");
+});
+
+document.getElementById("reviewer").oninput = e => { state.reviewer = e.target.value; save(); };
+document.getElementById("add-note").onclick = () => {
+  document.querySelector("#items .item:last-child textarea").focus();
+};
+
+function sidecar() {
+  const lines = [];
+  lines.push("# Review feedback: " + CFG.target);
+  lines.push("<!-- human-gate:v1 target=" + CFG.target + " round=" + CFG.round + " -->");
+  lines.push("");
+  lines.push("reviewer: " + (state.reviewer || ""));
+  lines.push("");
+  state.items.forEach(item => {
+    lines.push("## " + item.severity + " " + item.block);
+    if (item.quote) {
+      String(item.quote).split("\n").forEach(l => lines.push("> " + l));
+    }
+    if (item.severity === "EDIT") {
+      lines.push("- before: " + (item.before || ""));
+      lines.push("+ after: " + (item.after || ""));
+      if (item.feedback) lines.push(item.feedback);
+    } else if (item.feedback) {
+      lines.push(item.feedback);
+    }
+    lines.push("");
+  });
+  if (state.note && state.note.trim()) {
+    lines.push("## NOTE");
+    lines.push(state.note.trim());
+    lines.push("");
+  }
+  return lines.join("\n");
+}
+
+document.getElementById("copy").onclick = async () => {
+  const text = sidecar();
+  try { await navigator.clipboard.writeText(text); toast("Copied — paste into " + CFG.sidecar); }
+  catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove();
+    toast("Copied — paste into " + CFG.sidecar);
+  }
+};
+
+document.getElementById("export").onclick = () => {
+  const blob = new Blob([sidecar()], {type:"text/markdown"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = CFG.sidecar.split("/").pop();
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("Saved — move it next to the artifact as " + CFG.sidecar);
+};
+
+document.getElementById("reviewer").value = state.reviewer || "";
+render();
+</script>
+</body>
+</html>

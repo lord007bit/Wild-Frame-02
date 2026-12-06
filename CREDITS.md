@@ -1,6 +1,6 @@
 # WILD FRAME — Third-Party Credits & Licenses
 
-All runtime engine components, addons, fonts, 3D assets, textures, audio, and agent workflows integrated through **Stage 2** comply with `PLAN.md` §15 and `assets_research.md` §1. Machine-readable provenance is tracked in [`MANIFEST.csv`](MANIFEST.csv).
+All runtime engine components, addons, fonts, 3D assets, textures, audio, and agent workflows integrated through **Stage 4** comply with `PLAN.md` §15 and `assets_research.md` §1. Machine-readable provenance is tracked in [`MANIFEST.csv`](MANIFEST.csv).
 
 ---
 
@@ -17,6 +17,7 @@ All runtime engine components, addons, fonts, 3D assets, textures, audio, and ag
 
 - **"Wooden Cabin"** (`res://world/landmarks/ranger_station_cabin.glb`) — `"Wooden Cabin"` (`https://skfb.ly/6WPzZ`) by **Gunnar Correa** (`https://sketchfab.com/gunnarcorrea`), licensed under **Creative Commons Attribution 4.0 International (`CC-BY-4.0`)** (`http://creativecommons.org/licenses/by/4.0/`). Optimized for real-time reserve streaming (backdrop sphere removed, textures resized/compressed).
 - **Stage 2 Reserve Landmarks** (`res://world/landmarks/ranger_camp_cabin.glb`, `observation_tower.glb`, `lakeshore_blind.glb`, `timber_boardwalk.glb`) — Project-uploaded Stage 2 4B landmark assets (`02929c1`), optimized for Godot `4.7.2-stable`.
+- **Stage 4 Photography Equipment & Field Gear** (`res://player/models/harrier_m1_camera_body.glb`, `lens_100_400mm.glb`, `lens_600mm_f4.glb`, `binoculars_10x42.glb`, `tripod.glb`, and `res://world/landmarks/photographer_backpack.glb`) — Project-uploaded Stage 4 4B 3D gear assets (`b9d343f`), PBR-repacked (`<=1024px` Lanczos textures) for Godot `4.7.2-stable`.
 - **Poly Haven PBR Ground Surfaces & Natural Models** (`res://world/textures/`, `res://world/foliage/`) — **Poly Haven Contributors** (`https://polyhaven.com/`), licensed under **CC0 1.0 Universal**.
 - **Kenney Nature Kit** (`res://world/blockout_meshes/`, `res://world/foliage/`) — **Kenney** (`https://kenney.nl/assets/nature-kit`), licensed under **CC0 1.0 Universal**.
 
@@ -27,4 +28,11 @@ All runtime engine components, addons, fonts, 3D assets, textures, audio, and ag
 - **Inter (`v4.x`, `Inter-Regular.ttf`, `Inter-Medium.ttf`)** — Copyright (c) The Inter Project Authors (Rasmus Andersson, `https://rsms.me/inter/`). Licensed under the **SIL Open Font License 1.1** (`res://ui/fonts/Inter-OFL.txt`).
 - **JetBrains Mono (`v2.304`, `JetBrainsMono-Regular.ttf`)** — Copyright (c) JetBrains s.r.o. (`https://www.jetbrains.com/lp/mono/`). Licensed under the **SIL Open Font License 1.1** (`res://ui/fonts/JetBrainsMono-OFL.txt`).
 - **GPS Map & HUD Line Icons** (`res://ui/icons/map/*.svg`) — Normalized monochrome 1.75px line icons derived from Stage 2 4B project uploads (`02929c1`).
+- **Camera Viewfinder & Rating Badge Icons** (`res://ui/icons/camera/*.svg`) — Normalized `#FFFFFF` monochrome stroke/fill vector icons derived from Stage 4 4B project uploads (`b9d343f`).
 - **`unslop` UI Design Principles** — Adapted from **`unslop` by Damir Sokolovsky (`@heydamir`)** (`https://github.com/heydamir/unslop`), licensed under **Creative Commons Attribution 4.0 International (`CC-BY-4.0`)**.
+
+---
+
+## 4. Audio & Field Foley
+
+- **Footsteps, Equipment & Camera Mechanical Foley (`48 kHz` Mono `16-bit PCM` `.wav`)** (`res://audio/sfx/footsteps/`, `res://audio/sfx/equipment/`) — Derived and DSP-normalized from audited Freesound (`CC0` / `CC-BY`) field recordings; full verbatim per-recording author scrub scheduled for Stage 9 release sign-off per `ASSET_AUDIT_REPORT.md` §6.1.

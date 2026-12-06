@@ -11,6 +11,7 @@ const MODEL_PATHS: Dictionary = {
 	&"lakeshore_blind": "res://world/landmarks/lakeshore_blind.glb",
 	&"timber_boardwalk": "res://world/landmarks/timber_boardwalk.glb",
 	&"nordic_cliff": "res://world/foliage/nordic_cliff.glb",
+	&"photographer_backpack": "res://world/landmarks/photographer_backpack.glb",
 }
 
 
@@ -107,6 +108,12 @@ static func _attach_poi_colliders_and_interactable(
 			root, "CabinPorchDeck", Vector3(0.0, 0.28, 4.2),
 			Vector3(7.4, 0.56, 2.6), SurfaceCatalog.SURFACE_WOOD
 		)
+		if poi_id == &"ranger_camp":
+			var pack_inst: Node3D = _instantiate_glb(str(MODEL_PATHS[&"photographer_backpack"]), scene_cache)
+			if pack_inst != null:
+				pack_inst.name = "PhotographerBackpackProp"
+				pack_inst.position = Vector3(2.2, 0.56, 4.1)
+				root.add_child(pack_inst)
 
 	var prop := InteractableProp.new()
 	prop.name = "FieldStationPost"
