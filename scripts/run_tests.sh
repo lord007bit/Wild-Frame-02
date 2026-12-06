@@ -23,11 +23,11 @@ echo "[2/4] Using Godot binary: $("$GODOT_EXE" --version)"
 # Ensure global script class cache & GDExtension registrations are up to date
 "$GODOT_EXE" --headless --path "$REPO_ROOT" --import
 
-echo "[3/4] Running headless bootstrap scene smoke test..."
+echo "[3/4] Running headless main scene smoke test..."
 SMOKE_OUT="$("$GODOT_EXE" --headless --path "$REPO_ROOT" -- --smoke-boot 2>&1)"
 echo "$SMOKE_OUT"
-if ! grep -q "\[MainBootstrap\] Lit scene booted cleanly" <<< "$SMOKE_OUT"; then
-  echo "[FAIL] Bootstrap scene smoke boot did not confirm clean initialization." >&2
+if ! grep -q "booted cleanly under Godot" <<< "$SMOKE_OUT"; then
+  echo "[FAIL] Main scene smoke boot did not confirm clean initialization." >&2
   exit 1
 fi
 

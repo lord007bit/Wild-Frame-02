@@ -1,5 +1,6 @@
 extends SceneTree
 ## Headless unit & integration test runner for WILD FRAME.
+## Supports both synchronous suites and async multi-physics-frame suites.
 ## Usage: godot --headless --path . --script res://tests/run_tests.gd
 
 var total_assertions: int = 0
@@ -8,6 +9,10 @@ var failure_messages: Array[String] = []
 
 
 func _initialize() -> void:
+	call_deferred("_execute_all")
+
+
+func _execute_all() -> void:
 	print("=== WILD FRAME Headless Test Runner ===")
 	var ver: Dictionary = Engine.get_version_info()
 	print("Engine: Godot %s (%s)" % [ver.get("string", "unknown"), DisplayServer.get_name()])
@@ -17,7 +22,7 @@ func _initialize() -> void:
 		_record_failure("No test suites found under res://tests/.")
 	else:
 		for suite_path: String in suites:
-			_run_suite(suite_path)
+			await _run_suite(suite_path)
 
 	if failed_assertions > 0:
 		printerr("\n[FAILED] %d / %d assertion(s) failed:" % [failed_assertions, total_assertions])
@@ -56,7 +61,7 @@ func _run_suite(suite_path: String) -> void:
 	if instance == null or not instance.has_method("run"):
 		_record_failure("Suite %s must extend RefCounted and define func run(runner) -> void." % suite_path)
 		return
-	instance.call("run", self)
+	await instance.call("run", self)
 
 
 func assert_true(condition: bool, label: String) -> void:
