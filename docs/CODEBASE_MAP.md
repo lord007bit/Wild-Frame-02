@@ -1,6 +1,6 @@
 # WILD FRAME — Living Codebase Map
 
-**Stage Status:** Stage 3 — Wildlife AI Foundation (`0.4.0-stage3`)  
+**Stage Status:** Stage 4 — Photography System (`0.5.0-stage4`)  
 **Pinned Engine:** Godot `4.7.2-stable` (`Forward+`, GDScript-first)  
 **Primary Export Target:** Windows Desktop (`x86_64`) + Linux (`x86_64` dev/CI)
 
@@ -40,7 +40,8 @@ Wild-Frame-02/
 │       ├── main.tscn / main.gd       # Stage 0 empty lit scene (`MainBootstrap`)
 │       ├── stage1_test_arena.tscn/.gd# Stage 1 80m×80m FP proving ground (7 surfaces, slopes, overhang, mantle, props)
 │       ├── stage2_reserve_main.tscn/.gd # Stage 2 playable 4×4 km reserve scene (`Stage2ReserveMain`)
-│       └── stage3_wildlife_main.tscn/.gd # Stage 3 playable 4×4 km reserve + live wildlife AI main scene (`Stage3WildlifeMain`)
+│       ├── stage3_wildlife_main.tscn/.gd # Stage 3 playable 4×4 km reserve + live wildlife AI (`Stage3WildlifeMain`)
+│       └── stage4_photography_main.tscn/.gd # Stage 4 playable 4×4 km reserve + wildlife AI + Harrier M1 optics (`Stage4PhotographyMain`)
 │
 ├── world/                            # Stage 2 4.096×4.096 km Terrain3D Reserve, Water, Foliage, POIs & Streaming
 │   ├── reserve_world.tscn / .gd      # `ReserveWorld` — orchestrates Terrain3D, foliage, water, horizon & streaming
@@ -52,7 +53,7 @@ Wild-Frame-02/
 │   ├── pois/poi_builder.gd           # `PoiBuilder` — instantiates 9 reserve POIs + grounded colliders + `InteractableProp`s
 │   ├── streaming/region_streaming_manager.gd # `RegionStreamingManager` — 16×16 cell (`256m`) hysteresis streamer
 │   ├── props/interactable_prop.gd    # `InteractableProp` (`LAYER_INTERACTABLE` trail boards, stations, blinds)
-│   ├── landmarks/                    # Game-ready `.glb` landmarks (`ranger_camp_cabin`, `ranger_station_cabin`, `observation_tower`, `lakeshore_blind`, `timber_boardwalk`)
+│   ├── landmarks/                    # Game-ready `.glb` landmarks (`ranger_camp_cabin`, `ranger_station_cabin`, `observation_tower`, `lakeshore_blind`, `timber_boardwalk`, `photographer_backpack`)
 │   ├── foliage/                      # `english_oak_set` (`ALPHA_MASK`), `nordic_cliff`, pine/oak/shrub/reed/boulder `.glb`s
 │   ├── textures/                     # 5 packed `512×512` `RGBA8` `Terrain3D` `Albedo+Height` & `Normal+Roughness` pairs
 │   └── blockout_meshes/              # CC0 Kenney Nature Kit `.glb` greybox props
@@ -63,9 +64,10 @@ Wild-Frame-02/
 │   ├── player_state_machine.gd       # `PlayerStateMachine` (`idle`, `walk`, `sprint`, `crouch`, `careful`, `air`, `photo`, `binoculars`)
 │   ├── player_stamina_breath.gd      # `PlayerStaminaBreath` — sprint stamina hysteresis & ~4s breath-hold sway damping
 │   ├── player_surface_noise.gd       # `PlayerSurfaceNoise` — 7-surface ray/water + live `Terrain3D` splat detector
-│   ├── player_camera_rig.gd          # `PlayerCameraRig` — head-bob, landing dip, look-ahead, wall-safe lean & PCamHost
-│   ├── player_equipment_rig.gd       # `PlayerEquipmentRig` — weighted spring/overshoot camera & binoculars socket + tripod
-│   └── player_interactor.gd          # `PlayerInteractor` — 2.6m context-sensitive `RayCast3D`
+│   ├── player_camera_rig.gd          # `PlayerCameraRig` — head-bob, landing dip, look-ahead, wall-safe lean & telephoto VFOV
+│   ├── player_equipment_rig.gd       # `PlayerEquipmentRig` — weighted spring socket, 5 `.glb` viewmodels/tripod & live lens/FOV sync
+│   ├── player_interactor.gd          # `PlayerInteractor` — 2.6m context-sensitive `RayCast3D`
+│   └── models/                       # 5 optimized `.glb` gear models (`harrier_m1_camera_body`, `lens_100_400mm`, `lens_600mm_f4`, `binoculars_10x42`, `tripod`)
 │
 ├── wildlife/                         # Stage 3 Wildlife AI Foundation (`res://wildlife/`)
 │   ├── creature.gd                   # `Creature` (`LAYER_WILDLIFE | LAYER_PHOTO_SUBJECT`) — needs, perception, HSM, BT, boids & motion
@@ -77,26 +79,40 @@ Wild-Frame-02/
 │   ├── flocking/boids_steering.gd    # `BoidsSteering` — Reynolds separation, alignment & cohesion in XZ
 │   ├── visuals/creature_rig_builder.gd # `CreatureRigBuilder` — articulated quadruped (`roe_deer`, `red_fox`, `european_hare`) & winged `grey_heron` PBR rigs
 │   └── spawning/wildlife_spawn_manager.gd # `WildlifeSpawnManager` — biome-weighted 16×16 cell streamer, 3-tier AI LOD (`0.25 ms/frame`) & binocular ID
-├── photography/                      # [Stage 4] Simulated camera optics, capture Viewport post-FX, 0–100 evaluator
+│
+├── photography/                      # Stage 4 Photography System (`res://photography/`)
+│   ├── camera_system.gd              # `CameraSystem` — full-frame Harrier M1 + 100-400mm & 600mm f/4, AF-S/AF-C/MF, IS, burst & SubViewport capture
+│   ├── optics/camera_optics_math.gd  # `CameraOpticsMath` — thin-lens CoC, EV100 exposure triangle, Tanner-Helland WB, motion/shake blur & ISO sigma
+│   ├── shaders/viewfinder_post.gdshader # `viewfinder_post.gdshader` — live viewfinder vignette, WB tint, EV gain & sensor grain
+│   ├── pipeline/
+│   │   ├── scene_frame_synthesizer.gd # `SceneFrameSynthesizer` — 3D frustum depth/subject mask + deterministic headless frame synthesis
+│   │   └── optical_post_processor.gd # `OpticalPostProcessor` — §21.2 chain: WB → EV → DoF → motion/shake blur → ISO grain → jitter
+│   ├── evaluation/photo_evaluator.gd # `PhotoEvaluator` — 0–100 score, 1–5 stars, Bronze..Diamond badge & actionable fieldcraft tips
+│   └── storage/photo_gallery_store.gd # `PhotoGalleryStore` — PNG + 160×90 thumbnail + atomic `gallery_index.json` persistence
+│
 ├── progression/                      # [Stage 5] Assignments, rewards, unlocks, Field Guide, tracking
-├── ui/                               # `unslop`-crafted quiet chrome HUD & GPS map (CC-BY-4.0: @heydamir)
+├── ui/                               # `unslop`-crafted quiet chrome HUD, Viewfinder, Gallery & GPS map (CC-BY-4.0: @heydamir)
 │   ├── theme/wf_theme.tres           # `Inter-Regular`/`Medium` + `JetBrainsMono-Regular` (`MonoLabel`), `#D69A43` accent
 │   ├── fonts/                        # SIL OFL 1.1 `Inter-Regular.ttf`, `Inter-Medium.ttf`, `JetBrainsMono-Regular.ttf`
 │   ├── icons/map/                    # 6 normalized monochrome 1.75px line SVGs (`camp`, `tower`, `blind`, `overlook`, `player_arrow`, `viewfinder`)
-│   ├── hud/player_hud.tscn / .gd     # `PlayerHud` — compass, stamina/noise hair-bars, optics frame, `[E]` keycap
+│   ├── icons/camera/                 # 9 normalized `#FFFFFF` SVGs (`hud_af_brackets`, `hud_battery`, `hud_histogram`, `hud_metering_mode`, `hud_sd_card`, `badge_*`)
+│   ├── hud/player_hud.tscn / .gd     # `PlayerHud` — compass, stamina/noise hair-bars, binocular optics frame, `[E]` keycap
+│   ├── camera/camera_viewfinder_hud.tscn/.gd # `CameraViewfinderHud` — rule-of-thirds, AF reticle, live histogram, EV bar & tabular EXIF strip
+│   ├── gallery/photo_gallery_panel.tscn/.gd  # `PhotoGalleryPanel` (`[G]`) — thumbnail filmstrip, lightbox, badge/stars, EXIF, tips & favorite/delete
 │   └── map/gps_map_panel.tscn / .gd  # `GpsMapPanel` (`[M]`) — 64×64 fog-of-war topographic map, POI pins & amber player arrow
 │
 ├── audio/                            # Bus hierarchy & spatial 3D Foley controllers (`Equipment` bus)
 │   ├── default_bus_layout.tres       # `Master` (limiter), `Music`, `Ambient`, `SFX` (`Wildlife`, `Equipment`), `Voice`
-│   ├── player_foley_controller.gd    # `PlayerFoleyController` — 7 surface `.wav` slice voices + gear/breath voices
-│   └── sfx/{footsteps,equipment}/    # 11 imported Mono `48 kHz` `16-bit PCM` `.wav` files
+│   ├── player_foley_controller.gd    # `PlayerFoleyController` — 7 surface `.wav` slice voices + gear/breath + 5 camera mechanical voices
+│   └── sfx/{footsteps,equipment}/    # 16 imported Mono `48 kHz` `16-bit PCM` `.wav` files
 │
 ├── save/                             # [Stage 5] Versioned `save/v1` atomic persistence & schema migration
 ├── data/                             # Shared `Resource` & deterministic catalog definitions across domains
 │   ├── movement/                     # `PlayerMovementConfig` (`.gd` + `default_movement_config.tres`)
 │   ├── surfaces/                     # `SurfaceAcousticProfile` & `SurfaceCatalog` (7 ecological surface specs)
 │   ├── world/                        # `ReserveLayout` (`4096m` relief, 9 biomes, trails) & `PoiCatalog` (9 POIs)
-│   └── wildlife/                     # `SpeciesResource` & `SpeciesCatalog` (`roe_deer`, `red_fox`, `european_hare`, `grey_heron`)
+│   ├── wildlife/                     # `SpeciesResource` & `SpeciesCatalog` (`roe_deer`, `red_fox`, `european_hare`, `grey_heron`)
+│   └── photography/                  # `CameraSpec`, `CameraCatalog`, `PhotoSubjectInfo`, and `PhotoRecord` (`Resource` + EXIF dict)
 │
 ├── addons/                           # Pinned third-party Godot 4.7.2 addons
 │   ├── terrain_3d/                   # TokisanGames/Terrain3D v1.1.0-stable (MIT)
@@ -108,7 +124,8 @@ Wild-Frame-02/
 │   ├── test_stage0_foundations.gd    # Engine 4.7.2, autoloads, signals, RNG, clock, buses, lit scene & addons (`54` assertions)
 │   ├── test_stage1_fp_core.gd        # 8 FP states, stamina/breath, 7 surfaces + Foley, slopes, anti-clip & HUD (`78` assertions)
 │   ├── test_stage2_world_terrain.gd  # 4×4km Terrain3D, 9 biomes, splats, water, foliage LODs, streaming & GPS map (`61` assertions)
-│   └── test_stage3_wildlife_ai.gd    # 4 species, multi-modal perception + LOS/wind/trust, LimboHSM/BT, anti-loop, boids & streaming (`69` assertions)
+│   ├── test_stage3_wildlife_ai.gd    # 4 species, multi-modal perception + LOS/wind/trust, LimboHSM/BT, anti-loop, boids & streaming (`69` assertions)
+│   └── test_stage4_photography.gd    # Thin-lens optics, pixel WB/EV/DoF/motion/ISO proofs, 0–100 evaluator + tips, gallery & 20 Stage 4 assets (`60` assertions)
 │
 ├── scripts/                          # Deterministic build, test, hook & asset-hygiene tooling
 │   ├── ensure_godot.sh               # Resolves/verifies pinned Godot 4.7.2-stable binary in `.cache/godot/`

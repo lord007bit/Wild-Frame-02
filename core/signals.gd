@@ -29,5 +29,12 @@ signal wildlife_alerted(creature_id: int, species_id: StringName, alert_state: S
 signal wildlife_observed(species_id: StringName, behavior_tag: StringName, distance_m: float)
 
 # Photography & progression
+signal camera_settings_changed(settings_snapshot: Dictionary)
+signal camera_af_updated(locked: bool, focus_distance_m: float, norm_point: Vector2, subject_species: StringName)
+signal camera_shutter_fired(is_burst_frame: bool, shutter_s: float, focal_mm: float)
+signal camera_dial_adjusted(control_name: StringName)
+signal camera_lens_zoomed(focal_mm: float)
 signal photo_captured(photo_id: StringName, species_id: StringName, score: float)
+signal photo_evaluated(photo_record: Resource)
+signal gallery_toggled(is_open: bool)
 signal assignment_updated(assignment_id: StringName, completed: bool)

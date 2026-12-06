@@ -2,7 +2,7 @@ extends Node
 ## Central immutable runtime configuration, collision bitmasks, quality presets,
 ## and Stage 1 comfort/accessibility toggles (PLAN.md §18).
 
-const PROJECT_VERSION: String = "0.4.0-stage3"
+const PROJECT_VERSION: String = "0.5.0-stage4"
 const PINNED_GODOT_MAJOR: int = 4
 const PINNED_GODOT_MINOR: int = 7
 
@@ -17,6 +17,7 @@ const LAYER_PHOTO_SUBJECT: int = 1 << 6
 const LAYER_TRIGGER_ZONE: int = 1 << 7
 
 const MIN_COMFORT_FOV_DEG: float = 18.0
+const MIN_OPTICAL_TELEPHOTO_VFOV_DEG: float = 2.0
 const MAX_COMFORT_FOV_DEG: float = 95.0
 
 enum QualityPreset {

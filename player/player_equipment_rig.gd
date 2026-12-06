@@ -1,13 +1,19 @@
 class_name PlayerEquipmentRig
 extends Node3D
-## Physical first-person equipment socket & raise/lower transitions (PLAN.md §3.2, §18).
-## Camera hangs lower/tilted at rest; raises to eye-line with weighted motion and
-## subtle overshoot settle. Camera and binoculars share one forward socket; tripod
-## deploys/packs on grounded terrain to stabilize long-lens sway.
+## Physical first-person equipment socket & raise/lower transitions (PLAN.md §3.2, §8.3, §18).
+## Mounts custom Harrier M1 body + interchangeable 100-400mm / 600mm f/4 lenses,
+## 10x42 roof-prism binoculars, and world-planted carbon tripod `.glb`s (with
+## procedural fallback if assets are absent).
 
 const EQUIP_NONE: StringName = &"none"
 const EQUIP_CAMERA: StringName = &"camera"
 const EQUIP_BINOCULARS: StringName = &"binoculars"
+
+const MODEL_CAMERA_BODY: String = "res://player/models/harrier_m1_camera_body.glb"
+const MODEL_LENS_100_400: String = "res://player/models/lens_100_400mm.glb"
+const MODEL_LENS_600_F4: String = "res://player/models/lens_600mm_f4.glb"
+const MODEL_BINOCULARS: String = "res://player/models/binoculars_10x42.glb"
+const MODEL_TRIPOD: String = "res://player/models/tripod.glb"
 
 const REST_OFFSET: Vector3 = Vector3(0.20, -0.26, -0.34)
 const REST_ROT_DEG: Vector3 = Vector3(-16.0, 12.0, -6.0)
@@ -18,10 +24,14 @@ var active_equipment: StringName = EQUIP_NONE
 var raise_blend: float = 0.0
 var is_tripod_deployed: bool = false
 var tripod_world_position: Vector3 = Vector3.ZERO
+var live_camera_focal_mm: float = 105.0
+var active_lens_id: StringName = &"harrier_100_400"
 
 var _blend_velocity: float = 0.0
 var _socket_node: Node3D
 var _camera_mesh_root: Node3D
+var _lens_100_400_node: Node3D
+var _lens_600_node: Node3D
 var _binoculars_mesh_root: Node3D
 var _tripod_world_marker: Node3D
 
@@ -29,6 +39,12 @@ var _tripod_world_marker: Node3D
 func _ready() -> void:
 	_build_equipment_socket_meshes()
 	_apply_socket_pose()
+	Signals.camera_settings_changed.connect(_on_camera_settings_changed)
+
+
+func _exit_tree() -> void:
+	if Signals.camera_settings_changed.is_connected(_on_camera_settings_changed):
+		Signals.camera_settings_changed.disconnect(_on_camera_settings_changed)
 
 
 func set_requested_equipment(requested: StringName, world_origin: Vector3) -> void:
@@ -43,7 +59,6 @@ func set_requested_equipment(requested: StringName, world_origin: Vector3) -> vo
 	var is_raising: bool = active_equipment != EQUIP_NONE
 	var reported_id: StringName = active_equipment if is_raising else prev
 	Signals.equipment_changed.emit(reported_id, is_raising)
-	# Subtle cloth/strap rustle audible to nearby wildlife (< ~6m)
 	Signals.noise_emitted.emit(world_origin, 0.09, &"equipment_rustle")
 
 
@@ -69,12 +84,10 @@ func toggle_tripod(is_grounded: bool, feet_world_pos: Vector3) -> bool:
 
 
 func tick(delta: float, feet_world_pos: Vector3) -> void:
-	# Auto-pack tripod if player walks > 1.1m away from planted tripod
 	if is_tripod_deployed and feet_world_pos.distance_to(tripod_world_position) > 1.15:
 		toggle_tripod(true, feet_world_pos)
 
 	var target: float = 1.0 if active_equipment != EQUIP_NONE else 0.0
-	# Under-damped spring (zeta ~ 0.78) gives weighted motion + tiny ~2% overshoot settle (PLAN.md §18)
 	var stiffness: float = 135.0
 	var damping: float = 18.0
 	var accel: float = stiffness * (target - raise_blend) - damping * _blend_velocity
@@ -93,7 +106,7 @@ func is_optics_occluding_view() -> bool:
 
 func current_focal_equivalent_mm() -> float:
 	if active_equipment == EQUIP_CAMERA:
-		return 105.0
+		return live_camera_focal_mm
 	if active_equipment == EQUIP_BINOCULARS:
 		return 240.0
 	return 35.0
@@ -101,18 +114,27 @@ func current_focal_equivalent_mm() -> float:
 
 func target_fov_deg(base_fov: float) -> float:
 	if active_equipment == EQUIP_CAMERA:
-		return lerpf(base_fov, 38.0, clampf(raise_blend, 0.0, 1.0))
+		var opt_vfov: float = rad_to_deg(2.0 * atan(24.0 / (2.0 * maxf(live_camera_focal_mm, 24.0))))
+		return lerpf(base_fov, opt_vfov, clampf(raise_blend, 0.0, 1.0))
 	if active_equipment == EQUIP_BINOCULARS:
 		return lerpf(base_fov, 20.0, clampf(raise_blend, 0.0, 1.0))
 	return base_fov
+
+
+func _on_camera_settings_changed(snap: Dictionary) -> void:
+	live_camera_focal_mm = float(snap.get("focal_mm", live_camera_focal_mm))
+	active_lens_id = snap.get("lens_id", active_lens_id) as StringName
+	if _lens_100_400_node != null:
+		_lens_100_400_node.visible = (active_lens_id != &"harrier_600_f4")
+	if _lens_600_node != null:
+		_lens_600_node.visible = (active_lens_id == &"harrier_600_f4")
 
 
 func _apply_socket_pose() -> void:
 	if _socket_node == null:
 		return
 	_socket_node.position = REST_OFFSET.lerp(EYE_OFFSET, raise_blend)
-	var rot_deg: Vector3 = REST_ROT_DEG.lerp(EYE_ROT_DEG, raise_blend)
-	_socket_node.rotation_degrees = rot_deg
+	_socket_node.rotation_degrees = REST_ROT_DEG.lerp(EYE_ROT_DEG, raise_blend)
 
 	var occluding: bool = is_optics_occluding_view()
 	if _camera_mesh_root != null:
@@ -126,70 +148,117 @@ func _build_equipment_socket_meshes() -> void:
 	_socket_node.name = "EquipmentSocket"
 	add_child(_socket_node)
 
-	var body_mat: StandardMaterial3D = StandardMaterial3D.new()
-	body_mat.albedo_color = Color(0.13, 0.14, 0.14, 1.0)
-	body_mat.metallic = 0.35
-	body_mat.roughness = 0.58
-
-	var lens_mat: StandardMaterial3D = StandardMaterial3D.new()
-	lens_mat.albedo_color = Color(0.18, 0.19, 0.18, 1.0)
-	lens_mat.metallic = 0.25
-	lens_mat.roughness = 0.45
-
-	# Camera body + telephoto barrel blockout (Stage 1 presence mesh; Blender 5.3 rig in Stage 7)
 	_camera_mesh_root = Node3D.new()
 	_camera_mesh_root.name = "CameraViewmodel"
-	var cam_body: MeshInstance3D = MeshInstance3D.new()
-	var box: BoxMesh = BoxMesh.new()
-	box.size = Vector3(0.13, 0.095, 0.075)
-	cam_body.mesh = box
-	cam_body.material_override = body_mat
-	cam_body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_camera_mesh_root.add_child(cam_body)
-
-	var lens_barrel: MeshInstance3D = MeshInstance3D.new()
-	var cyl: CylinderMesh = CylinderMesh.new()
-	cyl.top_radius = 0.038
-	cyl.bottom_radius = 0.041
-	cyl.height = 0.19
-	lens_barrel.mesh = cyl
-	lens_barrel.rotation_degrees = Vector3(90.0, 0.0, 0.0)
-	lens_barrel.position = Vector3(0.0, 0.0, -0.12)
-	lens_barrel.material_override = lens_mat
-	lens_barrel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_camera_mesh_root.add_child(lens_barrel)
+	_build_camera_viewmodel(_camera_mesh_root)
 	_socket_node.add_child(_camera_mesh_root)
 
-	# Dual-barrel binoculars blockout
 	_binoculars_mesh_root = Node3D.new()
 	_binoculars_mesh_root.name = "BinocularsViewmodel"
+	_build_binoculars_viewmodel(_binoculars_mesh_root)
+	_binoculars_mesh_root.visible = false
+	_socket_node.add_child(_binoculars_mesh_root)
+
+	_tripod_world_marker = Node3D.new()
+	_tripod_world_marker.name = "DeployedTripodMarker"
+	_tripod_world_marker.top_level = true
+	_build_tripod_world_model(_tripod_world_marker)
+	_tripod_world_marker.visible = false
+	add_child(_tripod_world_marker)
+
+
+func _build_camera_viewmodel(parent: Node3D) -> void:
+	var glb_body: Node3D = _try_instantiate_glb(MODEL_CAMERA_BODY)
+	if glb_body != null:
+		glb_body.name = "HarrierM1Body"
+		# Harrier M1 authored at 10x scale (1.78 m -> 0.178 m real camera body)
+		glb_body.scale = Vector3(0.095, 0.095, 0.095)
+		_disable_viewmodel_shadows(glb_body)
+		parent.add_child(glb_body)
+
+		_lens_100_400_node = _try_instantiate_glb(MODEL_LENS_100_400)
+		if _lens_100_400_node != null:
+			_lens_100_400_node.name = "Lens100To400"
+			_lens_100_400_node.position = Vector3(0.0, 0.0, -0.048)
+			_lens_100_400_node.rotation_degrees = Vector3(0.0, 180.0, 0.0)
+			_disable_viewmodel_shadows(_lens_100_400_node)
+			parent.add_child(_lens_100_400_node)
+
+		_lens_600_node = _try_instantiate_glb(MODEL_LENS_600_F4)
+		if _lens_600_node != null:
+			_lens_600_node.name = "Lens600F4"
+			_lens_600_node.position = Vector3(0.0, 0.0, -0.048)
+			_lens_600_node.rotation_degrees = Vector3(0.0, 180.0, 0.0)
+			_lens_600_node.visible = false
+			_disable_viewmodel_shadows(_lens_600_node)
+			parent.add_child(_lens_600_node)
+		return
+
+	# Fallback procedural blockout
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.14, 0.15, 0.15)
+	var box_mi := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(0.13, 0.095, 0.075)
+	box_mi.mesh = box
+	box_mi.material_override = mat
+	box_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(box_mi)
+
+
+func _build_binoculars_viewmodel(parent: Node3D) -> void:
+	var glb_bino: Node3D = _try_instantiate_glb(MODEL_BINOCULARS)
+	if glb_bino != null:
+		glb_bino.name = "Binoculars10x42"
+		glb_bino.rotation_degrees = Vector3(0.0, 180.0, 0.0)
+		_disable_viewmodel_shadows(glb_bino)
+		parent.add_child(glb_bino)
+		return
+
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.14, 0.15, 0.15)
 	for side: float in [-1.0, 1.0]:
-		var tube: MeshInstance3D = MeshInstance3D.new()
-		var bcyl: CylinderMesh = CylinderMesh.new()
+		var tube := MeshInstance3D.new()
+		var bcyl := CylinderMesh.new()
 		bcyl.top_radius = 0.026
 		bcyl.bottom_radius = 0.029
 		bcyl.height = 0.16
 		tube.mesh = bcyl
 		tube.rotation_degrees = Vector3(90.0, 0.0, 0.0)
 		tube.position = Vector3(0.034 * side, 0.0, -0.06)
-		tube.material_override = body_mat
+		tube.material_override = mat
 		tube.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_binoculars_mesh_root.add_child(tube)
-	_binoculars_mesh_root.visible = false
-	_socket_node.add_child(_binoculars_mesh_root)
+		parent.add_child(tube)
 
-	# Planted tripod world marker
-	_tripod_world_marker = Node3D.new()
-	_tripod_world_marker.name = "DeployedTripodMarker"
-	_tripod_world_marker.top_level = true
-	var post: MeshInstance3D = MeshInstance3D.new()
-	var post_cyl: CylinderMesh = CylinderMesh.new()
+
+func _build_tripod_world_model(parent: Node3D) -> void:
+	var glb_tripod: Node3D = _try_instantiate_glb(MODEL_TRIPOD)
+	if glb_tripod != null:
+		glb_tripod.name = "CarbonTripodMesh"
+		parent.add_child(glb_tripod)
+		return
+
+	var post := MeshInstance3D.new()
+	var post_cyl := CylinderMesh.new()
 	post_cyl.top_radius = 0.022
 	post_cyl.bottom_radius = 0.055
 	post_cyl.height = 1.35
 	post.mesh = post_cyl
 	post.position = Vector3(0.0, 0.675, 0.0)
-	post.material_override = body_mat
-	_tripod_world_marker.add_child(post)
-	_tripod_world_marker.visible = false
-	add_child(_tripod_world_marker)
+	parent.add_child(post)
+
+
+func _try_instantiate_glb(res_path: String) -> Node3D:
+	if not ResourceLoader.exists(res_path):
+		return null
+	var packed: PackedScene = load(res_path) as PackedScene
+	if packed == null:
+		return null
+	return packed.instantiate() as Node3D
+
+
+func _disable_viewmodel_shadows(node: Node) -> void:
+	if node is GeometryInstance3D:
+		(node as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for ch: Node in node.get_children():
+		_disable_viewmodel_shadows(ch)

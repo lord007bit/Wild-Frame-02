@@ -102,7 +102,12 @@ func tick_camera(
 	var desired_fov: float = equipment_rig.target_fov_deg(AppConfig.base_fov_deg)
 	if equipment_rig.active_equipment == PlayerEquipmentRig.EQUIP_NONE and horiz_speed > config.walk_speed + 0.6 and not AppConfig.reduced_motion:
 		desired_fov += 2.5
-	var clamped_fov: float = clampf(desired_fov, AppConfig.MIN_COMFORT_FOV_DEG, AppConfig.MAX_COMFORT_FOV_DEG)
+	var min_fov: float = (
+		AppConfig.MIN_OPTICAL_TELEPHOTO_VFOV_DEG
+		if equipment_rig.active_equipment == PlayerEquipmentRig.EQUIP_CAMERA
+		else AppConfig.MIN_COMFORT_FOV_DEG
+	)
+	var clamped_fov: float = clampf(desired_fov, min_fov, AppConfig.MAX_COMFORT_FOV_DEG)
 	camera.fov = lerpf(camera.fov, clamped_fov, clampf(12.0 * delta, 0.0, 1.0))
 
 

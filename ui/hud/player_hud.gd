@@ -12,6 +12,8 @@ const COLOR_ACCENT_AMBER: Color = Color(0.839, 0.604, 0.263, 1.0)
 const COLOR_BAR_NEUTRAL: Color = Color(0.804, 0.835, 0.812, 0.92)
 const COLOR_SEMANTIC_WARN: Color = Color(0.780, 0.435, 0.345, 0.95)
 
+@export var suppress_camera_stub_overlay: bool = false
+
 var displayed_state_label: String = "Idle"
 var displayed_surface_label: String = "Meadow grass"
 var displayed_compass_text: String = "000° N"
@@ -84,16 +86,18 @@ func _on_player_noise_changed(loudness: float, stance_id: StringName, surface_id
 
 func _on_equipment_changed(equipment_id: StringName, is_raised: bool) -> void:
 	active_optics_mode = equipment_id if is_raised else &"none"
-	is_optics_overlay_visible = is_raised
+	var show_stub: bool = is_raised and not (suppress_camera_stub_overlay and equipment_id == &"camera")
+	is_optics_overlay_visible = show_stub
 	if _optics_frame != null:
-		_optics_frame.visible = is_raised
+		_optics_frame.visible = show_stub
 	if _center_dot != null:
+		_center_dot.visible = not (suppress_camera_stub_overlay and is_raised and equipment_id == &"camera")
 		_center_dot.color = COLOR_ACCENT_AMBER if is_raised else Color(0.902, 0.918, 0.906, 0.55)
-	if _optics_meta_label != null and is_raised:
+	if _optics_meta_label != null and show_stub:
 		if equipment_id == &"camera":
 			_optics_meta_label.text = "105 mm · f/4.0 · 1/1000 s · ISO 400"
 		elif equipment_id == &"binoculars":
-			_optics_meta_label.text = "8×42 field · Stabilized observation"
+			_optics_meta_label.text = "10×42 field · Stabilized observation"
 
 
 func _on_tripod_state_changed(is_deployed: bool, _pos: Vector3) -> void:
