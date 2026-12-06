@@ -6,6 +6,9 @@ extends Node
 signal day_phase_changed(new_phase: StringName, hour_24: float)
 signal weather_changed(weather_id: StringName, intensity: float)
 signal region_entered(region_id: StringName, world_position: Vector3)
+signal poi_discovered(poi_id: StringName, display_name: String, icon_kind: StringName, world_position: Vector3)
+signal streaming_cells_changed(active_cell_count: int, center_cell: Vector2i)
+signal map_toggled(is_open: bool)
 
 # Player presence, movement, stamina & acoustics
 signal player_state_changed(previous_state: StringName, new_state: StringName)
