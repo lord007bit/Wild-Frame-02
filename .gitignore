@@ -7,12 +7,14 @@ research/vendor/
 # project source. Optimized, game-ready assets live under res:// instead. See assets_research.md §12-§15.
 assets/incoming/
 
-# Godot / OS / Build caches
+# Godot / OS / Build & Python caches
 .godot/
 .import/
 .cache/
 build/
 export/
+__pycache__/
+*.pyc
 *.log
 .DS_Store
 
