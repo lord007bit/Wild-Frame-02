@@ -1,0 +1,55 @@
+extends Node
+## Simulation clock (`GameClock` autoload) tracking reserve time-of-day (0..24h)
+## and emitting `Signals.day_phase_changed` across dawn/day/dusk/night boundaries.
+
+const PHASE_DAWN: StringName = &"dawn"
+const PHASE_DAY: StringName = &"day"
+const PHASE_DUSK: StringName = &"dusk"
+const PHASE_NIGHT: StringName = &"night"
+
+var hour_24: float = 6.5
+var game_minutes_per_real_second: float = 1.0
+var paused: bool = false
+var _current_phase: StringName = &""
+
+
+func _ready() -> void:
+	_current_phase = compute_phase_for_hour(hour_24)
+
+
+func _process(delta: float) -> void:
+	if paused or delta <= 0.0:
+		return
+	advance_hours((delta * game_minutes_per_real_second) / 60.0)
+
+
+func set_time_hours(new_hour_24: float) -> void:
+	hour_24 = fposmod(new_hour_24, 24.0)
+	_check_phase_transition()
+
+
+func advance_hours(delta_hours: float) -> void:
+	hour_24 = fposmod(hour_24 + delta_hours, 24.0)
+	_check_phase_transition()
+
+
+func get_phase() -> StringName:
+	return _current_phase
+
+
+static func compute_phase_for_hour(h: float) -> StringName:
+	var wrapped: float = fposmod(h, 24.0)
+	if wrapped >= 5.0 and wrapped < 8.0:
+		return PHASE_DAWN
+	if wrapped >= 8.0 and wrapped < 18.0:
+		return PHASE_DAY
+	if wrapped >= 18.0 and wrapped < 21.0:
+		return PHASE_DUSK
+	return PHASE_NIGHT
+
+
+func _check_phase_transition() -> void:
+	var next_phase: StringName = compute_phase_for_hour(hour_24)
+	if next_phase != _current_phase:
+		_current_phase = next_phase
+		Signals.day_phase_changed.emit(_current_phase, hour_24)
