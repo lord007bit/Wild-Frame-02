@@ -20,6 +20,9 @@ const SILHOUETTE_PATHS: Dictionary = {
 	&"eurasian_moose": "res://ui/icons/field_guide/eurasian_moose.svg",
 	&"european_hare": "res://ui/icons/field_guide/european_hare.svg",
 	&"grey_heron": "res://ui/icons/field_guide/grey_heron.svg",
+	&"wild_boar": "res://ui/icons/field_guide/wild_boar.svg",
+	&"mallard": "res://ui/icons/field_guide/mallard.svg",
+	&"white_tailed_eagle": "res://ui/icons/field_guide/white_tailed_eagle.svg",
 }
 const STAMP_SVG_PATH: String = "res://ui/icons/field_guide/assignment_stamp.svg"
 

@@ -1,6 +1,6 @@
 # WILD FRAME — Third-Party Credits & Licenses
 
-All runtime engine components, addons, fonts, 3D assets, textures, audio, and agent workflows integrated through **Stage 5** comply with `PLAN.md` §15 and `assets_research.md` §1. Machine-readable provenance is tracked in [`MANIFEST.csv`](MANIFEST.csv).
+All runtime engine components, addons, fonts, 3D assets, textures, audio, and agent workflows integrated through **Stage 6** comply with `PLAN.md` §15 and `assets_research.md` §1. Machine-readable provenance is tracked in [`MANIFEST.csv`](MANIFEST.csv).
 
 ---
 
@@ -18,8 +18,9 @@ All runtime engine components, addons, fonts, 3D assets, textures, audio, and ag
 - **"Wooden Cabin"** (`res://world/landmarks/ranger_station_cabin.glb`) — `"Wooden Cabin"` (`https://skfb.ly/6WPzZ`) by **Gunnar Correa** (`https://sketchfab.com/gunnarcorrea`), licensed under **Creative Commons Attribution 4.0 International (`CC-BY-4.0`)** (`http://creativecommons.org/licenses/by/4.0/`). Optimized for real-time reserve streaming (backdrop sphere removed, textures resized/compressed).
 - **Stage 2 Reserve Landmarks** (`res://world/landmarks/ranger_camp_cabin.glb`, `observation_tower.glb`, `lakeshore_blind.glb`, `timber_boardwalk.glb`) — Project-uploaded Stage 2 4B landmark assets (`02929c1`), optimized for Godot `4.7.2-stable`.
 - **Stage 4 Photography Equipment & Field Gear** (`res://player/models/harrier_m1_camera_body.glb`, `lens_100_400mm.glb`, `lens_600mm_f4.glb`, `binoculars_10x42.glb`, `tripod.glb`, and `res://world/landmarks/photographer_backpack.glb`) — Project-uploaded Stage 4 4B 3D gear assets (`b9d343f`), PBR-repacked (`<=1024px` Lanczos textures) for Godot `4.7.2-stable`.
-- **Stage 5 Rigged Wildlife Species** (`res://wildlife/models/red_deer.glb`, `roe_deer.glb`, `eurasian_moose.glb`, `red_fox.glb`, `eurasian_lynx.glb`) — Project-uploaded Stage 5 4B skeletal wildlife assets (`2809ee8`), repaired for `-Z` forward alignment, `Y = 0` ground plane, bilateral `inverseBindMatrices`, grounded grazing/drinking clips, and `<=1024px` PBR textures.
-- **Poly Haven PBR Ground Surfaces & Natural Models** (`res://world/textures/`, `res://world/foliage/`) — **Poly Haven Contributors** (`https://polyhaven.com/`), licensed under **CC0 1.0 Universal**.
+- **Stage 5 & Stage 6 Rigged Wildlife Species (All 10 Hero Species)** (`res://wildlife/models/red_deer.glb`, `roe_deer.glb`, `eurasian_moose.glb`, `red_fox.glb`, `eurasian_lynx.glb`, `white_tailed_eagle.glb`, `grey_heron.glb`, `mallard.glb`, `european_hare.glb`, `wild_boar.glb`) — Project-uploaded Stage 5 (`2809ee8`) & Stage 6 (`2f0c478`) 4B skeletal wildlife assets, repaired for `-Z` forward alignment, `Y = 0` ground plane, unified single `Skin`, bilateral `inverseBindMatrices`, grounded feeding/flight/swimming clips, preserved vertex-colored alpha-masked boar bristles, and `<=1024px` PBR textures.
+- **Poly Haven `4K` Equirectangular HDRI Skies, PBR Ground Surfaces & Natural Models** (`Poly Haven/HDRIs/`, `Gaps & Replacements required after batch 1 of assets assement/Missing HDRIs required/`, `res://world/textures/`, `res://world/foliage/`) — **Poly Haven Contributors** (`https://polyhaven.com/`), licensed under **CC0 1.0 Universal**.
+- **Calibrated 3D Color-Grading LUTs** (`res://world/grading/lut_neutral_daylight.png`, `lut_crisp_morning_mist.png`, `lut_warm_golden_hour.png`, `lut_cool_twilight.png`) — Project-authored `256×16` (`16×16×16`) `sRGB` 3D LUT strips (**MIT / CC0**).
 - **Kenney Nature Kit** (`res://world/blockout_meshes/`, `res://world/foliage/`) — **Kenney** (`https://kenney.nl/assets/nature-kit`), licensed under **CC0 1.0 Universal**.
 
 ---
@@ -32,11 +33,13 @@ All runtime engine components, addons, fonts, 3D assets, textures, audio, and ag
 - **Newsreader (`14pt` Optical Size, `Newsreader-Regular.ttf`, `Newsreader-Medium.ttf`, `Newsreader-Italic.ttf`)** — Copyright (c) Production Type (`https://github.com/productiontype/Newsreader`). Licensed under the **SIL Open Font License 1.1** (`res://ui/fonts/Newsreader-OFL.txt`).
 - **GPS Map & HUD Line Icons** (`res://ui/icons/map/*.svg`) — Normalized monochrome 1.75px line icons derived from Stage 2 4B project uploads (`02929c1`).
 - **Camera Viewfinder & Rating Badge Icons** (`res://ui/icons/camera/*.svg`) — Normalized `#FFFFFF` monochrome stroke/fill vector icons derived from Stage 4 4B project uploads (`b9d343f`).
-- **Field Guide Species Silhouettes & Assignment Stamp** (`res://ui/icons/field_guide/*.svg`) — Normalized `#FFFFFF` `64×64` monochrome silhouettes derived from Stage 5 4B project uploads (`2809ee8`) plus project-authored `european_hare.svg` and `grey_heron.svg`.
+- **Field Guide Species Silhouettes & Assignment Stamp** (`res://ui/icons/field_guide/*.svg`) — All `10` normalized `#FFFFFF` `64×64` (`viewBox="0 0 128 128"`) monochrome species silhouettes plus `assignment_stamp.svg` derived from Stage 5 (`2809ee8`) & Stage 6 (`2f0c478`) 4B project uploads.
 - **`unslop` UI Design Principles** — Adapted from **`unslop` by Damir Sokolovsky (`@heydamir`)** (`https://github.com/heydamir/unslop`), licensed under **Creative Commons Attribution 4.0 International (`CC-BY-4.0`)**.
 
 ---
 
-## 4. Audio & Field Foley
+## 4. Audio, Environmental Soundscapes & Spatial Wildlife SFX
 
 - **Footsteps, Equipment, Camera & Journal UI Foley (`48 kHz` Mono `16-bit PCM` `.wav`)** (`res://audio/sfx/footsteps/`, `res://audio/sfx/equipment/`, `res://audio/sfx/ui/`) — Derived and DSP-normalized from audited Freesound (`CC0` / `CC-BY`) field recordings and Stage 5 4B uploads (`2809ee8`); full verbatim per-recording author scrub scheduled for Stage 9 release sign-off per `ASSET_AUDIT_REPORT.md` §6.1.
+- **Environmental Biome, Circadian & Weather Ambience (`13` Seamless Loops + `1` Thunder One-Shot, `48 kHz` Stereo `.ogg`)** (`Freesound - Sound and audio/Environmental ambience/*_48k.ogg`) — DSP-audited and loudness-normalized (`-24` to `-20 LUFS`) from Freesound (`CC0` / `CC-BY`) field recordings; full verbatim per-recording author scrub scheduled for Stage 9 release sign-off per `ASSET_AUDIT_REPORT.md` §6.1.
+- **3D Spatial Wildlife Vocalizations, Movement Foley & Bird Acoustic Landmarks (`36` Curated `48 kHz` Mono `16-bit PCM` `.wav` Clips)** (`res://audio/sfx/wildlife/*.wav`) — Curated and loudness/format-verified from Stage 6 4B uploads (`2f0c478`, `CC0` / `CC-BY-4.0` Freesound & Xeno-canto field recordings; strictly zero `NC`/`ND` licenses); full verbatim per-recording author scrub scheduled for Stage 9 release sign-off per `ASSET_AUDIT_REPORT.md` §6.1.

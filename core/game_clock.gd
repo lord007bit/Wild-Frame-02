@@ -7,11 +7,28 @@ const PHASE_DAY: StringName = &"day"
 const PHASE_DUSK: StringName = &"dusk"
 const PHASE_NIGHT: StringName = &"night"
 
+const WEATHER_CLEAR: StringName = &"clear"
+const WEATHER_OVERCAST: StringName = &"overcast"
+const WEATHER_FOG: StringName = &"fog"
+const WEATHER_RAIN: StringName = &"rain"
+const WEATHER_WIND: StringName = &"wind"
+const WEATHER_STORM: StringName = &"storm"
+
+const ALL_WEATHERS: Array[StringName] = [
+	WEATHER_CLEAR,
+	WEATHER_OVERCAST,
+	WEATHER_FOG,
+	WEATHER_RAIN,
+	WEATHER_WIND,
+	WEATHER_STORM,
+]
+
 var hour_24: float = 6.5
 var game_minutes_per_real_second: float = 1.0
 var paused: bool = false
 var wind_direction_xz: Vector2 = Vector2(0.948683, 0.316228)
 var wind_speed_mps: float = 3.2
+var wind_gust_mps: float = 0.4
 var weather_id: StringName = &"clear"
 var weather_intensity: float = 0.0
 var _current_phase: StringName = &""
@@ -49,9 +66,23 @@ func set_wind(dir_xz: Vector2, speed_mps: float) -> void:
 
 
 func set_weather(new_weather_id: StringName, intensity: float = 0.5) -> void:
-	weather_id = new_weather_id
+	weather_id = new_weather_id if not String(new_weather_id).is_empty() else WEATHER_CLEAR
 	weather_intensity = clampf(intensity, 0.0, 1.0)
 	Signals.weather_changed.emit(weather_id, weather_intensity)
+
+
+func format_clock_hhmm() -> String:
+	var wrapped: float = fposmod(hour_24, 24.0)
+	var hh: int = int(floorf(wrapped)) % 24
+	var mm: int = int(floorf((wrapped - floorf(wrapped)) * 60.0)) % 60
+	return "%02d:%02d" % [hh, mm]
+
+
+func get_wind_cardinal() -> String:
+	var angle_deg: float = fposmod(rad_to_deg(atan2(wind_direction_xz.x, -wind_direction_xz.y)), 360.0)
+	var dirs: Array[String] = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+	var idx: int = int(roundf(angle_deg / 45.0)) % 8
+	return dirs[idx]
 
 
 static func compute_phase_for_hour(h: float) -> StringName:

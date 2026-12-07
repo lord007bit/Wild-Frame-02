@@ -62,3 +62,26 @@ signal hud_toast_requested(message: String)
 signal ui_feedback_requested(cue_id: StringName)
 signal save_completed(slot_id: StringName, schema_version: int)
 signal load_completed(slot_id: StringName, schema_version: int)
+
+# Stage 6 — Immersion: Day-Night, Weather, Spatial Wildlife Audio & Atmosphere
+signal atmosphere_updated(snapshot: Dictionary)
+signal thunder_triggered(intensity: float, delay_sec: float)
+signal wildlife_vocalized(
+	creature_id: int,
+	species_id: StringName,
+	cue_kind: StringName,
+	world_position: Vector3,
+	loudness: float
+)
+signal wildlife_motion_sfx(
+	creature_id: int,
+	species_id: StringName,
+	motion_kind: StringName,
+	world_position: Vector3,
+	loudness: float
+)
+signal acoustic_landmark_triggered(
+	landmark_id: StringName,
+	species_tag: StringName,
+	world_position: Vector3
+)

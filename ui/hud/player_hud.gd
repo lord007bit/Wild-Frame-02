@@ -17,11 +17,13 @@ const COLOR_SEMANTIC_WARN: Color = Color(0.780, 0.435, 0.345, 0.95)
 var displayed_state_label: String = "Idle"
 var displayed_surface_label: String = "Meadow grass"
 var displayed_compass_text: String = "000° N"
+var displayed_atmosphere_text: String = "06:30 · Dawn · Clear · 3.2 m/s NE"
 var is_optics_overlay_visible: bool = false
 var active_optics_mode: StringName = &"none"
 var last_toast_message: String = ""
 
 var _compass_label: Label
+var _atmosphere_label: Label
 var _status_label: Label
 var _stamina_bar: ProgressBar
 var _noise_bar: ProgressBar
@@ -203,6 +205,7 @@ func _build_compass_bar() -> void:
 
 	var center_box: HBoxContainer = HBoxContainer.new()
 	center_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	center_box.add_theme_constant_override("separation", 8)
 	center_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top_margin.add_child(center_box)
 
@@ -215,6 +218,17 @@ func _build_compass_bar() -> void:
 	_compass_label.add_theme_color_override("font_color", COLOR_TEXT_SECONDARY)
 	_compass_label.add_theme_font_size_override("font_size", 13)
 	pill.add_child(_compass_label)
+
+	var atmo_pill: PanelContainer = PanelContainer.new()
+	atmo_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	center_box.add_child(atmo_pill)
+
+	_atmosphere_label = Label.new()
+	_atmosphere_label.text = displayed_atmosphere_text
+	_atmosphere_label.add_theme_color_override("font_color", COLOR_TEXT_SECONDARY)
+	_atmosphere_label.add_theme_font_size_override("font_size", 13)
+	atmo_pill.add_child(_atmosphere_label)
+	_refresh_atmosphere_pill()
 
 
 func _build_center_reticle_and_optics() -> void:
@@ -411,6 +425,9 @@ func _connect_signals() -> void:
 	Signals.wildlife_alerted.connect(_on_wildlife_alerted)
 	Signals.hud_toast_requested.connect(_on_hud_toast_requested)
 	Signals.portable_blind_changed.connect(_on_portable_blind_changed)
+	Signals.atmosphere_updated.connect(_on_atmosphere_updated)
+	Signals.weather_changed.connect(_on_weather_or_wind_changed)
+	Signals.wind_changed.connect(_on_wind_changed)
 
 
 func _disconnect_signals() -> void:
@@ -438,6 +455,12 @@ func _disconnect_signals() -> void:
 		Signals.hud_toast_requested.disconnect(_on_hud_toast_requested)
 	if Signals.portable_blind_changed.is_connected(_on_portable_blind_changed):
 		Signals.portable_blind_changed.disconnect(_on_portable_blind_changed)
+	if Signals.atmosphere_updated.is_connected(_on_atmosphere_updated):
+		Signals.atmosphere_updated.disconnect(_on_atmosphere_updated)
+	if Signals.weather_changed.is_connected(_on_weather_or_wind_changed):
+		Signals.weather_changed.disconnect(_on_weather_or_wind_changed)
+	if Signals.wind_changed.is_connected(_on_wind_changed):
+		Signals.wind_changed.disconnect(_on_wind_changed)
 
 
 func _on_hud_toast_requested(message: String) -> void:
@@ -457,3 +480,29 @@ func _on_portable_blind_changed(is_deployed: bool, _pos: Vector3) -> void:
 		else:
 			_tripod_tag_label.text = "Tripod planted"
 			_tripod_tag_label.visible = false
+
+
+func _on_atmosphere_updated(_snapshot: Dictionary) -> void:
+	_refresh_atmosphere_pill()
+
+
+func _on_weather_or_wind_changed(_w_id: StringName, _intensity: float) -> void:
+	_refresh_atmosphere_pill()
+
+
+func _on_wind_changed(_dir: Vector2, _speed_mps: float) -> void:
+	_refresh_atmosphere_pill()
+
+
+func _refresh_atmosphere_pill() -> void:
+	if GameClock == null:
+		return
+	var hhmm: String = GameClock.format_clock_hhmm()
+	var ph_str: String = String(GameClock.get_phase()).capitalize()
+	var w_str: String = String(GameClock.weather_id).capitalize()
+	var w_spd: float = GameClock.wind_speed_mps + GameClock.wind_gust_mps
+	var w_card: String = GameClock.get_wind_cardinal()
+	displayed_atmosphere_text = "%s · %s · %s · %.1f m/s %s" % [hhmm, ph_str, w_str, w_spd, w_card]
+	if _atmosphere_label != null:
+		_atmosphere_label.text = displayed_atmosphere_text
+

@@ -11,6 +11,8 @@ const SLOT_SHRUB: int = 2
 const SLOT_REED_GRASS: int = 3
 const SLOT_BOULDER: int = 4
 
+const FOLIAGE_WIND_SHADER_PATH: String = "res://world/vegetation/foliage_wind.gdshader"
+
 
 static func populate_vegetation(
 	terrain: Terrain3D,
@@ -170,21 +172,27 @@ static func _is_inside_poi_or_trail(wx: float, wz: float) -> bool:
 
 
 static func _register_mesh_assets(assets: Terrain3DAssets) -> void:
+	var wind_shader: Shader = load(FOLIAGE_WIND_SHADER_PATH) as Shader
 	var specs: Array[Dictionary] = [
-		{"slot": SLOT_PINE_TREE, "name": "ConiferPine", "glb": "res://world/foliage/tree_pineTallA_detailed.glb", "impostor_tint": Color(0.18, 0.30, 0.20), "impostor_size": Vector2(2.6, 5.2), "r0": 95.0, "r1": 260.0, "r2": 1150.0},
-		{"slot": SLOT_OAK_TREE, "name": "BroadleafOak", "glb": "res://world/foliage/tree_oak_dark.glb", "impostor_tint": Color(0.24, 0.34, 0.18), "impostor_size": Vector2(3.2, 4.6), "r0": 95.0, "r1": 260.0, "r2": 1150.0},
-		{"slot": SLOT_SHRUB, "name": "WoodlandShrub", "glb": "res://world/foliage/plant_bushLarge.glb", "impostor_tint": Color(0.25, 0.36, 0.20), "impostor_size": Vector2(1.4, 1.1), "r0": 55.0, "r1": 140.0, "r2": 360.0},
-		{"slot": SLOT_REED_GRASS, "name": "WetlandReeds", "glb": "res://world/foliage/grass_large.glb", "impostor_tint": Color(0.36, 0.42, 0.24), "impostor_size": Vector2(1.0, 1.1), "r0": 48.0, "r1": 120.0, "r2": 280.0},
-		{"slot": SLOT_BOULDER, "name": "GraniteBoulder", "glb": "res://world/foliage/rock_tallA.glb", "impostor_tint": Color(0.42, 0.43, 0.45), "impostor_size": Vector2(1.8, 1.6), "r0": 85.0, "r1": 240.0, "r2": 900.0},
+		{"slot": SLOT_PINE_TREE, "name": "ConiferPine", "glb": "res://world/foliage/tree_pineTallA_detailed.glb", "impostor_tint": Color(0.18, 0.30, 0.20), "impostor_size": Vector2(2.6, 5.2), "r0": 95.0, "r1": 260.0, "r2": 1150.0, "sway": 0.08, "flutter": 0.032, "height": 5.2},
+		{"slot": SLOT_OAK_TREE, "name": "BroadleafOak", "glb": "res://world/foliage/tree_oak_dark.glb", "impostor_tint": Color(0.24, 0.34, 0.18), "impostor_size": Vector2(3.2, 4.6), "r0": 95.0, "r1": 260.0, "r2": 1150.0, "sway": 0.10, "flutter": 0.048, "height": 4.6},
+		{"slot": SLOT_SHRUB, "name": "WoodlandShrub", "glb": "res://world/foliage/plant_bushLarge.glb", "impostor_tint": Color(0.25, 0.36, 0.20), "impostor_size": Vector2(1.4, 1.1), "r0": 55.0, "r1": 140.0, "r2": 360.0, "sway": 0.22, "flutter": 0.055, "height": 1.2},
+		{"slot": SLOT_REED_GRASS, "name": "WetlandReeds", "glb": "res://world/foliage/grass_large.glb", "impostor_tint": Color(0.36, 0.42, 0.24), "impostor_size": Vector2(1.0, 1.1), "r0": 48.0, "r1": 120.0, "r2": 280.0, "sway": 0.34, "flutter": 0.068, "height": 1.1},
+		{"slot": SLOT_BOULDER, "name": "GraniteBoulder", "glb": "res://world/foliage/rock_tallA.glb", "impostor_tint": Color(0.42, 0.43, 0.45), "impostor_size": Vector2(1.8, 1.6), "r0": 85.0, "r1": 240.0, "r2": 900.0, "sway": 0.0, "flutter": 0.0, "height": 1.6},
 	]
 	for spec: Dictionary in specs:
 		var ma := Terrain3DMeshAsset.new()
 		var slot: int = int(spec["slot"])
+		var sway_flex: float = float(spec["sway"])
 		ma.name = str(spec["name"])
 		ma.scene_file = _build_lod_packed_scene(
 			str(spec["glb"]),
 			spec["impostor_size"] as Vector2,
-			spec["impostor_tint"] as Color
+			spec["impostor_tint"] as Color,
+			wind_shader if sway_flex > 0.0 else null,
+			sway_flex,
+			float(spec["flutter"]),
+			float(spec["height"])
 		)
 		ma.lod0_range = float(spec["r0"])
 		ma.lod1_range = float(spec["r1"])
@@ -198,12 +206,18 @@ static func _register_mesh_assets(assets: Terrain3DAssets) -> void:
 static func _build_lod_packed_scene(
 	glb_path: String,
 	impostor_size: Vector2,
-	impostor_color: Color
+	impostor_color: Color,
+	wind_shader: Shader,
+	sway_flex: float,
+	flutter_amp: float,
+	canopy_h: float
 ) -> PackedScene:
 	var root := Node3D.new()
 	root.name = "FoliageLODRoot"
 
 	var base_mesh: Mesh = _extract_first_mesh(glb_path)
+	if wind_shader != null and base_mesh is ArrayMesh:
+		base_mesh = _apply_wind_shader_to_mesh(base_mesh as ArrayMesh, wind_shader, sway_flex, flutter_amp, canopy_h)
 	var lod0 := MeshInstance3D.new()
 	lod0.name = "MeshLOD0"
 	lod0.mesh = base_mesh
@@ -218,7 +232,7 @@ static func _build_lod_packed_scene(
 
 	var lod2 := MeshInstance3D.new()
 	lod2.name = "MeshLOD2"
-	lod2.mesh = _build_crossed_impostor_mesh(impostor_size, impostor_color)
+	lod2.mesh = _build_crossed_impostor_mesh(impostor_size, impostor_color, wind_shader, sway_flex * 0.65, canopy_h)
 	root.add_child(lod2)
 	lod2.owner = root
 
@@ -226,6 +240,34 @@ static func _build_lod_packed_scene(
 	packed.pack(root)
 	root.free()
 	return packed
+
+
+static func _apply_wind_shader_to_mesh(
+	src_mesh: ArrayMesh,
+	wind_shader: Shader,
+	sway_flex: float,
+	flutter_amp: float,
+	canopy_h: float
+) -> ArrayMesh:
+	var dup_mesh: ArrayMesh = src_mesh.duplicate() as ArrayMesh
+	for surf_idx: int in range(dup_mesh.get_surface_count()):
+		var orig_mat: Material = dup_mesh.surface_get_material(surf_idx)
+		var smat := ShaderMaterial.new()
+		smat.shader = wind_shader
+		smat.set_shader_parameter("sway_flexibility", sway_flex)
+		smat.set_shader_parameter("flutter_amp", flutter_amp)
+		smat.set_shader_parameter("canopy_height_m", canopy_h)
+		if orig_mat is BaseMaterial3D:
+			var bmat: BaseMaterial3D = orig_mat as BaseMaterial3D
+			smat.set_shader_parameter("albedo_tint", bmat.albedo_color)
+			smat.set_shader_parameter("base_roughness", bmat.roughness)
+			if bmat.albedo_texture != null:
+				smat.set_shader_parameter("albedo_tex", bmat.albedo_texture)
+				smat.set_shader_parameter("use_albedo_tex", true)
+			if bmat.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
+				smat.set_shader_parameter("alpha_scissor", bmat.alpha_scissor_threshold)
+		dup_mesh.surface_set_material(surf_idx, smat)
+	return dup_mesh
 
 
 static func _extract_first_mesh(glb_path: String) -> Mesh:
@@ -253,7 +295,13 @@ static func _find_mesh_recursive(node: Node) -> Mesh:
 	return null
 
 
-static func _build_crossed_impostor_mesh(size: Vector2, tint: Color) -> ArrayMesh:
+static func _build_crossed_impostor_mesh(
+	size: Vector2,
+	tint: Color,
+	wind_shader: Shader = null,
+	sway_flex: float = 0.0,
+	canopy_h: float = 3.0
+) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var hw: float = size.x * 0.5
@@ -271,10 +319,19 @@ static func _build_crossed_impostor_mesh(size: Vector2, tint: Color) -> ArrayMes
 		st.add_vertex(a)
 		st.add_vertex(c)
 		st.add_vertex(d)
+	var mesh: ArrayMesh = st.commit()
+	if wind_shader != null and sway_flex > 0.0:
+		var smat := ShaderMaterial.new()
+		smat.shader = wind_shader
+		smat.set_shader_parameter("albedo_tint", tint)
+		smat.set_shader_parameter("sway_flexibility", sway_flex)
+		smat.set_shader_parameter("flutter_amp", 0.015)
+		smat.set_shader_parameter("canopy_height_m", canopy_h)
+		mesh.surface_set_material(0, smat)
+		return mesh
 	var mat := StandardMaterial3D.new()
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mat.albedo_color = tint
 	mat.roughness = 0.88
-	var mesh: ArrayMesh = st.commit()
 	mesh.surface_set_material(0, mat)
 	return mesh

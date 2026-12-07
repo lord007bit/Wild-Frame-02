@@ -220,6 +220,8 @@ static func _compute_subject_score(record: PhotoRecord, subj: PhotoSubjectInfo) 
 
 	var rarity_pts: float = clampf((1.15 - subj.rarity_weight) * 5.0 + 2.5, 2.0, 5.0)
 	var golden_pts: float = 3.0 if (record.day_phase == &"dawn" or record.day_phase == &"dusk") else 1.2
+	if record.weather_id == &"fog" or record.weather_id == &"storm" or record.weather_id == &"rain":
+		golden_pts = minf(3.4, golden_pts + 0.8)
 	return clampf(beh_pts + rarity_pts + golden_pts, 0.0, 20.0)
 
 

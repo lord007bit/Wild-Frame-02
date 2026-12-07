@@ -44,12 +44,16 @@ static func weather_sensory_multipliers(weather_id: StringName, intensity: float
 	# Returns Vector2(sight_mult, sound_mult)
 	var t: float = clampf(intensity, 0.0, 1.0)
 	match weather_id:
+		&"overcast":
+			return Vector2(lerpf(1.0, 0.92, t), 1.0)
 		&"rain":
 			return Vector2(lerpf(1.0, 0.72, t), lerpf(1.0, 0.62, t))
 		&"storm":
-			return Vector2(lerpf(1.0, 0.55, t), lerpf(1.0, 0.45, t))
+			return Vector2(lerpf(1.0, 0.52, t), lerpf(1.0, 0.42, t))
 		&"fog":
-			return Vector2(lerpf(1.0, 0.48, t), 1.0)
+			return Vector2(lerpf(1.0, 0.46, t), 1.0)
+		&"wind":
+			return Vector2(lerpf(1.0, 0.94, t), lerpf(1.0, 0.68, t))
 		_:
 			return Vector2.ONE
 
