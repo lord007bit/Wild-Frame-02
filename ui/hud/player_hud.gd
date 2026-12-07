@@ -19,6 +19,7 @@ var displayed_surface_label: String = "Meadow grass"
 var displayed_compass_text: String = "000° N"
 var is_optics_overlay_visible: bool = false
 var active_optics_mode: StringName = &"none"
+var last_toast_message: String = ""
 
 var _compass_label: Label
 var _status_label: Label
@@ -408,6 +409,8 @@ func _connect_signals() -> void:
 	Signals.player_heading_changed.connect(_on_player_heading_changed)
 	Signals.wildlife_observed.connect(_on_wildlife_observed)
 	Signals.wildlife_alerted.connect(_on_wildlife_alerted)
+	Signals.hud_toast_requested.connect(_on_hud_toast_requested)
+	Signals.portable_blind_changed.connect(_on_portable_blind_changed)
 
 
 func _disconnect_signals() -> void:
@@ -431,3 +434,26 @@ func _disconnect_signals() -> void:
 		Signals.wildlife_observed.disconnect(_on_wildlife_observed)
 	if Signals.wildlife_alerted.is_connected(_on_wildlife_alerted):
 		Signals.wildlife_alerted.disconnect(_on_wildlife_alerted)
+	if Signals.hud_toast_requested.is_connected(_on_hud_toast_requested):
+		Signals.hud_toast_requested.disconnect(_on_hud_toast_requested)
+	if Signals.portable_blind_changed.is_connected(_on_portable_blind_changed):
+		Signals.portable_blind_changed.disconnect(_on_portable_blind_changed)
+
+
+func _on_hud_toast_requested(message: String) -> void:
+	last_toast_message = message
+	if _wildlife_cue_label != null:
+		_wildlife_cue_label.text = message
+		_wildlife_cue_label.add_theme_color_override("font_color", COLOR_ACCENT_AMBER)
+		_wildlife_cue_label.visible = true
+		_wildlife_cue_timer = 3.5
+
+
+func _on_portable_blind_changed(is_deployed: bool, _pos: Vector3) -> void:
+	if _tripod_tag_label != null:
+		if is_deployed:
+			_tripod_tag_label.text = "Pop-up blind concealed"
+			_tripod_tag_label.visible = true
+		else:
+			_tripod_tag_label.text = "Tripod planted"
+			_tripod_tag_label.visible = false

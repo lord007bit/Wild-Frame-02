@@ -38,3 +38,27 @@ signal photo_captured(photo_id: StringName, species_id: StringName, score: float
 signal photo_evaluated(photo_record: Resource)
 signal gallery_toggled(is_open: bool)
 signal assignment_updated(assignment_id: StringName, completed: bool)
+
+# Stage 5 — Field Guide, Assignments, Economy, Unlocks, Tracking & Save/Load
+signal field_guide_toggled(is_open: bool)
+signal field_guide_tab_changed(tab_id: StringName)
+signal species_discovered(species_id: StringName, discovery_source: StringName)
+signal species_entry_updated(species_id: StringName, best_score: float, photo_count: int)
+signal photo_pinned_to_guide(species_id: StringName, photo_id: StringName)
+signal assignment_completed(assignment_id: StringName, credits_awarded: int, reputation_awarded: int)
+signal economy_changed(credits: int, reputation: int, rank_title: String)
+signal gear_unlocked(item_id: StringName, category: StringName)
+signal gear_equipped(item_id: StringName, category: StringName)
+signal portable_blind_changed(is_deployed: bool, world_position: Vector3)
+signal wildlife_call_used(target_species_id: StringName, world_position: Vector3, effective_radius_m: float)
+signal tracking_clue_inspected(
+	clue_id: StringName,
+	species_id: StringName,
+	clue_kind: StringName,
+	age_minutes: float,
+	heading_xz: Vector2
+)
+signal hud_toast_requested(message: String)
+signal ui_feedback_requested(cue_id: StringName)
+signal save_completed(slot_id: StringName, schema_version: int)
+signal load_completed(slot_id: StringName, schema_version: int)

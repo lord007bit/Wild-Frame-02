@@ -8,6 +8,24 @@ const LENS_100_400: StringName = &"harrier_100_400"
 const LENS_600_F4: StringName = &"harrier_600_f4"
 const LENS_24_105: StringName = &"harrier_24_105"
 
+const BODY_HARRIER_M1: StringName = &"body_harrier_m1"
+const BODY_HARRIER_R5_MK2: StringName = &"body_harrier_r5_mk2"
+
+const BODY_SPECS: Dictionary = {
+	&"body_harrier_m1": {
+		"body_name": "Harrier M1",
+		"burst_fps": 6.0,
+		"burst_max_frames": 3,
+		"card_capacity": 250,
+	},
+	&"body_harrier_r5_mk2": {
+		"body_name": "Harrier R5 Mk II",
+		"burst_fps": 12.0,
+		"burst_max_frames": 5,
+		"card_capacity": 380,
+	},
+}
+
 const ALL_LENS_IDS: Array[StringName] = [
 	LENS_100_400,
 	LENS_600_F4,

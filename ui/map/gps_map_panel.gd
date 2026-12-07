@@ -117,6 +117,43 @@ func get_exploration_ratio() -> float:
 	return float(revealed_cell_count) / float(FOG_GRID_SIZE * FOG_GRID_SIZE)
 
 
+func to_save_dict() -> Dictionary:
+	var poi_list: Array[String] = []
+	for pid: StringName in discovered_pois.keys():
+		poi_list.append(String(pid))
+	return {
+		"fog_mask_hex": _fog_mask.hex_encode(),
+		"discovered_pois": poi_list,
+	}
+
+
+func apply_save_dict(d: Dictionary) -> void:
+	var hex_str: String = str(d.get("fog_mask_hex", ""))
+	if not hex_str.is_empty():
+		var decoded: PackedByteArray = hex_str.hex_decode()
+		if decoded.size() == FOG_GRID_SIZE * FOG_GRID_SIZE:
+			_fog_mask = decoded
+			revealed_cell_count = 0
+			for b: int in _fog_mask:
+				if b > 0:
+					revealed_cell_count += 1
+	_init_default_pois()
+	var saved_pois: Array = d.get("discovered_pois", []) as Array
+	for p_v: Variant in saved_pois:
+		var pid := StringName(str(p_v))
+		if PoiCatalog.DEFINITIONS.has(pid):
+			var def: Dictionary = PoiCatalog.DEFINITIONS[pid]
+			discovered_pois[pid] = {
+				"name": str(def.get("display_name", String(pid))),
+				"icon_kind": def.get("icon_kind", &"camp"),
+				"xz": def["xz"],
+			}
+	_refresh_composite_texture()
+	_refresh_labels()
+	if is_map_open and _map_canvas != null:
+		_map_canvas.queue_redraw()
+
+
 func _load_icons() -> void:
 	for key: StringName in ICON_PATHS.keys():
 		var path: String = str(ICON_PATHS[key])

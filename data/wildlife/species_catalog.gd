@@ -1,11 +1,16 @@
 class_name SpeciesCatalog
 extends RefCounted
-## Pure primitive registry + Resource builder for Stage 3's 4 flagship species
-## (`roe_deer`, `red_fox`, `european_hare`, `grey_heron` — PLAN.md §8.3, §22, §23).
-## Keeps zero static Object/Resource references so headless shutdown never leaks.
+## Pure primitive registry + `SpeciesResource` builder for all 7 reserve species:
+## the 5 rigged `.glb` species (`roe_deer`, `red_deer`, `red_fox`, `eurasian_lynx`,
+## `eurasian_moose`) plus the 2 procedural-rig species (`european_hare`, `grey_heron`)
+## (`res://data/wildlife/`, PLAN.md §7.1, §8.3, §22, §23).
+## Zero static Object/Resource caches so headless shutdown never leaks.
 
 const SPECIES_ROE_DEER: StringName = &"roe_deer"
+const SPECIES_RED_DEER: StringName = &"red_deer"
 const SPECIES_RED_FOX: StringName = &"red_fox"
+const SPECIES_EURASIAN_LYNX: StringName = &"eurasian_lynx"
+const SPECIES_EURASIAN_MOOSE: StringName = &"eurasian_moose"
 const SPECIES_EUROPEAN_HARE: StringName = &"european_hare"
 const SPECIES_GREY_HERON: StringName = &"grey_heron"
 
@@ -16,11 +21,37 @@ const ALL_STAGE3_IDS: Array[StringName] = [
 	SPECIES_GREY_HERON,
 ]
 
+const ALL_SPECIES_IDS: Array[StringName] = [
+	SPECIES_ROE_DEER,
+	SPECIES_RED_DEER,
+	SPECIES_RED_FOX,
+	SPECIES_EURASIAN_LYNX,
+	SPECIES_EURASIAN_MOOSE,
+	SPECIES_EUROPEAN_HARE,
+	SPECIES_GREY_HERON,
+]
+
+const RIGGED_GLB_SPECIES_IDS: Array[StringName] = [
+	SPECIES_ROE_DEER,
+	SPECIES_RED_DEER,
+	SPECIES_RED_FOX,
+	SPECIES_EURASIAN_LYNX,
+	SPECIES_EURASIAN_MOOSE,
+]
+
 const SPECS: Dictionary = {
 	&"roe_deer": {
 		"common_name": "Roe Deer",
 		"scientific_name": "Capreolus capreolus",
 		"diet_type": &"grazer",
+		"order": "Artiodactyla",
+		"family": "Cervidae",
+		"status": "Least Concern (IUCN)",
+		"hours": "Crepuscular · Peak dawn (05:00–08:30) & dusk (17:30–21:00)",
+		"track": "Narrow cloven heart-shaped hoofprint (4.5 cm); dark cylindrical pellets.",
+		"notes": "Nimble woodland browser with a bright white caudal rump patch and short three-tined pearled antlers.",
+		"credits": 45,
+		"has_glb": true,
 		"body_length_m": 1.22,
 		"shoulder_height_m": 0.78,
 		"primary_color": Color(0.55, 0.36, 0.21, 1.0),
@@ -53,10 +84,62 @@ const SPECS: Dictionary = {
 		"alert_th": 0.60,
 		"flee_th": 0.80,
 	},
+	&"red_deer": {
+		"common_name": "European Red Deer",
+		"scientific_name": "Cervus elaphus",
+		"diet_type": &"grazer",
+		"order": "Artiodactyla",
+		"family": "Cervidae",
+		"status": "Least Concern (IUCN)",
+		"hours": "Crepuscular & early morning · Peak dawn (05:00–09:00) & dusk (17:00–20:30)",
+		"track": "Broad parallel cloven hoofprint (8.5 cm) with deep heel cushion; frayed sapling antler rubs.",
+		"notes": "Regal royal-antlered stag with a thick dark neck mane; grazes open upland meadows before retreating to timber.",
+		"credits": 65,
+		"has_glb": true,
+		"body_length_m": 1.92,
+		"shoulder_height_m": 1.32,
+		"primary_color": Color(0.50, 0.31, 0.18, 1.0),
+		"secondary_color": Color(0.79, 0.72, 0.60, 1.0),
+		"walk_speed_mps": 1.75,
+		"trot_speed_mps": 4.2,
+		"flee_speed_mps": 10.4,
+		"turn_rate_rad": 3.8,
+		"zig_zag_flee": false,
+		"biomes": [&"rolling_hills", &"mixed_woodland", &"grassland", &"dense_forest"],
+		"is_herding": true,
+		"is_flocking": false,
+		"water_affinity": 0.55,
+		"group_min": 2,
+		"group_max": 5,
+		"home_radius_m": 85.0,
+		"rarity": 0.72,
+		"dawn": 1.0,
+		"day": 0.52,
+		"dusk": 0.98,
+		"night": 0.40,
+		"sight_range_m": 68.0,
+		"sight_fov_deg": 245.0,
+		"hearing": 1.18,
+		"scent_range_m": 60.0,
+		"curiosity": 0.22,
+		"comfort_m": 42.0,
+		"curious_th": 0.20,
+		"suspicious_th": 0.38,
+		"alert_th": 0.58,
+		"flee_th": 0.78,
+	},
 	&"red_fox": {
 		"common_name": "Red Fox",
 		"scientific_name": "Vulpes vulpes",
 		"diet_type": &"omnivore_predator",
+		"order": "Carnivora",
+		"family": "Canidae",
+		"status": "Least Concern (IUCN)",
+		"hours": "Nocturnal & crepuscular · Peak dusk (18:00–23:30) & pre-dawn (04:00–07:00)",
+		"track": "Neat linear four-pad oval print with fine claw marks (5.0 cm); twisted berry/hair scat on trail stones.",
+		"notes": "Inquisitive predator with acute high-frequency hearing for meadow voles; often pauses to inspect soft squeaks.",
+		"credits": 60,
+		"has_glb": true,
 		"body_length_m": 0.74,
 		"shoulder_height_m": 0.42,
 		"primary_color": Color(0.68, 0.30, 0.13, 1.0),
@@ -89,10 +172,106 @@ const SPECS: Dictionary = {
 		"alert_th": 0.66,
 		"flee_th": 0.85,
 	},
+	&"eurasian_lynx": {
+		"common_name": "Eurasian Lynx",
+		"scientific_name": "Lynx lynx",
+		"diet_type": &"omnivore_predator",
+		"order": "Carnivora",
+		"family": "Felidae",
+		"status": "Least Concern · Regionally Protected",
+		"hours": "Twilight & nocturnal · Peak dusk (18:30–22:00) & dawn (04:30–07:30)",
+		"track": "Asymmetric round four-toe pad print with retracted claws (7.5 cm) along rocky game trails.",
+		"notes": "Elusive tufted-eared forest felid haunting old-growth timber and granite crags; demands silent downwind blind patience.",
+		"credits": 110,
+		"has_glb": true,
+		"body_length_m": 1.12,
+		"shoulder_height_m": 0.68,
+		"primary_color": Color(0.64, 0.49, 0.35, 1.0),
+		"secondary_color": Color(0.86, 0.83, 0.78, 1.0),
+		"walk_speed_mps": 1.70,
+		"trot_speed_mps": 4.4,
+		"flee_speed_mps": 10.8,
+		"turn_rate_rad": 5.8,
+		"zig_zag_flee": false,
+		"biomes": [&"dense_forest", &"alpine_rock", &"mixed_woodland"],
+		"is_herding": false,
+		"is_flocking": false,
+		"water_affinity": 0.28,
+		"group_min": 1,
+		"group_max": 1,
+		"home_radius_m": 96.0,
+		"rarity": 0.36,
+		"dawn": 0.92,
+		"day": 0.24,
+		"dusk": 0.96,
+		"night": 0.88,
+		"sight_range_m": 72.0,
+		"sight_fov_deg": 210.0,
+		"hearing": 1.48,
+		"scent_range_m": 54.0,
+		"curiosity": 0.58,
+		"comfort_m": 44.0,
+		"curious_th": 0.18,
+		"suspicious_th": 0.36,
+		"alert_th": 0.56,
+		"flee_th": 0.75,
+	},
+	&"eurasian_moose": {
+		"common_name": "Eurasian Moose",
+		"scientific_name": "Alces alces",
+		"diet_type": &"grazer",
+		"order": "Artiodactyla",
+		"family": "Cervidae",
+		"status": "Least Concern (IUCN)",
+		"hours": "Crepuscular & cool daylight · Peak dawn (05:00–09:30) & late afternoon (16:00–20:00)",
+		"track": "Massive splayed cloven print (14.5 cm) with deep dewclaw impressions in marsh mud; woody browse pellets.",
+		"notes": "Towering palmate-antlered bull with a pendulous bell; wades reed-lined marshes and river valleys for aquatic macrophytes.",
+		"credits": 90,
+		"has_glb": true,
+		"body_length_m": 2.58,
+		"shoulder_height_m": 1.92,
+		"primary_color": Color(0.32, 0.23, 0.16, 1.0),
+		"secondary_color": Color(0.68, 0.62, 0.54, 1.0),
+		"walk_speed_mps": 1.55,
+		"trot_speed_mps": 3.9,
+		"flee_speed_mps": 9.2,
+		"turn_rate_rad": 3.1,
+		"zig_zag_flee": false,
+		"biomes": [&"marsh_reedbeds", &"river_valley", &"dense_forest"],
+		"is_herding": false,
+		"is_flocking": false,
+		"water_affinity": 0.82,
+		"group_min": 1,
+		"group_max": 2,
+		"home_radius_m": 78.0,
+		"rarity": 0.48,
+		"dawn": 0.96,
+		"day": 0.62,
+		"dusk": 0.94,
+		"night": 0.42,
+		"sight_range_m": 56.0,
+		"sight_fov_deg": 235.0,
+		"hearing": 1.22,
+		"scent_range_m": 66.0,
+		"curiosity": 0.30,
+		"comfort_m": 38.0,
+		"curious_th": 0.22,
+		"suspicious_th": 0.42,
+		"alert_th": 0.64,
+		"flee_th": 0.82,
+	},
 	&"european_hare": {
 		"common_name": "European Hare",
 		"scientific_name": "Lepus europaeus",
 		"diet_type": &"browser_prey",
+		"order": "Lagomorpha",
+		"family": "Leporidae",
+		"status": "Least Concern (IUCN)",
+		"hours": "Crepuscular & nocturnal · Peak dusk (17:30–22:00) & dawn (05:00–08:00)",
+		"track": "Paired elongated hind-foot bounds ahead of smaller staggered foreprints in soft meadow loam.",
+		"notes": "Black-tipped long-eared grassland sprinter; freezes flat in tussock forms before erupting into high-speed zig-zag flight.",
+		"credits": 50,
+		"has_glb": false,
 		"body_length_m": 0.54,
 		"shoulder_height_m": 0.30,
 		"primary_color": Color(0.52, 0.43, 0.30, 1.0),
@@ -129,6 +308,14 @@ const SPECS: Dictionary = {
 		"common_name": "Grey Heron",
 		"scientific_name": "Ardea cinerea",
 		"diet_type": &"wading_bird",
+		"order": "Pelecaniformes",
+		"family": "Ardeidae",
+		"status": "Least Concern (IUCN)",
+		"hours": "Diurnal & dawn · Peak morning (05:30–11:30) & late afternoon (15:00–19:00)",
+		"track": "Large four-toed anisodactyl wading print (13 cm) etched in shallow lake-margin silt.",
+		"notes": "Patient slate-winged shoreline stalker with a dagger bill; stands motionless in shallows before striking fish.",
+		"credits": 55,
+		"has_glb": false,
 		"body_length_m": 0.86,
 		"shoulder_height_m": 0.92,
 		"primary_color": Color(0.46, 0.50, 0.55, 1.0),
@@ -176,6 +363,14 @@ static func create_species_resource(species_id: StringName) -> SpeciesResource:
 	res.common_name = str(d["common_name"])
 	res.scientific_name = str(d["scientific_name"])
 	res.diet_type = d["diet_type"] as StringName
+	res.taxonomic_order = str(d.get("order", "Mammalia"))
+	res.taxonomic_family = str(d.get("family", "Cervidae"))
+	res.conservation_status = str(d.get("status", "Least Concern"))
+	res.active_hours_summary = str(d.get("hours", "Crepuscular"))
+	res.track_description = str(d.get("track", ""))
+	res.field_notes = str(d.get("notes", ""))
+	res.base_photo_credits = int(d.get("credits", 45))
+	res.has_rigged_glb = bool(d.get("has_glb", false))
 	res.body_length_m = float(d["body_length_m"])
 	res.shoulder_height_m = float(d["shoulder_height_m"])
 	res.primary_coat_color = d["primary_color"] as Color
@@ -219,7 +414,7 @@ static func pick_species_for_biome(biome_id: StringName, rng: RandomNumberGenera
 	var candidates: Array[StringName] = []
 	var weights: PackedFloat32Array = PackedFloat32Array()
 	var total_w: float = 0.0
-	for sp_id: StringName in ALL_STAGE3_IDS:
+	for sp_id: StringName in ALL_SPECIES_IDS:
 		var spec: Dictionary = SPECS[sp_id]
 		var biomes: Array = spec["biomes"]
 		if biomes.has(biome_id):

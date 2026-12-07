@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review — STAGE_5_REPORT.md</title>
+<style>
+:root {
+  --bg:#fdfcfa; --surface:#fff; --border:#e4e2db; --text:#1b1a16; --muted:#6b6862;
+  --accent:#295fcc; --blocker:#b3261e; --major:#a45c00; --minor:#3d6b2e; --nit:#6b6862;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#16151a; --surface:#1e1d24; --border:#33313c; --text:#eceaf2;
+          --muted:#a5a1b0; --accent:#8ab0ff; --blocker:#ff8a80; --major:#f0b357;
+          --minor:#8fd07a; --nit:#a5a1b0; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.65 -apple-system,
+  BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; }
+header { position:sticky; top:0; z-index:20; display:flex; gap:12px; align-items:center;
+  flex-wrap:wrap; padding:10px 16px; background:var(--surface);
+  border-bottom:1px solid var(--border); }
+header h1 { font-size:15px; margin:0; font-weight:600; }
+header .sp { flex:1; }
+input, select, textarea, button { font:inherit; color:inherit; background:var(--surface);
+  border:1px solid var(--border); border-radius:6px; padding:5px 8px; }
+button { cursor:pointer; }
+button.primary { background:var(--accent); border-color:var(--accent); color:#fff;
+  font-weight:600; }
+#counts { font-size:13px; color:var(--muted); }
+main { display:grid; grid-template-columns:minmax(0,1fr) 380px; gap:0; align-items:start; }
+#doc { padding:32px 28px 120px; max-width:78ch; }
+#doc [data-hg] { position:relative; border-radius:6px; transition:background .12s; }
+#doc [data-hg]:hover { background:color-mix(in srgb, var(--accent) 7%, transparent); }
+#doc [data-hg].tagged { box-shadow:inset 3px 0 0 var(--accent); padding-left:10px; }
+#doc [data-hg].active { background:color-mix(in srgb, var(--accent) 14%, transparent); }
+#doc h1,#doc h2,#doc h3 { line-height:1.25; margin:1.5em 0 .5em; }
+#doc h2 { border-bottom:1px solid var(--border); padding-bottom:.2em; }
+#doc pre { background:color-mix(in srgb, var(--text) 6%, transparent); padding:12px 14px;
+  border-radius:8px; overflow-x:auto; }
+#doc code { font:.88em/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+#doc table { border-collapse:collapse; width:100%; }
+#doc th,#doc td { border:1px solid var(--border); padding:6px 10px; text-align:left; }
+#doc blockquote { margin:1em 0; padding:.1em 1em; border-left:3px solid var(--border);
+  color:var(--muted); }
+#doc img { max-width:100%; height:auto; }
+aside { position:sticky; top:53px; height:calc(100vh - 53px); overflow-y:auto;
+  border-left:1px solid var(--border); background:var(--surface); padding:14px; }
+.item { border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:10px; }
+.item .row { display:flex; gap:6px; align-items:center; margin-bottom:6px; }
+.item .row select { flex:0 0 auto; }
+.item .blk { font:12px ui-monospace,monospace; color:var(--muted); flex:1; }
+.item textarea { width:100%; min-height:64px; resize:vertical; }
+.item blockquote { margin:0 0 6px; padding:4px 8px; border-left:2px solid var(--accent);
+  font-size:13px; color:var(--muted); max-height:4.5em; overflow:hidden; }
+.sev-BLOCKER { color:var(--blocker); font-weight:700; }
+.sev-MAJOR { color:var(--major); font-weight:600; }
+.sev-MINOR { color:var(--minor); }
+.sev-NIT, .sev-EDIT, .sev-NOTE { color:var(--nit); }
+.empty { color:var(--muted); font-size:14px; padding:8px 4px; }
+#toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%);
+  background:var(--text); color:var(--bg); padding:9px 16px; border-radius:8px;
+  font-size:14px; opacity:0; pointer-events:none; transition:opacity .2s; }
+#toast.on { opacity:1; }
+@media (max-width:900px) {
+  main { grid-template-columns:1fr; }
+  aside { position:static; height:auto; border-left:0; border-top:1px solid var(--border); }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Review: STAGE_5_REPORT.md</h1>
+  <span id="counts">no feedback yet</span>
+  <span class="sp"></span>
+  <label>Reviewer <input id="reviewer" placeholder="your name" size="14"></label>
+  <button id="add-note">Overall note</button>
+  <button id="copy">Copy</button>
+  <button id="export" class="primary">Export feedback</button>
+</header>
+<main>
+  <div id="doc"><h1 data-hg="b1">WILD FRAME — Stage 5 Completion Report (<code>0.6.0-stage5</code>)</h1>
+<p data-hg="b2"><strong>Stage:</strong> Stage 5 — Progression &amp; Gameplay Loop (<code>PLAN.md</code> §§6, 7, 9, 11, 13 Stage 5, 20, 22, 23) <strong>Engine &amp; Addons:</strong> Godot <code>4.7.2-stable</code> (<code>Forward+</code>), <code>Terrain3D v1.1.0-stable</code>, <code>LimboAI v1.8.1</code>, <code>Phantom Camera v0.12.1.1</code> <strong>Branch:</strong> <code>arena/77fe31a4-wild-frame-02</code> <strong>Verification Verdict:</strong> <strong>PASS (<code>438 / 438</code> headless assertions across 6 suites, <code>76</code> <code>.gd</code> files with <code>0</code> convention violations, <code>0</code> warnings, <code>0</code> errors, <code>0</code> RID/Object leaks)</strong></p>
+<hr data-hg="b3">
+<h2 data-hg="b4">1. Stage 5 Acceptance Criteria Matrix (<code>PLAN.md</code> §13 Stage 5 &amp; §§6–7, 11)</h2>
+<table data-hg="b5"><thead><tr><th>#</th><th><code>PLAN.md</code> Stage 5 Requirement</th><th>Implementation</th><th>Headless Verification Evidence</th></tr></thead><tbody><tr><td><strong>1</strong></td><td><strong>Naturalist Field Guide (<code>[J]</code>) auto-populating on binocular observation, world sign inspection &amp; photo evaluation, with best-shot auto-pinning + manual gallery override</strong></td><td><code>progression/field_guide_state.gd</code>, <code>ui/field_guide/field_guide_panel.{tscn,gd}</code>, <code>ui/gallery/photo_gallery_panel.gd</code>, <code>ui/theme/wf_theme.tres</code> (<code>Lora</code> &amp; <code>Newsreader</code> serif variations), and <code>ui/icons/field_guide/*.svg</code> (<code>8</code> <code>#FFFFFF</code> SVGs).</td><td>Verified undiscovered species display muted silhouette hints (<code>#47504A</code>) until unlocked via <code>[B]</code> binoculars, <code>[E]</code> track signs, or photographs; auto-pins highest-scoring frame, allows manual <code>Pin to guide</code> override from gallery, and renders editorial taxonomy/ecology/track spreads cleanly.</td></tr><tr><td><strong>2</strong></td><td><strong>Photography Assignments / Ranger Contracts (<code>10</code> contracts across species, behavior, golden hour, focal length, shutter speed, habitat &amp; ethical zero-spook rules)</strong></td><td><code>data/progression/assignment_catalog.gd</code>, <code>progression/progression_manager.gd</code>, and <code>ui/icons/field_guide/assignment_stamp.svg</code>.</td><td>Verified <code>evaluate_photo_against_assignment</code> validates species, behavior, day phase, biome, score, stars, focal mm, shutter speed, composition, badge tier, and disturbance penalty; stamps completed contracts once and awards Conservation Credits + Naturalist Reputation.</td></tr><tr><td><strong>3</strong></td><td><strong>Soft-Lock-Free Economy, Reputation Ranks &amp; Gear/Tool Unlocks (<code>3</code> lenses, <code>2</code> bodies, gimbal head, pop-up camo blind <code>[P]</code>, acoustic calls <code>[K]</code>, Field Guide Tier 2)</strong></td><td><code>data/progression/upgrade_catalog.gd</code>, <code>progression/progression_manager.gd</code>, <code>photography/camera_system.gd</code>, <code>wildlife/perception/wildlife_perception.gd</code>, <code>wildlife/creature.gd</code>, and <code>wildlife/spawning/wildlife_spawn_manager.gd</code>.</td><td>Verified deterministic research stipends prevent economic soft-locks (<code>&gt;= 8 CR</code> floor on clean <code>&gt;= 35 pt</code> shots), <code>Harrier R5 Mk II</code> (<code>12 fps</code>, <code>380</code> shots) &amp; <code>24–105mm</code> / <code>600mm f/4</code> lenses unlock &amp; equip live, pop-up blind <code>[P]</code> cuts visual silhouette by <code>90%</code> (<code>0.10x</code>) &amp; accelerates <code>trust_score</code>, and cervid/predator calls <code>[K]</code> lure unspooked fauna while <code>&lt; 5.5 s</code> spam triggers flee.</td></tr><tr><td><strong>4</strong></td><td><strong>Interactive 3D Wildlife Tracking Clues (footprints, scat, antler rubs with freshness &amp; compass bearing) + 7-Species Reserve Roster (<code>5</code> rigged <code>.glb</code> skeletons)</strong></td><td><code>world/props/{tracking_clue_prop,tracking_clue_spawner}.gd</code>, <code>data/wildlife/{species_resource,species_catalog}.gd</code>, <code>wildlife/visuals/creature_rig_builder.gd</code>, and <code>wildlife/models/*.glb</code>.</td><td>Verified <code>7</code> biome-placed <code>TrackingClueProp</code> stations emit species discovery + bearing logs on <code>[E]</code>; all <code>5</code> rigged <code>.glb</code> species instantiate <code>AnimationPlayer</code> clips (<code>idle</code>, <code>walk</code>, <code>trot</code>, <code>run</code>, <code>graze</code>, <code>drink</code>, <code>alert</code>) at <code>0.406 ms / physics frame</code> for <code>70</code> active agents (<code>&lt; 5.0 ms</code> budget).</td></tr><tr><td><strong>5</strong></td><td><strong>Versioned <code>save/v1</code> Atomic Save/Load (<code>[F5]</code> / <code>[F9]</code>), <code>v0 -&gt; v1</code> Forward Migration &amp; <code>.bak</code> SHA-256 Corruption Recovery</strong></td><td><code>save/save_schema_migrator.gd</code>, <code>save/save_manager.gd</code>, and <code>core/bootstrap/stage5_progression_main.{tscn,gd}</code>.</td><td>Verified <code>SaveSchemaMigrator</code> upgrades flat &amp; nested <code>v0</code> payloads to <code>save/v1</code>; <code>SaveManager</code> writes <code>.tmp</code> -&gt; <code>.bak</code> -&gt; <code>.json</code> with canonical SHA-256 verification, recovers automatically from <code>.bak</code> (<code>recovered_from_backup = true</code>) when primary JSON is truncated/corrupted, and restores clock, weather, player pose, body/lens settings, GPS fog-of-war, and Field Guide/economy state bit-accurately.</td></tr></tbody></table>
+<hr data-hg="b6">
+<h2 data-hg="b7">2. Forensic Audit &amp; Repairs of Stage 5 Uploaded Assets (<code>2809ee8</code>)</h2>
+<p data-hg="b8">Every Stage 5 asset uploaded on <code>main</code> (<code>2809ee8</code>) was inspected visually via multi-angle/multi-animation headless renders and audited structurally before integration:</p>
+<ol data-hg="b9"><li><strong>5 Rigged Skeletal Wildlife <code>.glb</code> Models (<code>wildlife/models/</code>, canonical <code>-Z</code> forward, <code>Y = 0.000 m</code> grounded, <code>&lt;=1024px</code> PBR textures, <code>0</code> Godot import errors):</strong></li><li><strong><code>red_deer.glb</code> (<code>9.04 MB</code>, <code>12</code> clips):</strong> Merged <code>4</code> duplicate <code>Skin</code> entries into <code>1</code> canonical <code>50</code>-joint skeleton; closed the open lower-jaw cleft (<code>45</code> jaw vertices lifted <code>+0.024..0.068 m</code> with recomputed <code>Jaw</code> inverse-bind matrix); stripped <code>394</code> degenerate/ear-clipping/back-shingle triangles; grounded <code>Walk</code>/<code>Trot</code>; authored proud stag <code>02_Alert_Posture</code>; and rebuilt <code>10_Meadow_Grazing</code> &amp; <code>11_Stream_Drinking</code> so forehooves stay planted at <code>Y = 0.000 m</code> (eliminating <code>-0.147 m</code> ground-sinking) while neck/head lower naturally to grass and water.</li><li><strong><code>roe_deer.glb</code> (<code>3.08 MB</code>, <code>11</code> clips):</strong> Un-sheared the oblique <code>43 deg</code> photo-projected head, ears, and antlers (<code>x += 0.93 <em> z </em> smoothstep(...)</code> + muzzle centerline recentering) and recomputed exact <code>inverseBindMatrices</code> for full bilateral symmetry; normalized <code>Antler keratin</code> <code>COLOR_0</code> tint; stripped <code>1,288</code> zero-area triangles; and rebuilt <code>Walk</code>, <code>Trot</code>, <code>Run</code>, <code>Graze</code>, and <code>Drink</code> from rest bind pose (eliminating Z-pretzel twisted forelegs and belly-tucked hind legs).</li><li><strong><code>eurasian_moose.glb</code> (<code>5.65 MB</code>, <code>9</code> clips):</strong> Added <code>alphaMode: "MASK", alphaCutoff: 0.35, doubleSided: true</code> to <code>Guard hairs</code> shell (fixing opaque solid shell blocking fur underneath), stripped <code>164</code> degenerate triangles, and oriented <code>-X -&gt; -Z</code>.</li><li><strong><code>red_fox.glb</code> (<code>12.02 MB</code>, <code>14</code> clips):</strong> Fixed <code>M_Fox_Skin</code> <code>metallicFactor: 1.0 -&gt; 0.0</code> (dielectric fur) and oriented <code>+Z -&gt; -Z</code>.</li><li><strong><code>eurasian_lynx.glb</code> (<code>2.61 MB</code>, <code>4</code> clips):</strong> Lifted floating/sunken rest rig <code>+0.406 m</code> so paws rest cleanly on <code>Y = 0.000 m</code>, downscaled <code>2048px</code> PBR maps to <code>1024px</code> (<code>8.12 MB -&gt; 2.61 MB</code>, <code>-68%</code>), and oriented <code>+Z -&gt; -Z</code>.</li><li><strong>Editorial Naturalist Fonts (<code>SIL OFL 1.1</code> in <code>ui/fonts/</code>):</strong></li><li>Installed <code>Lora</code> (<code>Regular</code>, <code>Medium</code>, <code>SemiBold</code>, <code>Italic</code> + <code>Lora-OFL.txt</code>) and <code>Newsreader 14pt</code> (<code>Regular</code>, <code>Medium</code>, <code>Italic</code> + <code>Newsreader-OFL.txt</code>), wired into <code>ui/theme/wf_theme.tres</code> as <code>SerifTitleLabel</code>, <code>SerifBodyLabel</code>, <code>SerifItalicLabel</code>, and <code>EditorialNoteLabel</code>.</li><li><strong>Field Guide Vector Silhouettes &amp; Stamp (<code>8</code> <code>#FFFFFF</code> <code>64x64</code> SVGs in <code>ui/icons/field_guide/</code>):</strong></li><li>Installed <code>roe_deer.svg</code>, <code>red_deer.svg</code>, <code>red_fox.svg</code>, <code>eurasian_lynx.svg</code>, <code>eurasian_moose.svg</code>, and <code>assignment_stamp.svg</code> from Stage 5 uploads, plus project-authored <code>european_hare.svg</code> and <code>grey_heron.svg</code> so all <code>7</code> reserve species have crisp monochrome silhouettes.</li><li><strong>Subtle Journal &amp; UI Foley (<code>6</code> Mono <code>48 kHz</code> <code>16-bit PCM</code> <code>.wav</code>s in <code>audio/sfx/ui/</code>):</strong></li><li>Converted <code>24-bit</code> / <code>32-bit float</code> uploads (<code>ui_dial_click_slice</code>, <code>ui_discovery_chime</code>, <code>ui_page_turn</code>, <code>ui_paper_map_slice</code>, <code>ui_photo_pin</code>, <code>ui_tab_switch</code>) to <code>16-bit PCM</code> <code>48,000 Hz</code> Mono with <code>-1.0 dBFS</code> headroom and <code>5 ms</code> click-free edge fades, routed onto <code>&amp;"SFX"</code> via <code>UiAudioController</code>.</li></ol>
+<hr data-hg="b10">
+<h2 data-hg="b11">3. Verification &amp; Benchmark Log</h2>
+<p data-hg="b12">Executed via <code>./scripts/run_tests.sh</code>:</p>
+<pre data-hg="b13"><code>[1/4] Checking GDScript conventions...
+[OK] GDScript conventions verified (76 project .gd file(s), 0 violations).
+[2/4] Using Godot binary: 4.7.2.stable.custom_build
+[3/4] Running headless main scene smoke test...
+[Stage5ProgressionMain] 4x4 km reserve + 7 species + progression + save/v1 booted cleanly under Godot 4.7.2-stable (custom_build).
+[4/4] Running headless unit &amp; addon verification suite...
+=== WILD FRAME Headless Test Runner ===
+Engine: Godot 4.7.2-stable (custom_build) (headless)
+-- Running res://tests/test_stage0_foundations.gd
+-- Running res://tests/test_stage1_fp_core.gd
+-- Running res://tests/test_stage2_world_terrain.gd
+-- Running res://tests/test_stage3_wildlife_ai.gd
+  [Perf] WildlifeSpawnManager (70 active agents): 0.406 ms / physics frame
+-- Running res://tests/test_stage4_photography.gd
+  [Perf] CameraSystem capture + post-FX + evaluator + disk save: 358.60 ms / frame
+-- Running res://tests/test_stage5_progression.gd
+
+[PASSED] All 438 assertion(s) across 6 suite(s) succeeded.</code></pre>
+<ul data-hg="b14"><li><strong>Assertion Breakdown:</strong> Stage 0 (<code>54</code>) + Stage 1 (<code>78</code>) + Stage 2 (<code>61</code>) + Stage 3 (<code>69</code>) + Stage 4 (<code>60</code>) + Stage 5 (<code>116</code>) = <strong><code>438 / 438</code> passed</strong>.</li><li><strong>Stderr / Leaks:</strong> <code>0</code> script errors, <code>0</code> engine/GLTF warnings, <code>0</code> leaked <code>ObjectDB</code> instances, <code>0</code> leaked resources at exit.</li></ul>
+<hr data-hg="b15">
+<h2 data-hg="b16">4. Pre-Stage 6 (<code>Immersion — Day-Night, Weather, Audio &amp; Polish</code>) 4B Asset Readiness &amp; Reminder</h2>
+<p data-hg="b17">Per our standing <strong>Pre-Stage 4B Asset Reminder</strong> rule (<code>ASSET_AUDIT_REPORT.md</code> §7 cross-checked line-by-line against <code>PLAN.md</code> §13 <strong>Stage 6 — Immersion: Day-Night, Weather, Audio &amp; Polish</strong> and <code>assets_research.md</code>):</p>
+<h3 data-hg="b18">Already 100% Ready on <code>origin/main</code> / Workspace (No Re-Upload Needed!)</h3>
+<ul data-hg="b19"><li><strong>8 / 8 <code>4K</code> <code>.hdr</code> Equirectangular Skies (<code>ASSET_AUDIT_REPORT.md</code> §2.2):</strong> All <code>8</code> Poly Haven CC0 <code>4K</code> <code>.hdr</code> skies covering clear dawn, golden hour, midday, overcast, mist, dusk, and starry night are already present in the audited repository sky library.</li><li><strong>14 Stereo <code>48 kHz</code> <code>.ogg</code> Weather &amp; Biome Ambience Loops (<code>ASSET_AUDIT_REPORT.md</code> §3.1):</strong> Forest wind, meadow breeze, lake shore lapping, river stream, marsh reeds, light rain, heavy rain, distant thunder, dawn chorus, and night insects are already DSP-audited at <code>48 kHz</code>.</li><li><strong>22 Mono <code>48 kHz</code> <code>16-bit PCM</code> <code>.wav</code> Footstep, Camera, Gear &amp; Journal UI SFX:</strong> Already imported and active in <code>audio/sfx/{footsteps,equipment,ui}/</code>.</li></ul>
+<h3 data-hg="b20">Optional <code>4B</code> Assets You May Upload Before Starting Stage 6 (Or Authorize Procedural/DSP Fallbacks)</h3>
+<ol data-hg="b21"><li><strong>Wildlife Vocalizations &amp; Movement / Wing / Water / Brush SFX (<code>Mono 48 kHz 16-bit PCM .wav</code>, <code>CC0</code> / <code>CC-BY</code> ONLY — strictly no <code>CC-BY-NC</code> or <code>CC-BY-ND</code>):</strong></li><li><strong>5 Rigged Mammal Species Calls &amp; Foley:</strong></li><li><code>Red Deer</code>: stag roar/bellow &amp; hind bark (<code>wildlife_red_deer_bellow.wav</code>, <code>wildlife_red_deer_bark.wav</code>)</li><li><code>Roe Deer</code>: territorial bark &amp; hoof brush rustle (<code>wildlife_roe_deer_bark.wav</code>)</li><li><code>Red Fox</code>: contact bark/yip (<code>wildlife_red_fox_bark.wav</code>)</li><li><code>Eurasian Lynx</code>: raspy mating/contact call or low growl (<code>wildlife_lynx_call.wav</code>)</li><li><code>Eurasian Moose</code>: bull grunt/cow call &amp; heavy shallow-water wading splash (<code>wildlife_moose_grunt.wav</code>, <code>wildlife_moose_wade.wav</code>)</li><li><strong>Small Mammal &amp; Wetland / Woodland Bird Calls (3D Acoustic Landmarks, <code>PLAN.md</code> §8 &amp; §13 Stage 6):</strong></li><li><code>Grey Heron</code> squawk + heavy wingbeats (<code>wildlife_heron_call.wav</code>, <code>wildlife_wing_flaps.wav</code>)</li><li>Optional waterbird &amp; woodland point-source calls: <code>Mallard</code> quack, <code>Mute Swan</code> wing hum/call, <code>Kingfisher</code> trill, <code>Great Spotted Woodpecker</code> tree drumming, <code>European Robin</code> song, <code>Tawny Owl</code> night hoot, and <code>Common Buzzard</code> / <code>White-tailed Eagle</code> cry (<code>assets_research.md</code> §5, e.g., Xeno-canto <code>CC-BY 4.0</code> / Freesound <code>CC0</code>).</li><li><em>Fallback if not uploaded:</em> Synthesize clean naturalistic formant/band-passed acoustic call &amp; brush/splash <code>.wav</code> cues at <code>48 kHz</code> <code>16-bit</code> Mono so 3D <code>AudioStreamPlayer3D</code> occlusion and acoustic landmark behavior still work 100%.</li><li><strong>Optional Water Shader Package (<code>Tidewater Lite</code> MIT <code>.zip</code>):</strong></li><li><em>Item:</em> <code>Tidewater Lite</code> (<code>https://csaf.itch.io/tidewater-godot</code>, MIT) if you want its Gerstner/normal maps blended into <code>world/water/reserve_water.gdshader</code>.</li><li><em>Fallback if not uploaded:</em> Upgrade our existing custom <code>reserve_water.gdshader</code> directly with weather-driven wind ripples, raindrop ring perturbations, and sky-phase reflections.</li><li><strong>Optional Color-Grading LUTs (<code>256x16</code> or <code>1024x32</code> neutral strip <code>.png</code> / <code>.exr</code>, <code>CC0</code>):</strong></li><li><em>Items:</em> <code>4</code> subtle natural filmic LUTs: <strong>Neutral Daylight</strong>, <strong>Crisp Morning Mist</strong>, <strong>Warm Golden Hour</strong>, and <strong>Cool Twilight</strong> (<code>PLAN.md</code> §8.1 / <code>ASSET_AUDIT_REPORT.md</code> §7 Stage 6).</li><li><em>Fallback if not uploaded:</em> Generate mathematically exact <code>256x16</code> <code>sRGB</code> 3D LUT strips in-repo calibrated for each time/weather phase + <code>Phantom Camera</code> photo-review framing tweens.</li><li><strong>Optional Early Stage 7 / Remaining Species <code>.glb</code>s or Sparse Ambient Stingers:</strong></li><li><em>Optional items if ready early:</em> Rigged <code>.glb</code> models for <code>European Hare</code>, <code>Grey Heron</code>, <code>Wild Boar</code>, or birds (<code>Mallard</code>, <code>Kingfisher</code>, <code>Woodpecker</code>, <code>Eagle</code>), and optional <code>2–4</code> sparse <code>Stereo 48 kHz .ogg</code> dawn/discovery piano-or-strings stingers (<code>Music</code> bus, off/minimal by default).</li><li><strong>Stage 7 Lookahead (Not Needed Until After Stage 6!):</strong> Any remaining landmark <code>.glb</code> props, deferred <code>4A.2</code> conifer/wetland tree varieties (<code>pine_sapling</code>, <code>spruce</code>, <code>alder</code>, <code>cattails</code>), and deferred <code>4A.3</code> <code>Bark012</code> / <code>Moss001</code> seamless <code>2K</code> PBR maps.</li></ol>
+<hr data-hg="b22">
+<h2 data-hg="b23">5. Stage Gate — Awaiting Your Review &amp; Authorization</h2>
+<p data-hg="b24">Stage 5 (<code>0.6.0-stage5</code>) is complete, verified (<code>438 / 438</code> headless assertions, <code>0</code> leaks), and pushed to <code>arena/77fe31a4-wild-frame-02</code>. Per the stage-boundary human-gate workflow, execution is <strong>paused here</strong> awaiting your review of Stage 5 and any Stage 6 <code>4B</code> uploads or instructions before Stage 6 begins.</p></div>
+  <aside><div id="items"></div><div class="empty" id="hint">
+    Click any block in the document to leave feedback on it.</div></aside>
+</main>
+<div id="toast"></div>
+<script>
+const CFG = {"target": "STAGE_5_REPORT.md", "sidecar": "STAGE_5_REPORT.review.md", "round": 1, "blocks": [{"id": "b1", "text": "WILD FRAME \u2014 Stage 5 Completion Report (`0.6.0-stage5`)"}, {"id": "b2", "text": "**Stage:** Stage 5 \u2014 Progression & Gameplay Loop (`PLAN.md` \u00a7\u00a76, 7, 9, 11, 13 Stage 5, 20, 22, 23) **Engine & Addons:** Godot `4.7.2-stable` (`Forward+`), `Terrain3D v1.1.0-stable`, `LimboAI v1.8.1`, `Phantom Camera v0.12.1.1` **Branch:** `arena/77fe31a4-wild-frame-02` **Verification Verdict:** **PASS (`438 / 438` headless assertions across 6 suites, `76` `.gd` files with `0` convention violations, `0` warnings, `0` errors, `0` RID/Object leaks)**"}, {"id": "b3", "text": ""}, {"id": "b4", "text": "1. Stage 5 Acceptance Criteria Matrix (`PLAN.md` \u00a713 Stage 5 & \u00a7\u00a76\u20137, 11)"}, {"id": "b5", "text": "| # | `PLAN.md` Stage 5 Requirement | Implementation | Headless Verification Evidence | | :- | :--- | :--- | :--- | | **1** | **Naturalist Field Guide (`[J]`) auto-populating on binocular observation, world sign inspection & photo evaluation, with best-shot auto-pinning + manual gallery override** | `progression/field_guide_state.gd`, `ui/field_guide/field_guide_panel.{tscn,gd}`, `ui/gallery/photo_gallery_panel.gd`, `ui/theme/wf_theme.tres` (`Lora` & `Newsreader` serif variations), and `ui/icons/field_guide/*.svg` (`8` `#FFFFFF` SVGs). | Verified undiscovered species display muted silhouette hints (`#47504A`) until unlocked via `[B]` binoculars, `[E]` track signs, or photographs; auto-pins highest-scoring frame, allows manual `Pin to guide` override from gallery, and renders editorial taxonomy/ecology/track spreads cleanly. | | **2** | **Photography Assignments / Ranger Contracts (`10` contracts across species, behavior, golden hour, focal length, shutter speed, habitat & ethical zero-spook rules)** | `data/progression/assignment_catalog.gd`, `progression/progression_manager.gd`, and `ui/icons/field_guide/assignment_stamp.svg`. | Verified `evaluate_photo_against_assignment` validates species, behavior, day phase, biome, score, stars, focal mm, shutter speed, composition, badge tier, and disturbance penalty; stamps completed contracts once and awards Conservation Credits + Naturalist Reputation. | | **3** | **Soft-Lock-Free Economy, Reputation Ranks & Gear/Tool Unlocks (`3` lenses, `2` bodies, gimbal head, pop-up camo blind `[P]`, acoustic calls `[K]`, Field Guide Tier 2)** | `data/progression/upgrade_catalog.gd`, `progression/progression_manager.gd`, `photography/camera_system.gd`, `wildlife/perception/wildlife_perception.gd`, `wildlife/creature.gd`, and `wildlife/spawning/wildlife_spawn_manager.gd`. | Verified deterministic research stipends prevent economic soft-locks (`>= 8 CR` floor on clean `>= 35 pt` shots), `Harrier R5 Mk II` (`12 fps`, `380` shots) & `24\u2013105mm` / `600mm f/4` lenses unlock & equip live, pop-up blind `[P]` cuts visual silhouette by `90%` (`0.10x`) & accelerates `trust_score`, and cervid/predator calls `[K]` lure unspooked fauna while `< 5.5 s` spam triggers flee. | | **4** | **Interactive 3D Wildlife Tracking Clues (footprints, scat, antler rubs with freshness & compass bearing) + 7-Species Reserve Roster (`5` rigged `.glb` skeletons)** | `world/props/{tracking_clue_prop,tracking_clue_spawner}.gd`, `data/wildlife/{species_resource,species_catalog}.gd`, `wildlife/visuals/creature_rig_builder.gd`, and `wildlife/models/*.glb`. | Verified `7` biome-placed `TrackingClueProp` stations emit species discovery + bearing logs on `[E]`; all `5` rigged `.glb` species instantiate `AnimationPlayer` clips (`idle`, `walk`, `trot`, `run`, `graze`, `drink`, `alert`) at `0.406 ms / physics frame` for `70` active agents (`< 5.0 ms` budget). | | **5** | **Versioned `save/v1` Atomic Save/Load (`[F5]` / `[F9]`), `v0 -> v1` Forward Migration & `.bak` SHA-256 Corruption Recovery** | `save/save_schema_migrator.gd`, `save/save_manager.gd`, and `core/bootstrap/stage5_progression_main.{tscn,gd}`. | Verified `SaveSchemaMigrator` upgrades flat & nested `v0` payloads to `save/v1`; `SaveManager` writes `.tmp` -> `.bak` -> `.json` with canonical SHA-256 verification, recovers automatically from `.bak` (`recovered_from_backup = true`) when primary JSON is truncated/corrupted, and restores clock, weather, player pose, body/lens settings, GPS fog-of-war, and Field Guide/economy state bit-accurately. |"}, {"id": "b6", "text": ""}, {"id": "b7", "text": "2. Forensic Audit & Repairs of Stage 5 Uploaded Assets (`2809ee8`)"}, {"id": "b8", "text": "Every Stage 5 asset uploaded on `main` (`2809ee8`) was inspected visually via multi-angle/multi-animation headless renders and audited structurally before integration:"}, {"id": "b9", "text": "**5 Rigged Skeletal Wildlife `.glb` Models (`wildlife/models/`, canonical `-Z` forward, `Y = 0.000 m` grounded, `<=1024px` PBR textures, `0` Godot import errors):** **`red_deer.glb` (`9.04 MB`, `12` clips):** Merged `4` duplicate `Skin` entries into `1` canonical `50`-joint skeleton; closed the open lower-jaw cleft (`45` jaw vertices lifted `+0.024..0.068 m` with recomputed `Jaw` inverse-bind matrix); stripped `394` degenerate/ear-clipping/back-shingle triangles; grounded `Walk`/`Trot`; authored proud stag `02_Alert_Posture`; and rebuilt `10_Meadow_Grazing` & `11_Stream_Drinking` so forehooves stay planted at `Y = 0.000 m` (eliminating `-0.147 m` ground-sinking) while neck/head lower naturally to grass and water. **`roe_deer.glb` (`3.08 MB`, `11` clips):** Un-sheared the oblique `43 deg` photo-projected head, ears, and antlers (`x += 0.93 * z * smoothstep(...)` + muzzle centerline recentering) and recomputed exact `inverseBindMatrices` for full bilateral symmetry; normalized `Antler keratin` `COLOR_0` tint; stripped `1,288` zero-area triangles; and rebuilt `Walk`, `Trot`, `Run`, `Graze`, and `Drink` from rest bind pose (eliminating Z-pretzel twisted forelegs and belly-tucked hind legs). **`eurasian_moose.glb` (`5.65 MB`, `9` clips):** Added `alphaMode: \"MASK\", alphaCutoff: 0.35, doubleSided: true` to `Guard hairs` shell (fixing opaque solid shell blocking fur underneath), stripped `164` degenerate triangles, and oriented `-X -> -Z`. **`red_fox.glb` (`12.02 MB`, `14` clips):** Fixed `M_Fox_Skin` `metallicFactor: 1.0 -> 0.0` (dielectric fur) and oriented `+Z -> -Z`. **`eurasian_lynx.glb` (`2.61 MB`, `4` clips):** Lifted floating/sunken rest rig `+0.406 m` so paws rest cleanly on `Y = 0.000 m`, downscaled `2048px` PBR maps to `1024px` (`8.12 MB -> 2.61 MB`, `-68%`), and oriented `+Z -> -Z`. **Editorial Naturalist Fonts (`SIL OFL 1.1` in `ui/fonts/`):** Installed `Lora` (`Regular`, `Medium`, `SemiBold`, `Italic` + `Lora-OFL.txt`) and `Newsreader 14pt` (`Regular`, `Medium`, `Italic` + `Newsreader-OFL.txt`), wired into `ui/theme/wf_theme.tres` as `SerifTitleLabel`, `SerifBodyLabel`, `SerifItalicLabel`, and `EditorialNoteLabel`. **Field Guide Vector Silhouettes & Stamp (`8` `#FFFFFF` `64x64` SVGs in `ui/icons/field_guide/`):** Installed `roe_deer.svg`, `red_deer.svg`, `red_fox.svg`, `eurasian_lynx.svg`, `eurasian_moose.svg`, and `assignment_stamp.svg` from Stage 5 uploads, plus project-authored `european_hare.svg` and `grey_heron.svg` so all `7` reserve species have crisp monochrome silhouettes. **Subtle Journal & UI Foley (`6` Mono `48 kHz` `16-bit PCM` `.wav`s in `audio/sfx/ui/`):** Converted `24-bit` / `32-bit float` uploads (`ui_dial_click_slice`, `ui_discovery_chime`, `ui_page_turn`, `ui_paper_map_slice`, `ui_photo_pin`, `ui_tab_switch`) to `16-bit PCM` `48,000 Hz` Mono with `-1.0 dBFS` headroom and `5 ms` click-free edge fades, routed onto `&\"SFX\"` via `UiAudioController`."}, {"id": "b10", "text": ""}, {"id": "b11", "text": "3. Verification & Benchmark Log"}, {"id": "b12", "text": "Executed via `./scripts/run_tests.sh`:"}, {"id": "b13", "text": "[1/4] Checking GDScript conventions... [OK] GDScript conventions verified (76 project .gd file(s), 0 violations). [2/4] Using Godot binary: 4.7.2.stable.custom_build [3/4] Running headless main scene smoke test... [Stage5ProgressionMain] 4x4 km reserve + 7 species + progression + save/v1 booted cleanly under Godot 4.7.2-stable (custom_build). [4/4] Running headless unit & addon verification suite... === WILD FRAME Headless Test Runner === Engine: Godot 4.7.2-stable (custom_build) (headless) -- Running res://tests/test_stage0_foundations.gd -- Running res://tests/test_stage1_fp_core.gd -- Running res://tests/test_stage2_world_terrain.gd -- Running res://tests/test_stage3_wildlife_ai.gd [Perf] WildlifeSpawnManager (70 active agents): 0.406 ms / physics frame -- Running res://tests/test_stage4_photography.gd [Perf] CameraSystem capture + post-FX + evaluator + disk save: 358.60 ms / frame -- Running res://tests/test_stage5_progression.gd [PASSED] All 438 assertion(s) across 6 suite(s) succeeded."}, {"id": "b14", "text": "**Assertion Breakdown:** Stage 0 (`54`) + Stage 1 (`78`) + Stage 2 (`61`) + Stage 3 (`69`) + Stage 4 (`60`) + Stage 5 (`116`) = **`438 / 438` passed**. **Stderr / Leaks:** `0` script errors, `0` engine/GLTF warnings, `0` leaked `ObjectDB` instances, `0` leaked resources at exit."}, {"id": "b15", "text": ""}, {"id": "b16", "text": "4. Pre-Stage 6 (`Immersion \u2014 Day-Night, Weather, Audio & Polish`) 4B Asset Readiness & Reminder"}, {"id": "b17", "text": "Per our standing **Pre-Stage 4B Asset Reminder** rule (`ASSET_AUDIT_REPORT.md` \u00a77 cross-checked line-by-line against `PLAN.md` \u00a713 **Stage 6 \u2014 Immersion: Day-Night, Weather, Audio & Polish** and `assets_research.md`):"}, {"id": "b18", "text": "Already 100% Ready on `origin/main` / Workspace (No Re-Upload Needed!)"}, {"id": "b19", "text": "**8 / 8 `4K` `.hdr` Equirectangular Skies (`ASSET_AUDIT_REPORT.md` \u00a72.2):** All `8` Poly Haven CC0 `4K` `.hdr` skies covering clear dawn, golden hour, midday, overcast, mist, dusk, and starry night are already present in the audited repository sky library. **14 Stereo `48 kHz` `.ogg` Weather & Biome Ambience Loops (`ASSET_AUDIT_REPORT.md` \u00a73.1):** Forest wind, meadow breeze, lake shore lapping, river stream, marsh reeds, light rain, heavy rain, distant thunder, dawn chorus, and night insects are already DSP-audited at `48 kHz`. **22 Mono `48 kHz` `16-bit PCM` `.wav` Footstep, Camera, Gear & Journal UI SFX:** Already imported and active in `audio/sfx/{footsteps,equipment,ui}/`."}, {"id": "b20", "text": "Optional `4B` Assets You May Upload Before Starting Stage 6 (Or Authorize Procedural/DSP Fallbacks)"}, {"id": "b21", "text": "**Wildlife Vocalizations & Movement / Wing / Water / Brush SFX (`Mono 48 kHz 16-bit PCM .wav`, `CC0` / `CC-BY` ONLY \u2014 strictly no `CC-BY-NC` or `CC-BY-ND`):** **5 Rigged Mammal Species Calls & Foley:** `Red Deer`: stag roar/bellow & hind bark (`wildlife_red_deer_bellow.wav`, `wildlife_red_deer_bark.wav`) `Roe Deer`: territorial bark & hoof brush rustle (`wildlife_roe_deer_bark.wav`) `Red Fox`: contact bark/yip (`wildlife_red_fox_bark.wav`) `Eurasian Lynx`: raspy mating/contact call or low growl (`wildlife_lynx_call.wav`) `Eurasian Moose`: bull grunt/cow call & heavy shallow-water wading splash (`wildlife_moose_grunt.wav`, `wildlife_moose_wade.wav`) **Small Mammal & Wetland / Woodland Bird Calls (3D Acoustic Landmarks, `PLAN.md` \u00a78 & \u00a713 Stage 6):** `Grey Heron` squawk + heavy wingbeats (`wildlife_heron_call.wav`, `wildlife_wing_flaps.wav`) Optional waterbird & woodland point-source calls: `Mallard` quack, `Mute Swan` wing hum/call, `Kingfisher` trill, `Great Spotted Woodpecker` tree drumming, `European Robin` song, `Tawny Owl` night hoot, and `Common Buzzard` / `White-tailed Eagle` cry (`assets_research.md` \u00a75, e.g., Xeno-canto `CC-BY 4.0` / Freesound `CC0`). *Fallback if not uploaded:* Synthesize clean naturalistic formant/band-passed acoustic call & brush/splash `.wav` cues at `48 kHz` `16-bit` Mono so 3D `AudioStreamPlayer3D` occlusion and acoustic landmark behavior still work 100%. **Optional Water Shader Package (`Tidewater Lite` MIT `.zip`):** *Item:* `Tidewater Lite` (`https://csaf.itch.io/tidewater-godot`, MIT) if you want its Gerstner/normal maps blended into `world/water/reserve_water.gdshader`. *Fallback if not uploaded:* Upgrade our existing custom `reserve_water.gdshader` directly with weather-driven wind ripples, raindrop ring perturbations, and sky-phase reflections. **Optional Color-Grading LUTs (`256x16` or `1024x32` neutral strip `.png` / `.exr`, `CC0`):** *Items:* `4` subtle natural filmic LUTs: **Neutral Daylight**, **Crisp Morning Mist**, **Warm Golden Hour**, and **Cool Twilight** (`PLAN.md` \u00a78.1 / `ASSET_AUDIT_REPORT.md` \u00a77 Stage 6). *Fallback if not uploaded:* Generate mathematically exact `256x16` `sRGB` 3D LUT strips in-repo calibrated for each time/weather phase + `Phantom Camera` photo-review framing tweens. **Optional Early Stage 7 / Remaining Species `.glb`s or Sparse Ambient Stingers:** *Optional items if ready early:* Rigged `.glb` models for `European Hare`, `Grey Heron`, `Wild Boar`, or birds (`Mallard`, `Kingfisher`, `Woodpecker`, `Eagle`), and optional `2\u20134` sparse `Stereo 48 kHz .ogg` dawn/discovery piano-or-strings stingers (`Music` bus, off/minimal by default). **Stage 7 Lookahead (Not Needed Until After Stage 6!):** Any remaining landmark `.glb` props, deferred `4A.2` conifer/wetland tree varieties (`pine_sapling`, `spruce`, `alder`, `cattails`), and deferred `4A.3` `Bark012` / `Moss001` seamless `2K` PBR maps."}, {"id": "b22", "text": ""}, {"id": "b23", "text": "5. Stage Gate \u2014 Awaiting Your Review & Authorization"}, {"id": "b24", "text": "Stage 5 (`0.6.0-stage5`) is complete, verified (`438 / 438` headless assertions, `0` leaks), and pushed to `arena/77fe31a4-wild-frame-02`. Per the stage-boundary human-gate workflow, execution is **paused here** awaiting your review of Stage 5 and any Stage 6 `4B` uploads or instructions before Stage 6 begins."}]};
+const KEY = "human-gate:" + CFG.target;
+const SEV = ["BLOCKER","MAJOR","MINOR","NIT","EDIT"];
+let state = { reviewer:"", items:[], note:"" };
+
+try { const saved = localStorage.getItem(KEY); if (saved) state = JSON.parse(saved); }
+catch (e) { /* private mode or corrupt entry — start clean */ }
+
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} };
+const blockText = id => (CFG.blocks.find(b => b.id === id) || {}).text || "";
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("on");
+  setTimeout(() => el.classList.remove("on"), 1600);
+}
+
+function render() {
+  const wrap = document.getElementById("items");
+  wrap.innerHTML = "";
+  document.querySelectorAll("#doc [data-hg]").forEach(el => el.classList.remove("tagged"));
+
+  state.items.forEach((item, i) => {
+    const node = document.getElementById("doc").querySelector('[data-hg="'+item.block+'"]');
+    if (node) node.classList.add("tagged");
+
+    const box = document.createElement("div");
+    box.className = "item";
+
+    const row = document.createElement("div");
+    row.className = "row";
+    const sel = document.createElement("select");
+    SEV.forEach(s => {
+      const opt = document.createElement("option");
+      opt.value = s; opt.textContent = s;
+      if (s === item.severity) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    sel.className = "sev-" + item.severity;
+    sel.onchange = () => { item.severity = sel.value; save(); render(); };
+    const blk = document.createElement("span");
+    blk.className = "blk"; blk.textContent = item.block;
+    blk.onclick = () => node && node.scrollIntoView({behavior:"smooth", block:"center"});
+    const del = document.createElement("button");
+    del.textContent = "×"; del.title = "remove";
+    del.onclick = () => { state.items.splice(i,1); save(); render(); };
+    row.append(sel, blk, del);
+    box.appendChild(row);
+
+    if (item.quote) {
+      const q = document.createElement("blockquote");
+      q.textContent = item.quote;
+      box.appendChild(q);
+    }
+
+    if (item.severity === "EDIT") {
+      const before = document.createElement("textarea");
+      before.placeholder = "before (exact current text)";
+      before.value = item.before || "";
+      before.oninput = () => { item.before = before.value; save(); };
+      const after = document.createElement("textarea");
+      after.placeholder = "after (your exact replacement — carried across verbatim)";
+      after.value = item.after || "";
+      after.oninput = () => { item.after = after.value; save(); };
+      box.append(before, after);
+    } else {
+      const body = document.createElement("textarea");
+      body.placeholder = "what needs to change, and why";
+      body.value = item.feedback || "";
+      body.oninput = () => { item.feedback = body.value; save(); update(); };
+      box.appendChild(body);
+    }
+    wrap.appendChild(box);
+  });
+
+  const noteBox = document.createElement("div");
+  noteBox.className = "item";
+  const noteLabel = document.createElement("div");
+  noteLabel.className = "row"; noteLabel.innerHTML = "<span class='blk'>OVERALL NOTE</span>";
+  const note = document.createElement("textarea");
+  note.placeholder = "unanchored commentary (optional)";
+  note.value = state.note || "";
+  note.oninput = () => { state.note = note.value; save(); };
+  noteBox.append(noteLabel, note);
+  wrap.appendChild(noteBox);
+
+  document.getElementById("hint").style.display = state.items.length ? "none" : "block";
+  update();
+}
+
+function update() {
+  const tally = {};
+  state.items.forEach(i => { tally[i.severity] = (tally[i.severity]||0) + 1; });
+  const parts = SEV.filter(s => tally[s]).map(s => tally[s] + " " + s);
+  document.getElementById("counts").textContent =
+    parts.length ? parts.join(" · ") : "no feedback yet";
+}
+
+function addItem(blockId, quote) {
+  state.items.push({ block:blockId, severity:"MINOR", quote:quote||"", feedback:"",
+                     before:"", after:"" });
+  save(); render();
+  const boxes = document.querySelectorAll("#items .item textarea");
+  if (boxes.length) boxes[boxes.length - 2] && boxes[boxes.length - 2].focus();
+}
+
+document.getElementById("doc").addEventListener("click", event => {
+  if (event.target.closest("a")) return;
+  const node = event.target.closest("[data-hg]");
+  if (!node) return;
+  const picked = String(window.getSelection());
+  addItem(node.getAttribute("data-hg"), picked.trim() || "");
+});
+
+document.getElementById("reviewer").oninput = e => { state.reviewer = e.target.value; save(); };
+document.getElementById("add-note").onclick = () => {
+  document.querySelector("#items .item:last-child textarea").focus();
+};
+
+function sidecar() {
+  const lines = [];
+  lines.push("# Review feedback: " + CFG.target);
+  lines.push("<!-- human-gate:v1 target=" + CFG.target + " round=" + CFG.round + " -->");
+  lines.push("");
+  lines.push("reviewer: " + (state.reviewer || ""));
+  lines.push("");
+  state.items.forEach(item => {
+    lines.push("## " + item.severity + " " + item.block);
+    if (item.quote) {
+      String(item.quote).split("\n").forEach(l => lines.push("> " + l));
+    }
+    if (item.severity === "EDIT") {
+      lines.push("- before: " + (item.before || ""));
+      lines.push("+ after: " + (item.after || ""));
+      if (item.feedback) lines.push(item.feedback);
+    } else if (item.feedback) {
+      lines.push(item.feedback);
+    }
+    lines.push("");
+  });
+  if (state.note && state.note.trim()) {
+    lines.push("## NOTE");
+    lines.push(state.note.trim());
+    lines.push("");
+  }
+  return lines.join("\n");
+}
+
+document.getElementById("copy").onclick = async () => {
+  const text = sidecar();
+  try { await navigator.clipboard.writeText(text); toast("Copied — paste into " + CFG.sidecar); }
+  catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove();
+    toast("Copied — paste into " + CFG.sidecar);
+  }
+};
+
+document.getElementById("export").onclick = () => {
+  const blob = new Blob([sidecar()], {type:"text/markdown"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = CFG.sidecar.split("/").pop();
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("Saved — move it next to the artifact as " + CFG.sidecar);
+};
+
+document.getElementById("reviewer").value = state.reviewer || "";
+render();
+</script>
+</body>
+</html>

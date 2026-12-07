@@ -1,15 +1,19 @@
-[gd_resource type="Theme" load_steps=9 format=3]
+[gd_resource type="Theme" load_steps=13 format=3]
 
 [ext_resource type="FontFile" path="res://ui/fonts/Inter-Regular.ttf" id="1_inter_reg"]
 [ext_resource type="FontFile" path="res://ui/fonts/Inter-Medium.ttf" id="2_inter_med"]
 [ext_resource type="FontFile" path="res://ui/fonts/JetBrainsMono-Regular.ttf" id="3_jb_mono"]
+[ext_resource type="FontFile" path="res://ui/fonts/Lora-Regular.ttf" id="4_lora_reg"]
+[ext_resource type="FontFile" path="res://ui/fonts/Lora-SemiBold.ttf" id="5_lora_semi"]
+[ext_resource type="FontFile" path="res://ui/fonts/Lora-Italic.ttf" id="6_lora_ital"]
+[ext_resource type="FontFile" path="res://ui/fonts/Newsreader-Regular.ttf" id="7_news_reg"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 content_margin_left = 12.0
 content_margin_top = 8.0
 content_margin_right = 12.0
 content_margin_bottom = 8.0
-bg_color = Color(0.0666667, 0.0784314, 0.0705882, 0.82)
+bg_color = Color(0.0666667, 0.0784314, 0.0705882, 0.86)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
@@ -72,14 +76,26 @@ default_font_size = 14
 Button/colors/font_color = Color(0.901961, 0.917647, 0.905882, 1)
 Button/fonts/font = ExtResource("2_inter_med")
 Button/styles/normal = SubResource("StyleBoxFlat_button")
+EditorialNoteLabel/base_type = &"Label"
+EditorialNoteLabel/font_sizes/font_size = 14
+EditorialNoteLabel/fonts/font = ExtResource("7_news_reg")
 HeadingLabel/base_type = &"Label"
 HeadingLabel/fonts/font = ExtResource("2_inter_med")
 KeycapPanel/base_type = &"PanelContainer"
 KeycapPanel/styles/panel = SubResource("StyleBoxFlat_keycap")
 Label/colors/font_color = Color(0.901961, 0.917647, 0.905882, 1)
 MonoLabel/base_type = &"Label"
-MonoLabel/fonts/font = ExtResource("3_jb_mono")
 MonoLabel/font_sizes/font_size = 12
+MonoLabel/fonts/font = ExtResource("3_jb_mono")
 PanelContainer/styles/panel = SubResource("StyleBoxFlat_panel")
 ProgressBar/styles/background = SubResource("StyleBoxFlat_bar_bg")
 ProgressBar/styles/fill = SubResource("StyleBoxFlat_bar_fill")
+SerifBodyLabel/base_type = &"Label"
+SerifBodyLabel/font_sizes/font_size = 14
+SerifBodyLabel/fonts/font = ExtResource("4_lora_reg")
+SerifItalicLabel/base_type = &"Label"
+SerifItalicLabel/font_sizes/font_size = 13
+SerifItalicLabel/fonts/font = ExtResource("6_lora_ital")
+SerifTitleLabel/base_type = &"Label"
+SerifTitleLabel/font_sizes/font_size = 20
+SerifTitleLabel/fonts/font = ExtResource("5_lora_semi")

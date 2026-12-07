@@ -29,8 +29,14 @@ var burst_enabled: bool = false
 var histogram_visible: bool = true
 var is_viewfinder_raised: bool = false
 var is_gallery_open: bool = false
+var is_field_guide_open: bool = false
 var battery_pct: int = 96
 var max_card_shots: int = 250
+var active_body_id: StringName = CameraCatalog.BODY_HARRIER_M1
+var unlocked_lenses: Array[StringName] = [
+	CameraCatalog.LENS_100_400,
+	CameraCatalog.LENS_600_F4,
+]
 
 # External state synced via Signals / host camera reference
 var source_camera: Camera3D
@@ -82,7 +88,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		set_gallery_open(not is_gallery_open)
 		get_viewport().set_input_as_handled()
 		return
-	if is_gallery_open:
+	if is_gallery_open or is_field_guide_open:
 		return
 
 	if event.is_action_pressed(&"switch_lens"):
@@ -120,12 +126,65 @@ func equip_lens(lens_id: StringName) -> void:
 
 
 func cycle_lens() -> void:
-	var next_id: StringName = (
-		CameraCatalog.LENS_600_F4
-		if spec.lens_id == CameraCatalog.LENS_100_400
-		else CameraCatalog.LENS_100_400
-	)
-	equip_lens(next_id)
+	if unlocked_lenses.size() <= 1:
+		return
+	var cur_i: int = unlocked_lenses.find(spec.lens_id)
+	var next_i: int = (cur_i + 1) % unlocked_lenses.size()
+	equip_lens(unlocked_lenses[next_i])
+
+
+func equip_body(body_id: StringName) -> void:
+	var key: StringName = body_id if CameraCatalog.BODY_SPECS.has(body_id) else CameraCatalog.BODY_HARRIER_M1
+	active_body_id = key
+	var bd: Dictionary = CameraCatalog.BODY_SPECS[key]
+	if spec != null:
+		spec.body_name = str(bd["body_name"])
+		spec.burst_fps = float(bd["burst_fps"])
+		spec.burst_max_frames = int(bd["burst_max_frames"])
+	max_card_shots = int(bd["card_capacity"])
+	_emit_settings_snapshot()
+
+
+func set_unlocked_lenses(lens_ids: Array[StringName]) -> void:
+	if lens_ids.is_empty():
+		return
+	unlocked_lenses = lens_ids.duplicate()
+	if spec != null and not unlocked_lenses.has(spec.lens_id):
+		equip_lens(unlocked_lenses[0])
+
+
+func to_settings_save_dict() -> Dictionary:
+	return {
+		"body_id": String(active_body_id),
+		"lens_id": String(spec.lens_id if spec != null else CameraCatalog.LENS_100_400),
+		"focal_mm": focal_mm,
+		"aperture_f": aperture_f,
+		"shutter_idx": shutter_idx,
+		"iso_idx": iso_idx,
+		"ev_comp": ev_comp,
+		"wb_idx": wb_idx,
+		"af_mode": String(af_mode),
+		"metering_mode": String(metering_mode),
+		"is_enabled": is_enabled,
+		"burst_enabled": burst_enabled,
+	}
+
+
+func apply_settings_save_dict(d: Dictionary) -> void:
+	equip_lens(StringName(str(d.get("lens_id", "harrier_100_400"))))
+	equip_body(StringName(str(d.get("body_id", "body_harrier_m1"))))
+	focal_mm = spec.clamp_focal_mm(float(d.get("focal_mm", 200.0)))
+	aperture_f = spec.clamp_aperture_f(float(d.get("aperture_f", 5.6)), focal_mm)
+	shutter_idx = clampi(int(d.get("shutter_idx", 2)), 0, CameraCatalog.SHUTTER_STOPS_SEC.size() - 1)
+	iso_idx = clampi(int(d.get("iso_idx", 2)), 0, CameraCatalog.ISO_STOPS.size() - 1)
+	ev_comp = clampf(float(d.get("ev_comp", 0.0)), -3.0, 3.0)
+	wb_idx = clampi(int(d.get("wb_idx", 1)), 0, CameraCatalog.WB_ORDER.size() - 1)
+	af_mode = StringName(str(d.get("af_mode", "af_s")))
+	metering_mode = StringName(str(d.get("metering_mode", "matrix")))
+	is_enabled = bool(d.get("is_enabled", true))
+	burst_enabled = bool(d.get("burst_enabled", false))
+	_apply_camera_optics_to_nodes()
+	_emit_settings_snapshot()
 
 
 func set_focal_length_mm(new_focal_mm: float) -> void:
@@ -700,6 +759,8 @@ func _connect_signals() -> void:
 	Signals.equipment_changed.connect(_on_equipment_changed)
 	Signals.tripod_state_changed.connect(_on_tripod_state_changed)
 	Signals.breath_hold_changed.connect(_on_breath_hold_changed)
+	Signals.field_guide_toggled.connect(_on_field_guide_toggled)
+	Signals.gear_equipped.connect(_on_gear_equipped)
 
 
 func _disconnect_signals() -> void:
@@ -709,6 +770,22 @@ func _disconnect_signals() -> void:
 		Signals.tripod_state_changed.disconnect(_on_tripod_state_changed)
 	if Signals.breath_hold_changed.is_connected(_on_breath_hold_changed):
 		Signals.breath_hold_changed.disconnect(_on_breath_hold_changed)
+	if Signals.field_guide_toggled.is_connected(_on_field_guide_toggled):
+		Signals.field_guide_toggled.disconnect(_on_field_guide_toggled)
+	if Signals.gear_equipped.is_connected(_on_gear_equipped):
+		Signals.gear_equipped.disconnect(_on_gear_equipped)
+
+
+func _on_field_guide_toggled(open_state: bool) -> void:
+	is_field_guide_open = open_state
+
+
+func _on_gear_equipped(item_id: StringName, category: StringName) -> void:
+	if category == &"lens" and CameraCatalog.LENS_SPECS.has(item_id):
+		equip_lens(item_id)
+		equip_body(active_body_id)
+	elif category == &"body" and CameraCatalog.BODY_SPECS.has(item_id):
+		equip_body(item_id)
 
 
 func _on_equipment_changed(equip_id: StringName, is_raised: bool) -> void:
