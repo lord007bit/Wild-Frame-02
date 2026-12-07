@@ -1,0 +1,65 @@
+WILD FRAME — WILDLIFE VOCALIZATIONS & MOVEMENT SFX LIBRARY
+Manifest · 56 standalone WAV files · 48,000 Hz · 16-bit PCM · Mono
+Generated: 2026-12-07T16:15:48.308Z
+
+No. | Filename | Species | Type | Duration | Size | Peak dB | RMS dB | Hash | Status
+--------------------------------------------------------------------------------------------------------------------------------------------
+01 | red_deer_stag_bellow.wav | Red Deer (Cervus elaphus) | Vocalization | 3.20s | 300.0 KB | -1.0 | -18.3 | A979CC1D2993A82D | VERIFIED
+02 | red_deer_stag_bark.wav | Red Deer (Cervus elaphus) | Vocalization | 0.90s | 84.4 KB | -1.0 | -20.5 | D3F06D4B22631031 | VERIFIED
+03 | red_deer_hoofsteps_forest.wav | Red Deer (Cervus elaphus) | Movement | 4.50s | 421.9 KB | -1.0 | -19.4 | 618E5D627F832A32 | VERIFIED
+04 | red_deer_brush_rustle.wav | Red Deer (Cervus elaphus) | Movement | 4.00s | 375.0 KB | -1.0 | -17.3 | 440653C81609125E | VERIFIED
+05 | roe_deer_bark.wav | Roe Deer (Capreolus capreolus) | Vocalization | 1.10s | 103.2 KB | -1.0 | -19.4 | C4660A7440970F6E | VERIFIED
+06 | roe_deer_brush_rustle.wav | Roe Deer (Capreolus capreolus) | Movement | 3.60s | 337.5 KB | -1.0 | -17.4 | 5F3C8FAD70284921 | VERIFIED
+07 | roe_deer_hoofsteps.wav | Roe Deer (Capreolus capreolus) | Movement | 4.00s | 375.0 KB | -1.0 | -18.4 | 989D87B56795E069 | VERIFIED
+08 | red_fox_bark.wav | Red Fox (Vulpes vulpes) | Vocalization | 1.40s | 131.3 KB | -1.0 | -18.1 | 02AD9168A8F4CA0A | VERIFIED
+09 | red_fox_yip.wav | Red Fox (Vulpes vulpes) | Vocalization | 1.80s | 168.8 KB | -1.0 | -16.3 | E9E47869F65F35EB | VERIFIED
+10 | red_fox_footsteps.wav | Red Fox (Vulpes vulpes) | Movement | 4.20s | 393.8 KB | -1.0 | -18.3 | C6F2E3E8B848F338 | VERIFIED
+11 | red_fox_brush_rustle.wav | Red Fox (Vulpes vulpes) | Movement | 3.80s | 356.3 KB | -1.0 | -18.8 | F7CB7703FFCCBF73 | VERIFIED
+12 | eurasian_lynx_raspy_call.wav | Eurasian Lynx (Lynx lynx) | Vocalization | 1.60s | 150.0 KB | -1.0 | -13.7 | DDF88A4D0602B0D5 | VERIFIED
+13 | eurasian_lynx_growl.wav | Eurasian Lynx (Lynx lynx) | Vocalization | 2.20s | 206.3 KB | -1.0 | -12.8 | 1346C1EB3E0457C1 | VERIFIED
+14 | eurasian_lynx_footsteps.wav | Eurasian Lynx (Lynx lynx) | Movement | 4.40s | 412.5 KB | -1.0 | -18.2 | EDE887E64CB5F198 | VERIFIED
+15 | eurasian_lynx_brush_rustle.wav | Eurasian Lynx (Lynx lynx) | Movement | 3.90s | 365.7 KB | -1.0 | -17.5 | D745E6B7AD7709C5 | VERIFIED
+16 | european_hare_footsteps_grass.wav | European Hare (Lepus europaeus) | Movement | 3.20s | 300.0 KB | -1.0 | -23.1 | 66AF092E5307A204 | VERIFIED
+17 | european_hare_hop_movement.wav | European Hare (Lepus europaeus) | Movement | 3.80s | 356.3 KB | -1.0 | -23.6 | 419E4219CDACAAED | VERIFIED
+18 | european_hare_distress_call.wav | European Hare (Lepus europaeus) | Vocalization | 1.40s | 131.3 KB | -1.0 | -12.9 | 45D2CD4348386F97 | VERIFIED
+19 | grey_heron_call.wav | Grey Heron (Ardea cinerea) | Vocalization | 1.20s | 112.5 KB | -1.0 | -20.0 | 5D20160C3585F70A | VERIFIED
+20 | grey_heron_wingbeats.wav | Grey Heron (Ardea cinerea) | Wing & Flight | 3.00s | 281.3 KB | -1.0 | -22.8 | AD1A0EC24C42EC56 | VERIFIED
+21 | grey_heron_landing_wingbeats.wav | Grey Heron (Ardea cinerea) | Wing & Flight | 3.40s | 318.8 KB | -1.0 | -23.5 | 1ACDC47385C1DCE3 | VERIFIED
+22 | grey_heron_wading_splash.wav | Grey Heron (Ardea cinerea) | Water | 4.20s | 393.8 KB | -1.0 | -23.3 | CB68B76B1A6973C1 | VERIFIED
+23 | wild_boar_grunt.wav | Wild Boar (Sus scrofa) | Vocalization | 1.00s | 93.8 KB | -1.0 | -15.2 | 7A08A36C157262AE | VERIFIED
+24 | wild_boar_snort.wav | Wild Boar (Sus scrofa) | Vocalization | 1.60s | 150.0 KB | -1.0 | -21.1 | EFB737C9BE6B3101 | VERIFIED
+25 | wild_boar_footsteps_forest.wav | Wild Boar (Sus scrofa) | Movement | 4.60s | 431.3 KB | -1.0 | -18.6 | 6A874A5BC90B43EF | VERIFIED
+26 | wild_boar_brush_rustle.wav | Wild Boar (Sus scrofa) | Movement | 4.10s | 384.4 KB | -1.0 | -17.1 | B0039C5E024A19C2 | VERIFIED
+27 | white_tailed_eagle_call.wav | White-tailed Eagle (Haliaeetus albicilla) | Vocalization | 2.40s | 225.0 KB | -1.0 | -13.3 | 65A90EB91F00FA37 | VERIFIED
+28 | white_tailed_eagle_wingbeats.wav | White-tailed Eagle (Haliaeetus albicilla) | Wing & Flight | 3.60s | 337.5 KB | -1.0 | -25.9 | DD9E77E3124A0495 | VERIFIED
+29 | white_tailed_eagle_landing.wav | White-tailed Eagle (Haliaeetus albicilla) | Wing & Flight | 3.20s | 300.0 KB | -1.0 | -24.9 | 6D285BC3290F4401 | VERIFIED
+30 | white_tailed_eagle_footsteps.wav | White-tailed Eagle (Haliaeetus albicilla) | Movement | 2.80s | 262.5 KB | -1.0 | -28.0 | 1C6BEDA194BEAB0B | VERIFIED
+31 | mallard_drake_quack.wav | Mallard (Anas platyrhynchos) | Vocalization | 1.50s | 140.7 KB | -1.0 | -18.5 | 447FAA80D5D69640 | VERIFIED
+32 | mallard_duck_calls.wav | Mallard (Anas platyrhynchos) | Vocalization | 2.60s | 243.8 KB | -1.0 | -19.5 | 55BB8445A8BA5769 | VERIFIED
+33 | mallard_wingbeats.wav | Mallard (Anas platyrhynchos) | Wing & Flight | 2.40s | 225.0 KB | -1.0 | -19.3 | 7094E4C61E13B7B8 | VERIFIED
+34 | mallard_water_splash.wav | Mallard (Anas platyrhynchos) | Water | 2.80s | 262.5 KB | -1.0 | -25.6 | FCAC9D056598646D | VERIFIED
+35 | mallard_wading.wav | Mallard (Anas platyrhynchos) | Water | 4.00s | 375.0 KB | -1.0 | -21.5 | 33B09727AAE888B5 | VERIFIED
+36 | eurasian_moose_grunt.wav | Eurasian Moose (Alces alces) | Vocalization | 1.80s | 168.8 KB | -1.0 | -11.8 | 6C29A3BB29399345 | VERIFIED
+37 | eurasian_moose_shallow_water_wading.wav | Eurasian Moose (Alces alces) | Water | 5.00s | 468.8 KB | -1.0 | -21.4 | E408961AEB194486 | VERIFIED
+38 | eurasian_moose_footsteps.wav | Eurasian Moose (Alces alces) | Movement | 4.80s | 450.0 KB | -1.0 | -19.7 | 28E715E0C5F23668 | VERIFIED
+39 | eurasian_moose_brush_rustle.wav | Eurasian Moose (Alces alces) | Movement | 4.40s | 412.5 KB | -1.0 | -17.4 | 70DCEDD55C7F4AB5 | VERIFIED
+40 | wetland_grey_heron_distant_call.wav | Grey Heron — Distant (Ardea cinerea) | Vocalization | 2.00s | 187.5 KB | -1.0 | -20.6 | 33A9DEB4534D91D4 | VERIFIED
+41 | wetland_grey_heron_close_call.wav | Grey Heron — Close (Ardea cinerea) | Vocalization | 1.40s | 131.3 KB | -1.0 | -20.5 | 6D82FEDCB64E9634 | VERIFIED
+42 | wetland_grey_heron_wingbeats.wav | Grey Heron — Flight (Ardea cinerea) | Wing & Flight | 3.20s | 300.0 KB | -1.0 | -23.4 | 7B0FC9814872BDCB | VERIFIED
+43 | wetland_mallard_calls.wav | Mallard — Group (Anas platyrhynchos) | Vocalization | 3.00s | 281.3 KB | -1.0 | -19.7 | 4B6F1D7227C9A572 | VERIFIED
+44 | wetland_mallard_wingbeats.wav | Mallard — Takeoff (Anas platyrhynchos) | Wing & Flight | 3.40s | 318.8 KB | -1.0 | -19.7 | 0B771417C6FAB623 | VERIFIED
+45 | wetland_swan_call.wav | Mute Swan (Cygnus olor) | Vocalization | 1.80s | 168.8 KB | -1.0 | -16.5 | A428AF407C144A6E | VERIFIED
+46 | wetland_swan_wingbeats.wav | Mute Swan (Cygnus olor) | Wing & Flight | 3.80s | 356.3 KB | -1.0 | -22.4 | E83B500A050067C6 | VERIFIED
+47 | wetland_kingfisher_call.wav | Kingfisher (Alcedo atthis) | Vocalization | 1.00s | 93.8 KB | -1.0 | -16.8 | 024AEF542118613C | VERIFIED
+48 | wetland_kingfisher_flight.wav | Kingfisher (Alcedo atthis) | Wing & Flight | 2.20s | 206.3 KB | -1.0 | -16.5 | 1BA33564A377FE3E | VERIFIED
+49 | woodland_great_spotted_woodpecker_drumming.wav | Great Spotted Woodpecker (Dendrocopos major) | Vocalization | 2.00s | 187.5 KB | -1.0 | -15.6 | 0FFD0A4DFF045D71 | VERIFIED
+50 | woodland_great_spotted_woodpecker_call.wav | Great Spotted Woodpecker (Dendrocopos major) | Vocalization | 1.20s | 112.5 KB | -1.0 | -20.2 | B73ABE2F0F76CB63 | VERIFIED
+51 | woodland_european_robin_call.wav | European Robin (Erithacus rubecula) | Vocalization | 3.60s | 337.5 KB | -1.0 | -11.0 | 637877A07AA99734 | VERIFIED
+52 | woodland_european_robin_alarm_call.wav | European Robin (Erithacus rubecula) | Vocalization | 1.00s | 93.8 KB | -1.0 | -15.4 | 4ECC504A5C25B104 | VERIFIED
+53 | woodland_tawny_owl_call.wav | Tawny Owl (Strix aluco) | Vocalization | 3.00s | 281.3 KB | -1.0 | -12.4 | C7DE2722A13B15FC | VERIFIED
+54 | woodland_tawny_owl_alarm_call.wav | Tawny Owl (Strix aluco) | Vocalization | 1.40s | 131.3 KB | -1.0 | -14.6 | 3DE6B41338FBC3F3 | VERIFIED
+55 | woodland_white_tailed_eagle_distant_call.wav | White-tailed Eagle — Distant (Haliaeetus albicilla) | Vocalization | 2.80s | 262.5 KB | -1.0 | -14.3 | 68A1D0F40A3CF900 | VERIFIED
+56 | woodland_white_tailed_eagle_close_call.wav | White-tailed Eagle — Close (Haliaeetus albicilla) | Vocalization | 2.40s | 225.0 KB | -1.0 | -13.5 | D02B7D27C243BA31 | VERIFIED
+
+Total files: 56 · Ready: 56 · Total duration: 156.6s · Total size: 14.34 MB
+Specs: WAV (.wav) · 48,000 Hz · 16-bit PCM · Mono (1 channel) · No clipping · No music · No narration
