@@ -98,6 +98,25 @@ func receive_noise_event(noise_pos: Vector3, loudness: float) -> float:
 	)
 
 
+func receive_lure_call(call_pos: Vector3, is_overused: bool = false) -> bool:
+	if species == null or alert_hsm == null:
+		return false
+	if is_overused:
+		perception.last_stimulus_pos = call_pos
+		perception.alertness = maxf(perception.alertness, species.flee_threshold + 0.05)
+		alert_hsm.force_flee(species, get_instance_id(), global_position)
+		return false
+	if perception.alertness >= species.alert_threshold:
+		return false
+	perception.last_stimulus_pos = call_pos
+	perception.has_stimulus = true
+	perception.alertness = clampf(species.curious_threshold + 0.04, 0.05, species.suspicious_threshold - 0.03)
+	var to_call := Vector2(call_pos.x - global_position.x, call_pos.z - global_position.z)
+	if to_call.length() > 9.0:
+		roam_waypoint_xz = Vector2(call_pos.x, call_pos.z) - to_call.normalized() * 9.0
+	return true
+
+
 func step_ai(delta: float) -> void:
 	if not _is_initialized or species == null or delta <= 0.0:
 		return
@@ -174,8 +193,8 @@ func steer_investigate_step(delta: float, stim_pos: Vector3, alert_id: StringNam
 	var dist: float = to_stim.length()
 	var dir: Vector2 = to_stim / maxf(dist, 0.001)
 	_turn_heading_toward(dir, delta)
-	# Curious Red Fox approaches cautiously down to safe stand-off (~11m); wary species hold ground
-	if species.curiosity >= 0.55 and alert_id == &"curious" and dist > 11.0:
+	# Curious predators / lured deer approach cautiously down to safe stand-off (~11m)
+	if (species.curiosity >= 0.55 or roam_waypoint_xz.distance_to(Vector2(stim_pos.x, stim_pos.z)) < 12.0) and alert_id == &"curious" and dist > 11.0:
 		velocity_xz = velocity_xz.move_toward(dir * (species.walk_speed_mps * 0.78), 4.5 * delta)
 	else:
 		velocity_xz = velocity_xz.move_toward(Vector2.ZERO, 6.5 * delta)
@@ -188,7 +207,10 @@ func compute_ecological_utility_scores(recent_history: Array[StringName]) -> Dic
 
 	var forage_id: StringName = (
 		&"fish_stalk" if species.species_id == &"grey_heron"
-		else (&"stalk_forage" if species.species_id == &"red_fox" else &"graze")
+		else (
+			&"stalk_forage" if (species.species_id == &"red_fox" or species.species_id == &"eurasian_lynx")
+			else &"graze"
+		)
 	)
 	var drink_score: float = thirst * (0.85 + species.water_affinity * 0.45) * (0.45 + circadian * 0.55)
 	var forage_score: float = hunger * (0.55 + circadian * 0.68)

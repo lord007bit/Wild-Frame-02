@@ -1,13 +1,99 @@
 class_name CreatureRigBuilder
 extends RefCounted
-## Builds articulated stylized-realistic PBR anatomical testbed rigs for the
-## 4 flagship Stage 3 species (`roe_deer`, `red_fox`, `european_hare`, `grey_heron`)
-## and drives procedural gait, head/neck posture, and wing-beat motion (`PLAN.md` §8.3).
+## Builds visual creature rigs (`res://wildlife/visuals/`, PLAN.md §4.1, §8.3, §13 Stage 5):
+## - Loads the repaired, canonical `-Z` grounded skeletal `.glb` models for the first 5
+##   species (`roe_deer`, `red_deer`, `red_fox`, `eurasian_lynx`, `eurasian_moose`),
+##   configures looping `AnimationPlayer` clips, and blends clips from AI state/speed.
+## - Falls back cleanly to procedural articulated rigs for `european_hare` and `grey_heron`.
+
+const MODEL_PATHS: Dictionary = {
+	&"roe_deer": "res://wildlife/models/roe_deer.glb",
+	&"red_deer": "res://wildlife/models/red_deer.glb",
+	&"red_fox": "res://wildlife/models/red_fox.glb",
+	&"eurasian_lynx": "res://wildlife/models/eurasian_lynx.glb",
+	&"eurasian_moose": "res://wildlife/models/eurasian_moose.glb",
+}
+
+const CLIP_MAPS: Dictionary = {
+	&"roe_deer": {
+		&"idle": "Standing idle",
+		&"rest": "Standing idle",
+		&"walk": "Walk",
+		&"trot": "Trot",
+		&"run": "Run",
+		&"graze": "Graze",
+		&"drink": "Drink",
+		&"alert": "Alert",
+	},
+	&"red_deer": {
+		&"idle": "01_Standing_Idle",
+		&"rest": "01_Standing_Idle",
+		&"walk": "05_Walk_Cycle",
+		&"trot": "06_Trot_Cycle",
+		&"run": "08_Gallop_Full_Speed",
+		&"graze": "10_Meadow_Grazing",
+		&"drink": "11_Stream_Drinking",
+		&"alert": "02_Alert_Posture",
+	},
+	&"red_fox": {
+		&"idle": "Idle_Stand",
+		&"rest": "Idle_Sit",
+		&"walk": "Walk",
+		&"trot": "Trot",
+		&"run": "Run_Gallop",
+		&"graze": "Sniff_Ground",
+		&"drink": "Sniff_Ground",
+		&"alert": "Alert_Look",
+	},
+	&"eurasian_lynx": {
+		&"idle": "Idle_Stand",
+		&"rest": "Idle_Stand",
+		&"walk": "Walk",
+		&"trot": "Trot",
+		&"run": "Run",
+		&"graze": "Walk",
+		&"drink": "Idle_Stand",
+		&"alert": "Idle_Stand",
+	},
+	&"eurasian_moose": {
+		&"idle": "Idle_01",
+		&"rest": "Resting_Lying",
+		&"walk": "Walk",
+		&"trot": "Trot",
+		&"run": "Run",
+		&"graze": "Grazing",
+		&"drink": "Drinking",
+		&"alert": "Alert",
+	},
+}
 
 
 static func build_visual_rig(species: SpeciesResource) -> Dictionary:
 	var root := Node3D.new()
 	root.name = "VisualRig"
+
+	if species != null and MODEL_PATHS.has(species.species_id):
+		var glb_path: String = str(MODEL_PATHS[species.species_id])
+		if ResourceLoader.exists(glb_path):
+			var packed: PackedScene = load(glb_path) as PackedScene
+			if packed != null:
+				var glb_inst: Node3D = packed.instantiate() as Node3D
+				if glb_inst != null:
+					glb_inst.name = "ModelInstance"
+					root.add_child(glb_inst)
+					var anim_player: AnimationPlayer = _find_animation_player(glb_inst)
+					_configure_looping_clips(anim_player)
+					var skel: Skeleton3D = _find_skeleton(glb_inst)
+					return {
+						"root": root,
+						"is_glb_rig": true,
+						"species_id": species.species_id,
+						"model_instance": glb_inst,
+						"anim_player": anim_player,
+						"skeleton": skel,
+						"active_clip": &"",
+						"phase": 0.0,
+					}
 
 	var pri_mat := StandardMaterial3D.new()
 	pri_mat.albedo_color = species.primary_coat_color
@@ -31,6 +117,107 @@ static func animate_rig(
 ) -> void:
 	if rig.is_empty():
 		return
+	if bool(rig.get("is_glb_rig", false)):
+		_animate_glb_rig(rig, delta, speed_mps, behavior_tag)
+		return
+	_animate_procedural_rig(rig, delta, speed_mps, behavior_tag, is_airborne_bird)
+
+
+static func _animate_glb_rig(
+	rig: Dictionary,
+	_delta: float,
+	speed_mps: float,
+	behavior_tag: StringName
+) -> void:
+	var anim_player: AnimationPlayer = rig.get("anim_player") as AnimationPlayer
+	if anim_player == null:
+		return
+	var sp_id: StringName = rig.get("species_id", &"roe_deer") as StringName
+	var cmap: Dictionary = CLIP_MAPS.get(sp_id, {}) as Dictionary
+	var desired_slot: StringName = _select_clip_slot(speed_mps, behavior_tag)
+	var clip_str: String = str(cmap.get(desired_slot, cmap.get(&"idle", "")))
+	if clip_str.is_empty() or not anim_player.has_animation(StringName(clip_str)):
+		var list: PackedStringArray = anim_player.get_animation_list()
+		if list.is_empty():
+			return
+		clip_str = list[0]
+
+	var target_clip := StringName(clip_str)
+	var speed_scale: float = 1.0
+	if desired_slot == &"walk":
+		speed_scale = clampf(speed_mps / 1.65, 0.72, 1.35)
+	elif desired_slot == &"trot":
+		speed_scale = clampf(speed_mps / 3.9, 0.80, 1.35)
+	elif desired_slot == &"run":
+		speed_scale = clampf(speed_mps / 9.2, 0.85, 1.45)
+
+	var current_clip: StringName = rig.get("active_clip", &"") as StringName
+	if current_clip != target_clip or not anim_player.is_playing():
+		anim_player.play(target_clip, 0.22, speed_scale)
+		rig["active_clip"] = target_clip
+	else:
+		anim_player.speed_scale = speed_scale
+
+
+static func _select_clip_slot(speed_mps: float, behavior_tag: StringName) -> StringName:
+	if behavior_tag == &"flee" or speed_mps >= 5.6:
+		return &"run"
+	if speed_mps >= 2.5:
+		return &"trot"
+	if speed_mps >= 0.45:
+		if behavior_tag == &"graze" or behavior_tag == &"stalk_forage":
+			return &"graze" if speed_mps < 0.75 else &"walk"
+		return &"walk"
+	match behavior_tag:
+		&"graze", &"stalk_forage", &"fish_stalk":
+			return &"graze"
+		&"drink":
+			return &"drink"
+		&"vigilance", &"investigate":
+			return &"alert"
+		&"rest":
+			return &"rest"
+		_:
+			return &"idle"
+
+
+static func _find_animation_player(node: Node) -> AnimationPlayer:
+	if node is AnimationPlayer:
+		return node as AnimationPlayer
+	for ch: Node in node.get_children():
+		var found: AnimationPlayer = _find_animation_player(ch)
+		if found != null:
+			return found
+	return null
+
+
+static func _find_skeleton(node: Node) -> Skeleton3D:
+	if node is Skeleton3D:
+		return node as Skeleton3D
+	for ch: Node in node.get_children():
+		var found: Skeleton3D = _find_skeleton(ch)
+		if found != null:
+			return found
+	return null
+
+
+static func _configure_looping_clips(anim_player: AnimationPlayer) -> void:
+	if anim_player == null:
+		return
+	# Duplicate shared AnimationLibrary per instance if needed so setting loop_mode never mutates cached subresources weirdly, or set LINEAR loop cleanly on cyclic animations
+	for anim_name: String in anim_player.get_animation_list():
+		var anim: Animation = anim_player.get_animation(StringName(anim_name))
+		if anim != null and anim.loop_mode == Animation.LOOP_NONE:
+			anim.loop_mode = Animation.LOOP_LINEAR
+
+
+static func _animate_procedural_rig(
+	rig: Dictionary,
+	delta: float,
+	speed_mps: float,
+	behavior_tag: StringName,
+	is_airborne_bird: bool
+) -> void:
 	var phase: float = float(rig.get("phase", 0.0)) + delta * (2.2 + speed_mps * 2.8)
 	rig["phase"] = phase
 
@@ -144,6 +331,7 @@ static func _build_quadruped_rig(
 
 	return {
 		"root": root,
+		"is_glb_rig": false,
 		"body_pivot": body_pivot,
 		"neck_pivot": neck_pivot,
 		"legs": legs,
@@ -206,6 +394,7 @@ static func _build_heron_rig(
 
 	return {
 		"root": root,
+		"is_glb_rig": false,
 		"body_pivot": body_pivot,
 		"neck_pivot": neck_pivot,
 		"legs": legs,

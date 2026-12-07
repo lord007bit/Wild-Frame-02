@@ -15,6 +15,7 @@ var photos: Array[PhotoRecord] = []
 var selected_index: int = -1
 var favorite_toggle_callback: Callable = Callable()
 var delete_photo_callback: Callable = Callable()
+var pin_to_guide_callback: Callable = Callable()
 
 var _thumb_list_vbox: VBoxContainer
 var _preview_rect: TextureRect
@@ -25,6 +26,7 @@ var _exif_detail_label: Label
 var _breakdown_label: Label
 var _tips_label: Label
 var _fav_button: Button
+var _pin_button: Button
 var _del_button: Button
 
 
@@ -41,6 +43,7 @@ func _exit_tree() -> void:
 	_disconnect_signals()
 	favorite_toggle_callback = Callable()
 	delete_photo_callback = Callable()
+	pin_to_guide_callback = Callable()
 
 
 func load_initial_records(initial_records: Array[PhotoRecord]) -> void:
@@ -189,6 +192,11 @@ func _build_right_inspector(parent_hbox: HBoxContainer) -> void:
 	_fav_button.pressed.connect(_on_favorite_pressed)
 	btn_row.add_child(_fav_button)
 
+	_pin_button = Button.new()
+	_pin_button.text = "Pin to guide"
+	_pin_button.pressed.connect(_on_pin_pressed)
+	btn_row.add_child(_pin_button)
+
 	_del_button = Button.new()
 	_del_button.text = "Discard frame"
 	_del_button.pressed.connect(_on_delete_pressed)
@@ -221,6 +229,9 @@ func _refresh_inspector() -> void:
 		_preview_rect.visible = has_sel
 	if _fav_button != null:
 		_fav_button.disabled = not has_sel
+	if _pin_button != null:
+		var can_pin: bool = has_sel and photos[selected_index].subject != null and photos[selected_index].subject.has_subject
+		_pin_button.disabled = not can_pin
 	if _del_button != null:
 		_del_button.disabled = not has_sel
 
@@ -299,6 +310,17 @@ func _on_favorite_pressed() -> void:
 		rec.is_favorite = not rec.is_favorite
 	_rebuild_thumbnail_list()
 	_refresh_inspector()
+
+
+func _on_pin_pressed() -> void:
+	if selected_index < 0 or selected_index >= photos.size():
+		return
+	var rec: PhotoRecord = photos[selected_index]
+	if rec.subject == null or not rec.subject.has_subject:
+		return
+	if pin_to_guide_callback.is_valid():
+		pin_to_guide_callback.call(rec.subject.species_id, rec)
+		Signals.hud_toast_requested.emit("Pinned plate to %s Field Guide" % rec.subject.common_name)
 
 
 func _on_delete_pressed() -> void:

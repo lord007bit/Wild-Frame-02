@@ -25,6 +25,10 @@ var _observer_speed_mps: float = 0.0
 var _observer_valid: bool = false
 var _binoculars_active: bool = false
 var _binoculars_hold_sec: float = 0.0
+var _portable_blind_active: bool = false
+var _portable_blind_pos: Vector3 = Vector3.ZERO
+var _last_call_time_sec: float = -100.0
+var _elapsed_sec: float = 0.0
 var _mid_accum_sec: float = 0.0
 var _far_accum_sec: float = 0.0
 var _fallback_noise: FastNoiseLite
@@ -51,6 +55,7 @@ func _physics_process(delta: float) -> void:
 		_observer_speed_mps = lerpf(_observer_speed_mps, clampf(inst_spd, 0.0, 14.0), 0.35)
 		_observer_prev_pos = _observer_pos
 
+	_elapsed_sec += delta
 	_mid_accum_sec += delta
 	_far_accum_sec += delta
 	var run_mid: bool = _mid_accum_sec >= 0.10
@@ -62,10 +67,14 @@ func _physics_process(delta: float) -> void:
 	if run_far:
 		_far_accum_sec = 0.0
 
+	var eff_stance: StringName = _observer_stance
+	if _portable_blind_active and _observer_pos.distance_to(_portable_blind_pos) <= 2.4:
+		eff_stance = &"blind"
+
 	for c: Creature in active_creatures:
 		if not is_instance_valid(c):
 			continue
-		c.set_observer_state(_observer_pos, _observer_valid, _observer_stance, _observer_speed_mps)
+		c.set_observer_state(_observer_pos, _observer_valid, eff_stance, _observer_speed_mps)
 		var dist: float = c.global_position.distance_to(_observer_pos)
 		if dist <= 140.0:
 			c.step_ai(delta)
@@ -281,6 +290,8 @@ func _connect_signals() -> void:
 	Signals.player_state_changed.connect(_on_player_state_changed)
 	Signals.noise_emitted.connect(_on_noise_emitted)
 	Signals.equipment_changed.connect(_on_equipment_changed)
+	Signals.portable_blind_changed.connect(_on_portable_blind_changed)
+	Signals.wildlife_call_used.connect(_on_wildlife_call_used)
 
 
 func _disconnect_signals() -> void:
@@ -292,6 +303,10 @@ func _disconnect_signals() -> void:
 		Signals.noise_emitted.disconnect(_on_noise_emitted)
 	if Signals.equipment_changed.is_connected(_on_equipment_changed):
 		Signals.equipment_changed.disconnect(_on_equipment_changed)
+	if Signals.portable_blind_changed.is_connected(_on_portable_blind_changed):
+		Signals.portable_blind_changed.disconnect(_on_portable_blind_changed)
+	if Signals.wildlife_call_used.is_connected(_on_wildlife_call_used):
+		Signals.wildlife_call_used.disconnect(_on_wildlife_call_used)
 
 
 func _on_player_heading_changed(yaw_deg: float, world_pos: Vector3) -> void:
@@ -318,3 +333,33 @@ func _on_equipment_changed(equipment_id: StringName, is_raised: bool) -> void:
 	_binoculars_active = is_raised and equipment_id == &"binoculars"
 	if not _binoculars_active:
 		_binoculars_hold_sec = 0.0
+
+
+func _on_portable_blind_changed(is_deployed: bool, world_pos: Vector3) -> void:
+	_portable_blind_active = is_deployed
+	_portable_blind_pos = world_pos
+
+
+func _on_wildlife_call_used(
+	target_group: StringName,
+	world_pos: Vector3,
+	effective_radius_m: float
+) -> void:
+	var is_overused: bool = (_elapsed_sec - _last_call_time_sec) < 5.5
+	_last_call_time_sec = _elapsed_sec
+	var max_r_sq: float = effective_radius_m * effective_radius_m
+	for c: Creature in active_creatures:
+		if not is_instance_valid(c) or c.species == null:
+			continue
+		if c.global_position.distance_squared_to(world_pos) > max_r_sq:
+			continue
+		var sp_id: StringName = c.species.species_id
+		var matches: bool = false
+		if target_group == &"cervid":
+			matches = sp_id in [&"roe_deer", &"red_deer", &"eurasian_moose"]
+		elif target_group == &"predator":
+			matches = sp_id in [&"red_fox", &"eurasian_lynx"]
+		else:
+			matches = (sp_id == target_group)
+		if matches:
+			c.receive_lure_call(world_pos, is_overused)

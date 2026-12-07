@@ -213,7 +213,8 @@ func _update_trust_memory(
 	species: SpeciesResource
 ) -> void:
 	if dist_m >= species.comfort_distance_m * 0.60 and dist_m <= species.sight_range_m and obs_speed <= 0.45:
-		if obs_stance == &"crouch" or obs_stance == &"careful" or obs_stance == &"idle":
-			trust_score = clampf(trust_score + delta * 0.04, -1.0, 1.0)
+		if obs_stance == &"crouch" or obs_stance == &"careful" or obs_stance == &"idle" or obs_stance == &"blind":
+			var rate: float = 0.065 if obs_stance == &"blind" else 0.04
+			trust_score = clampf(trust_score + delta * rate, -1.0, 1.0)
 	elif dist_m < species.comfort_distance_m * 0.45 and obs_stance == &"sprint":
 		trust_score = clampf(trust_score - delta * 0.25, -1.0, 1.0)
