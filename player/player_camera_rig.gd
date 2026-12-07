@@ -22,6 +22,7 @@ var _landing_dip_m: float = 0.0
 var _landing_dip_vel: float = 0.0
 var _look_ahead_roll_deg: float = 0.0
 var _sway_time_sec: float = 0.0
+var _fov_vel: float = 0.0
 
 
 func _ready() -> void:
@@ -78,13 +79,14 @@ func tick_camera(
 		target_roll = clampf(-local_velocity.x / maxf(config.sprint_speed, 1.0), -1.0, 1.0) * config.look_ahead_deg
 	_look_ahead_roll_deg = lerpf(_look_ahead_roll_deg, target_roll, clampf(8.0 * delta, 0.0, 1.0))
 
-	# Breathing steadiness sway
+	# Breathing steadiness sway + high-wind telephoto buffeting (tripod-stabilized)
+	var focal_eq: float = equipment_rig.current_focal_equivalent_mm()
 	var sway_deg: Vector2 = stamina_breath.compute_sway_angles_deg(
 		_sway_time_sec,
-		equipment_rig.current_focal_equivalent_mm(),
+		focal_eq,
 		equipment_rig.is_tripod_deployed,
 		config
-	)
+	) + compute_wind_buffet_deg(_sway_time_sec, focal_eq, equipment_rig.is_tripod_deployed)
 
 	position = Vector3(0.0, current_eye_height - _landing_dip_m, 0.0)
 	rotation = Vector3(0.0, yaw_rad, 0.0)
@@ -108,7 +110,30 @@ func tick_camera(
 		else AppConfig.MIN_COMFORT_FOV_DEG
 	)
 	var clamped_fov: float = clampf(desired_fov, min_fov, AppConfig.MAX_COMFORT_FOV_DEG)
-	camera.fov = lerpf(camera.fov, clamped_fov, clampf(12.0 * delta, 0.0, 1.0))
+	var fov_err: float = clamped_fov - camera.fov
+	var fov_accel: float = 144.0 * fov_err - 24.0 * _fov_vel
+	_fov_vel += fov_accel * minf(delta, 0.05)
+	camera.fov = clampf(camera.fov + _fov_vel * minf(delta, 0.05), min_fov, AppConfig.MAX_COMFORT_FOV_DEG)
+
+
+func compute_wind_buffet_deg(
+	time_sec: float,
+	focal_mm: float,
+	is_tripod: bool
+) -> Vector2:
+	if AppConfig.reduced_motion or GameClock == null:
+		return Vector2.ZERO
+	var total_wind: float = GameClock.wind_speed_mps + GameClock.wind_gust_mps
+	if total_wind <= 4.5:
+		return Vector2.ZERO
+	var wind_excess: float = clampf((total_wind - 4.5) / 11.0, 0.0, 1.2)
+	var tele_factor: float = clampf(focal_mm / 180.0, 0.25, 2.8)
+	var tripod_damp: float = 0.08 if is_tripod else 1.0
+	var amp: float = 0.16 * wind_excess * tele_factor * tripod_damp
+	return Vector2(
+		sin(time_sec * 4.3 + cos(time_sec * 1.9)) * amp,
+		cos(time_sec * 3.6 + sin(time_sec * 2.4)) * amp * 1.15
+	)
 
 
 func _compute_head_bob(

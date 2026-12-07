@@ -1,9 +1,9 @@
 class_name SpeciesCatalog
 extends RefCounted
-## Pure primitive registry + `SpeciesResource` builder for all 7 reserve species:
-## the 5 rigged `.glb` species (`roe_deer`, `red_deer`, `red_fox`, `eurasian_lynx`,
-## `eurasian_moose`) plus the 2 procedural-rig species (`european_hare`, `grey_heron`)
-## (`res://data/wildlife/`, PLAN.md §7.1, §8.3, §22, §23).
+## Pure primitive registry + `SpeciesResource` builder for all 10 hero reserve
+## species (`roe_deer`, `red_deer`, `red_fox`, `eurasian_lynx`, `eurasian_moose`,
+## `european_hare`, `grey_heron`, `wild_boar`, `mallard`, `white_tailed_eagle`)
+## (`res://data/wildlife/`, PLAN.md §7.1, §8.3, §13 Stage 6, §22, §23).
 ## Zero static Object/Resource caches so headless shutdown never leaks.
 
 const SPECIES_ROE_DEER: StringName = &"roe_deer"
@@ -13,6 +13,9 @@ const SPECIES_EURASIAN_LYNX: StringName = &"eurasian_lynx"
 const SPECIES_EURASIAN_MOOSE: StringName = &"eurasian_moose"
 const SPECIES_EUROPEAN_HARE: StringName = &"european_hare"
 const SPECIES_GREY_HERON: StringName = &"grey_heron"
+const SPECIES_WILD_BOAR: StringName = &"wild_boar"
+const SPECIES_MALLARD: StringName = &"mallard"
+const SPECIES_WHITE_TAILED_EAGLE: StringName = &"white_tailed_eagle"
 
 const ALL_STAGE3_IDS: Array[StringName] = [
 	SPECIES_ROE_DEER,
@@ -29,6 +32,9 @@ const ALL_SPECIES_IDS: Array[StringName] = [
 	SPECIES_EURASIAN_MOOSE,
 	SPECIES_EUROPEAN_HARE,
 	SPECIES_GREY_HERON,
+	SPECIES_WILD_BOAR,
+	SPECIES_MALLARD,
+	SPECIES_WHITE_TAILED_EAGLE,
 ]
 
 const RIGGED_GLB_SPECIES_IDS: Array[StringName] = [
@@ -37,6 +43,11 @@ const RIGGED_GLB_SPECIES_IDS: Array[StringName] = [
 	SPECIES_RED_FOX,
 	SPECIES_EURASIAN_LYNX,
 	SPECIES_EURASIAN_MOOSE,
+	SPECIES_EUROPEAN_HARE,
+	SPECIES_GREY_HERON,
+	SPECIES_WILD_BOAR,
+	SPECIES_MALLARD,
+	SPECIES_WHITE_TAILED_EAGLE,
 ]
 
 const SPECS: Dictionary = {
@@ -193,7 +204,7 @@ const SPECS: Dictionary = {
 		"flee_speed_mps": 10.8,
 		"turn_rate_rad": 5.8,
 		"zig_zag_flee": false,
-		"biomes": [&"dense_forest", &"alpine_rock", &"mixed_woodland"],
+		"biomes": [&"dense_forest", &"mountain_cliff", &"remote_cliff", &"mixed_woodland"],
 		"is_herding": false,
 		"is_flocking": false,
 		"water_affinity": 0.28,
@@ -271,7 +282,7 @@ const SPECS: Dictionary = {
 		"track": "Paired elongated hind-foot bounds ahead of smaller staggered foreprints in soft meadow loam.",
 		"notes": "Black-tipped long-eared grassland sprinter; freezes flat in tussock forms before erupting into high-speed zig-zag flight.",
 		"credits": 50,
-		"has_glb": false,
+		"has_glb": true,
 		"body_length_m": 0.54,
 		"shoulder_height_m": 0.30,
 		"primary_color": Color(0.52, 0.43, 0.30, 1.0),
@@ -315,7 +326,7 @@ const SPECS: Dictionary = {
 		"track": "Large four-toed anisodactyl wading print (13 cm) etched in shallow lake-margin silt.",
 		"notes": "Patient slate-winged shoreline stalker with a dagger bill; stands motionless in shallows before striking fish.",
 		"credits": 55,
-		"has_glb": false,
+		"has_glb": true,
 		"body_length_m": 0.86,
 		"shoulder_height_m": 0.92,
 		"primary_color": Color(0.46, 0.50, 0.55, 1.0),
@@ -347,6 +358,138 @@ const SPECS: Dictionary = {
 		"suspicious_th": 0.42,
 		"alert_th": 0.62,
 		"flee_th": 0.80,
+	},
+	&"wild_boar": {
+		"common_name": "Wild Boar",
+		"scientific_name": "Sus scrofa",
+		"diet_type": &"omnivore_forager",
+		"order": "Artiodactyla",
+		"family": "Suidae",
+		"status": "Least Concern (IUCN)",
+		"hours": "Crepuscular & nocturnal · Peak dusk (18:00–23:00) & early dawn (04:30–07:30)",
+		"track": "Rounded cloven print (6.8 cm) with wide lateral dewclaw marks and plowed rooting furrows in forest humus.",
+		"notes": "Bristle-maned woodland sounder omnivore with upturned tusks; roots oak leaf-litter and wallows near marsh mud.",
+		"credits": 65,
+		"has_glb": true,
+		"body_length_m": 1.56,
+		"shoulder_height_m": 0.94,
+		"primary_color": Color(0.24, 0.20, 0.17, 1.0),
+		"secondary_color": Color(0.46, 0.40, 0.34, 1.0),
+		"walk_speed_mps": 1.50,
+		"trot_speed_mps": 4.1,
+		"flee_speed_mps": 9.8,
+		"turn_rate_rad": 4.8,
+		"zig_zag_flee": false,
+		"biomes": [&"dense_forest", &"mixed_woodland", &"marsh_reedbeds"],
+		"is_herding": true,
+		"is_flocking": false,
+		"water_affinity": 0.58,
+		"group_min": 2,
+		"group_max": 5,
+		"home_radius_m": 62.0,
+		"rarity": 0.72,
+		"dawn": 0.90,
+		"day": 0.36,
+		"dusk": 0.98,
+		"night": 0.88,
+		"sight_range_m": 38.0,
+		"sight_fov_deg": 210.0,
+		"hearing": 1.32,
+		"scent_range_m": 74.0,
+		"curiosity": 0.28,
+		"comfort_m": 28.0,
+		"curious_th": 0.22,
+		"suspicious_th": 0.40,
+		"alert_th": 0.60,
+		"flee_th": 0.78,
+	},
+	&"mallard": {
+		"common_name": "Mallard",
+		"scientific_name": "Anas platyrhynchos",
+		"diet_type": &"waterfowl",
+		"order": "Anseriformes",
+		"family": "Anatidae",
+		"status": "Least Concern (IUCN)",
+		"hours": "Diurnal & crepuscular · Peak dawn (05:30–10:30) & golden hour (16:30–20:00)",
+		"track": "Palmate three-toed webbed print (6.0 cm) along muddy lake margins and reedbed channels.",
+		"notes": "Iridescent bottle-green-headed dabbling drake and mottled hen; paddles calm coves and erupts in whistling flocks.",
+		"credits": 45,
+		"has_glb": true,
+		"body_length_m": 0.62,
+		"shoulder_height_m": 0.42,
+		"primary_color": Color(0.18, 0.38, 0.28, 1.0),
+		"secondary_color": Color(0.76, 0.73, 0.68, 1.0),
+		"walk_speed_mps": 0.85,
+		"trot_speed_mps": 2.1,
+		"flee_speed_mps": 12.2,
+		"turn_rate_rad": 5.2,
+		"zig_zag_flee": false,
+		"biomes": [&"wetland_lake", &"marsh_reedbeds", &"river_valley"],
+		"is_herding": false,
+		"is_flocking": true,
+		"water_affinity": 0.96,
+		"group_min": 3,
+		"group_max": 6,
+		"home_radius_m": 58.0,
+		"rarity": 0.96,
+		"dawn": 0.98,
+		"day": 0.86,
+		"dusk": 0.94,
+		"night": 0.32,
+		"sight_range_m": 54.0,
+		"sight_fov_deg": 280.0,
+		"hearing": 1.05,
+		"scent_range_m": 12.0,
+		"curiosity": 0.26,
+		"comfort_m": 26.0,
+		"curious_th": 0.24,
+		"suspicious_th": 0.44,
+		"alert_th": 0.64,
+		"flee_th": 0.82,
+	},
+	&"white_tailed_eagle": {
+		"common_name": "White-tailed Eagle",
+		"scientific_name": "Haliaeetus albicilla",
+		"diet_type": &"raptor",
+		"order": "Accipitriformes",
+		"family": "Accipitridae",
+		"status": "Least Concern · Flagship Apex Raptor",
+		"hours": "Diurnal thermal soarer · Peak mid-morning to afternoon (07:00–18:00)",
+		"track": "Powerful four-talon raptor print (14 cm) with fish-scale castings below cliffside snags.",
+		"notes": "Broad-winged sea and lake eagle with a heavy yellow hooked bill and wedge-shaped white tail; rides cliff thermals.",
+		"credits": 125,
+		"has_glb": true,
+		"body_length_m": 0.94,
+		"shoulder_height_m": 0.64,
+		"primary_color": Color(0.34, 0.26, 0.19, 1.0),
+		"secondary_color": Color(0.92, 0.90, 0.84, 1.0),
+		"walk_speed_mps": 0.75,
+		"trot_speed_mps": 6.8,
+		"flee_speed_mps": 15.4,
+		"turn_rate_rad": 3.4,
+		"zig_zag_flee": false,
+		"biomes": [&"remote_cliff", &"mountain_cliff", &"wetland_lake"],
+		"is_herding": false,
+		"is_flocking": false,
+		"water_affinity": 0.72,
+		"group_min": 1,
+		"group_max": 2,
+		"home_radius_m": 135.0,
+		"rarity": 0.34,
+		"dawn": 0.88,
+		"day": 0.98,
+		"dusk": 0.74,
+		"night": 0.10,
+		"sight_range_m": 96.0,
+		"sight_fov_deg": 240.0,
+		"hearing": 1.08,
+		"scent_range_m": 10.0,
+		"curiosity": 0.20,
+		"comfort_m": 54.0,
+		"curious_th": 0.20,
+		"suspicious_th": 0.40,
+		"alert_th": 0.60,
+		"flee_th": 0.78,
 	},
 }
 
@@ -431,3 +574,28 @@ static func pick_species_for_biome(biome_id: StringName, rng: RandomNumberGenera
 		if pick <= accum:
 			return candidates[idx]
 	return candidates[0]
+
+
+static func weather_activity_modifier(
+	species_id: StringName,
+	weather_id: StringName,
+	intensity: float
+) -> float:
+	var t: float = clampf(intensity, 0.0, 1.0)
+	var is_waterbird: bool = (species_id == SPECIES_MALLARD or species_id == SPECIES_GREY_HERON)
+	var is_raptor: bool = (species_id == SPECIES_WHITE_TAILED_EAGLE)
+	match weather_id:
+		&"rain":
+			return lerpf(1.0, 1.12, t) if is_waterbird else lerpf(1.0, 0.68, t)
+		&"storm":
+			if is_raptor:
+				return lerpf(0.85, 0.22, t)
+			return lerpf(0.95, 0.62, t) if is_waterbird else lerpf(0.90, 0.35, t)
+		&"wind":
+			return lerpf(1.0, 1.24, t) if is_raptor else lerpf(1.0, 0.90, t)
+		&"fog":
+			return lerpf(1.0, 0.78, t) if is_raptor else lerpf(1.0, 1.05, t)
+		&"overcast":
+			return lerpf(1.0, 1.06, t)
+	return 1.0
+

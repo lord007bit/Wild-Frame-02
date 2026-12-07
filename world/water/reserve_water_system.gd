@@ -10,9 +10,37 @@ var lake_mesh: MeshInstance3D
 var river_mesh: MeshInstance3D
 var marsh_mesh: MeshInstance3D
 var wading_zones: Array[Area3D] = []
+var current_wind_dir: Vector2 = Vector2(0.9487, 0.3162)
+var current_wind_speed_mps: float = 3.2
+var current_gust_strength: float = 0.25
+var current_rain_intensity: float = 0.0
+var current_sky_tint: Color = Color(0.62, 0.74, 0.84, 1.0)
+
+var _water_materials: Array[ShaderMaterial] = []
+
+
+func _ready() -> void:
+	Signals.wind_changed.connect(_on_wind_changed)
+	Signals.weather_changed.connect(_on_weather_changed)
+	Signals.atmosphere_updated.connect(_on_atmosphere_updated)
+	if GameClock != null:
+		current_wind_dir = GameClock.wind_direction_xz
+		current_wind_speed_mps = GameClock.wind_speed_mps
+		_on_weather_changed(GameClock.weather_id, GameClock.weather_intensity)
+
+
+func _exit_tree() -> void:
+	if Signals.wind_changed.is_connected(_on_wind_changed):
+		Signals.wind_changed.disconnect(_on_wind_changed)
+	if Signals.weather_changed.is_connected(_on_weather_changed):
+		Signals.weather_changed.disconnect(_on_weather_changed)
+	if Signals.atmosphere_updated.is_connected(_on_atmosphere_updated):
+		Signals.atmosphere_updated.disconnect(_on_atmosphere_updated)
+	_water_materials.clear()
 
 
 func build_water_bodies() -> void:
+	_water_materials.clear()
 	var shader: Shader = load(SHADER_PATH) as Shader
 
 	lake_mesh = _create_plane_water(
@@ -125,7 +153,74 @@ func _make_water_material(
 	mat.set_shader_parameter("flow_direction", flow_dir)
 	mat.set_shader_parameter("flow_speed", speed)
 	mat.set_shader_parameter("absorption_depth_m", absorption_m)
+	mat.set_shader_parameter("wind_direction_xz", current_wind_dir)
+	mat.set_shader_parameter("wind_speed_mps", current_wind_speed_mps)
+	mat.set_shader_parameter("gust_strength", current_gust_strength)
+	mat.set_shader_parameter("rain_intensity", current_rain_intensity)
+	mat.set_shader_parameter("sky_reflection_tint", Vector3(current_sky_tint.r, current_sky_tint.g, current_sky_tint.b))
+	_water_materials.append(mat)
 	return mat
+
+
+func apply_weather_and_wind_state(
+	wind_dir: Vector2,
+	wind_speed_mps: float,
+	gust_strength: float,
+	rain_intensity: float,
+	sky_tint: Color
+) -> void:
+	if wind_dir.length_squared() > 0.0001:
+		current_wind_dir = wind_dir.normalized()
+	current_wind_speed_mps = maxf(0.0, wind_speed_mps)
+	current_gust_strength = clampf(gust_strength, 0.0, 1.0)
+	current_rain_intensity = clampf(rain_intensity, 0.0, 1.0)
+	current_sky_tint = sky_tint
+	var tint_vec := Vector3(sky_tint.r, sky_tint.g, sky_tint.b)
+	for mat: ShaderMaterial in _water_materials:
+		if mat == null:
+			continue
+		mat.set_shader_parameter("wind_direction_xz", current_wind_dir)
+		mat.set_shader_parameter("wind_speed_mps", current_wind_speed_mps)
+		mat.set_shader_parameter("gust_strength", current_gust_strength)
+		mat.set_shader_parameter("rain_intensity", current_rain_intensity)
+		mat.set_shader_parameter("sky_reflection_tint", tint_vec)
+
+
+func get_water_shader_state() -> Dictionary:
+	return {
+		"material_count": _water_materials.size(),
+		"wind_direction_xz": current_wind_dir,
+		"wind_speed_mps": current_wind_speed_mps,
+		"gust_strength": current_gust_strength,
+		"rain_intensity": current_rain_intensity,
+		"sky_reflection_tint": current_sky_tint,
+	}
+
+
+func _on_wind_changed(wind_dir: Vector2, wind_speed_mps: float) -> void:
+	apply_weather_and_wind_state(
+		wind_dir, wind_speed_mps, current_gust_strength, current_rain_intensity, current_sky_tint
+	)
+
+
+func _on_weather_changed(weather_id: StringName, intensity: float) -> void:
+	var rain_amt: float = 0.0
+	if weather_id == &"rain":
+		rain_amt = clampf(0.25 + intensity * 0.65, 0.0, 1.0)
+	elif weather_id == &"storm":
+		rain_amt = clampf(0.55 + intensity * 0.45, 0.0, 1.0)
+	apply_weather_and_wind_state(
+		current_wind_dir, current_wind_speed_mps, current_gust_strength, rain_amt, current_sky_tint
+	)
+
+
+func _on_atmosphere_updated(snapshot: Dictionary) -> void:
+	var gust: float = float(snapshot.get("gust_factor", current_gust_strength))
+	var rain_amt: float = float(snapshot.get("rain_intensity", current_rain_intensity))
+	var tint: Color = snapshot.get("sky_horizon_color", current_sky_tint) as Color
+	apply_weather_and_wind_state(
+		current_wind_dir, current_wind_speed_mps, gust, rain_amt, tint
+	)
 
 
 func _create_wading_sensors() -> void:

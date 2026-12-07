@@ -23,6 +23,8 @@ var velocity_xz: Vector2 = Vector2.ZERO
 var heading_xz: Vector2 = Vector2(0.0, -1.0)
 var current_behavior_tag: StringName = &"idle"
 var is_airborne_flight: bool = false
+var is_swimming: bool = false
+var flight_altitude_m: float = 0.0
 var behavior_transition_log: Array[StringName] = []
 
 var height_sampler: Callable = Callable()
@@ -35,6 +37,9 @@ var _observer_valid: bool = false
 var _observer_stance: StringName = &"idle"
 var _observer_speed_mps: float = 0.0
 var _is_initialized: bool = false
+var _last_emitted_alert: StringName = &"calm"
+var _vocal_cooldown_sec: float = 8.0
+var _step_accum_m: float = 0.0
 
 
 func setup_creature(
@@ -51,6 +56,7 @@ func setup_creature(
 	hunger = _rng.randf_range(0.28, 0.68)
 	thirst = _rng.randf_range(0.22, 0.64)
 	fatigue = _rng.randf_range(0.12, 0.48)
+	_vocal_cooldown_sec = _rng.randf_range(5.0, 19.0)
 	var yaw: float = _rng.randf_range(0.0, TAU)
 	heading_xz = Vector2(sin(yaw), cos(yaw))
 	rotation.y = atan2(-heading_xz.x, -heading_xz.y)
@@ -147,14 +153,18 @@ func step_ai(delta: float) -> void:
 		bt_player.update(delta)
 
 	_apply_kinematic_motion(delta)
+	_tick_acoustic_emissions(delta, active_alert, phase_id)
 	CreatureRigBuilder.animate_rig(
-		_visual_rig, delta, velocity_xz.length(), current_behavior_tag, is_airborne_flight
+		_visual_rig, delta, velocity_xz.length(), current_behavior_tag, is_airborne_flight, is_swimming
 	)
 
 
 func on_enter_flee() -> void:
 	perception.notify_spooked()
 	_set_behavior_tag(&"flee")
+	Signals.wildlife_vocalized.emit(get_instance_id(), species.species_id, &"alarm", global_position, 0.94)
+	var burst_motion: StringName = &"wingbeats" if _is_avian_species() else &"brush"
+	Signals.wildlife_motion_sfx.emit(get_instance_id(), species.species_id, burst_motion, global_position, 0.88)
 	if (species.is_herding or species.is_flocking) and neighbor_provider.is_valid():
 		var mates: Array = neighbor_provider.call(self, 28.0) as Array
 		for mate_v: Variant in mates:
@@ -167,7 +177,7 @@ func on_enter_flee() -> void:
 
 func steer_flee_step(delta: float, threat_pos: Vector3, flee_elapsed: float) -> void:
 	_set_behavior_tag(&"flee")
-	is_airborne_flight = species.species_id == &"grey_heron"
+	is_airborne_flight = _is_avian_species()
 	var away := Vector2(global_position.x - threat_pos.x, global_position.z - threat_pos.z)
 	var base_dir: Vector2 = away.normalized() if away.length_squared() > 0.001 else heading_xz
 	if species.zig_zag_flee:
@@ -202,8 +212,12 @@ func steer_investigate_step(delta: float, stim_pos: Vector3, alert_id: StringNam
 
 func compute_ecological_utility_scores(recent_history: Array[StringName]) -> Dictionary:
 	var phase_id: StringName = GameClock.get_phase() if GameClock != null else &"day"
-	var circadian: float = species.activity_for_phase(phase_id)
-	var rest_bias: float = (1.0 - circadian) * 0.92 + fatigue * 0.85
+	var w_id: StringName = GameClock.weather_id if GameClock != null else &"clear"
+	var w_int: float = GameClock.weather_intensity if GameClock != null else 0.0
+	var weather_mod: float = SpeciesCatalog.weather_activity_modifier(species.species_id, w_id, w_int)
+	var circadian: float = clampf(species.activity_for_phase(phase_id) * weather_mod, 0.05, 1.15)
+	var shelter_bias: float = (1.0 - minf(weather_mod, 1.0)) * 0.85
+	var rest_bias: float = (1.0 - minf(circadian, 1.0)) * 0.92 + fatigue * 0.85 + shelter_bias
 
 	var forage_id: StringName = (
 		&"fish_stalk" if species.species_id == &"grey_heron"
@@ -215,6 +229,8 @@ func compute_ecological_utility_scores(recent_history: Array[StringName]) -> Dic
 	var drink_score: float = thirst * (0.85 + species.water_affinity * 0.45) * (0.45 + circadian * 0.55)
 	var forage_score: float = hunger * (0.55 + circadian * 0.68)
 	var roam_score: float = (0.34 + circadian * 0.42)
+	if species.species_id == &"white_tailed_eagle" and w_id != &"storm":
+		roam_score += 0.28 * circadian
 
 	var social_id: StringName = &"flock" if species.is_flocking else &"herd"
 	var social_score: float = -1.0
@@ -235,7 +251,11 @@ func compute_ecological_utility_scores(recent_history: Array[StringName]) -> Dic
 
 func begin_ecological_behavior(choice_id: StringName) -> float:
 	_set_behavior_tag(choice_id)
-	is_airborne_flight = (choice_id == &"flock" and species.species_id == &"grey_heron")
+	var w_id: StringName = GameClock.weather_id if GameClock != null else &"clear"
+	is_airborne_flight = (
+		(choice_id == &"flock" and _is_avian_species())
+		or (choice_id == &"roam" and species.species_id == &"white_tailed_eagle" and w_id != &"storm")
+	)
 	if choice_id == &"roam":
 		_pick_new_roam_waypoint()
 		return _rng.randf_range(3.2, 6.2)
@@ -246,6 +266,7 @@ func begin_ecological_behavior(choice_id: StringName) -> float:
 
 func execute_ecological_behavior_step(delta: float, choice_id: StringName) -> void:
 	_set_behavior_tag(choice_id)
+	var w_id: StringName = GameClock.weather_id if GameClock != null else &"clear"
 	match choice_id:
 		&"rest":
 			is_airborne_flight = false
@@ -255,13 +276,13 @@ func execute_ecological_behavior_step(delta: float, choice_id: StringName) -> vo
 			is_airborne_flight = false
 			_execute_drink_step(delta)
 		&"herd", &"flock":
-			is_airborne_flight = (choice_id == &"flock" and species.species_id == &"grey_heron")
+			is_airborne_flight = (choice_id == &"flock" and _is_avian_species() and w_id != &"storm")
 			_execute_boids_social_step(delta)
 		&"graze", &"stalk_forage", &"fish_stalk":
 			is_airborne_flight = false
 			_execute_forage_step(delta, choice_id)
 		_:
-			is_airborne_flight = false
+			is_airborne_flight = (species.species_id == &"white_tailed_eagle" and w_id != &"storm")
 			_execute_roam_step(delta)
 
 
@@ -286,11 +307,12 @@ func _execute_forage_step(delta: float, forage_id: StringName) -> void:
 func _execute_roam_step(delta: float) -> void:
 	var my_xz := Vector2(global_position.x, global_position.z)
 	var to_wp: Vector2 = roam_waypoint_xz - my_xz
-	if to_wp.length() < 2.5:
+	if to_wp.length() < (8.5 if is_airborne_flight else 2.5):
 		_pick_new_roam_waypoint()
 		to_wp = roam_waypoint_xz - my_xz
 	if to_wp.length_squared() > 0.01:
-		_steer_toward_direction(to_wp.normalized(), species.walk_speed_mps, delta)
+		var spd: float = species.trot_speed_mps if is_airborne_flight else species.walk_speed_mps
+		_steer_toward_direction(to_wp.normalized(), spd, delta)
 
 
 func _execute_boids_social_step(delta: float) -> void:
@@ -362,13 +384,57 @@ func _apply_kinematic_motion(delta: float) -> void:
 	)
 	var ground_y: float = _sample_ground_y(next_x, next_z)
 	# Keep terrestrial animals out of deep water (>0.35m below waterline)
-	if species.water_affinity < 0.8 and ground_y < ReserveLayout.WATER_LEVEL_Y - 0.35 and height_sampler.is_valid():
+	if not is_airborne_flight and species.water_affinity < 0.8 and ground_y < ReserveLayout.WATER_LEVEL_Y - 0.35 and height_sampler.is_valid():
 		velocity_xz = -velocity_xz * 0.5
 		heading_xz = -heading_xz
 		_pick_new_roam_waypoint()
 		return
-	global_position = Vector3(next_x, ground_y, next_z)
+	var target_alt: float = 0.0
+	if is_airborne_flight:
+		target_alt = 14.0 if species.species_id == &"white_tailed_eagle" else 4.2
+	flight_altitude_m = move_toward(flight_altitude_m, target_alt, 5.5 * delta)
+	is_swimming = (
+		not is_airborne_flight
+		and species.species_id == &"mallard"
+		and ground_y <= ReserveLayout.WATER_LEVEL_Y + 0.06
+	)
+	var final_y: float = (ReserveLayout.WATER_LEVEL_Y if is_swimming else ground_y) + flight_altitude_m
+	global_position = Vector3(next_x, final_y, next_z)
 	velocity = Vector3(velocity_xz.x, 0.0, velocity_xz.y)
+
+
+func _is_avian_species() -> bool:
+	if species == null:
+		return false
+	return species.species_id in [&"grey_heron", &"mallard", &"white_tailed_eagle"]
+
+
+func _tick_acoustic_emissions(delta: float, active_alert: StringName, phase_id: StringName) -> void:
+	if active_alert != _last_emitted_alert:
+		if active_alert == &"alert" or active_alert == &"suspicious":
+			Signals.wildlife_vocalized.emit(get_instance_id(), species.species_id, &"alarm", global_position, 0.82)
+		_last_emitted_alert = active_alert
+
+	_vocal_cooldown_sec -= delta
+	if _vocal_cooldown_sec <= 0.0:
+		var act: float = species.activity_for_phase(phase_id)
+		_vocal_cooldown_sec = _rng.randf_range(14.0, 32.0)
+		if active_alert == &"calm" and act >= 0.45 and current_behavior_tag != &"rest":
+			Signals.wildlife_vocalized.emit(get_instance_id(), species.species_id, &"call", global_position, 0.68)
+
+	var spd: float = velocity_xz.length()
+	if spd >= 0.45:
+		_step_accum_m += spd * delta
+		var stride_m: float = 2.4 if is_airborne_flight else clampf(species.body_length_m * 0.85, 0.65, 2.2)
+		if _step_accum_m >= stride_m:
+			_step_accum_m = fmod(_step_accum_m, stride_m)
+			var m_kind: StringName = &"footsteps"
+			if is_airborne_flight:
+				m_kind = &"wingbeats"
+			elif is_swimming or (species.water_affinity >= 0.8 and global_position.y <= ReserveLayout.WATER_LEVEL_Y + 0.18):
+				m_kind = &"water"
+			var loud: float = clampf(0.32 + (spd / maxf(species.flee_speed_mps, 1.0)) * 0.55, 0.25, 0.92)
+			Signals.wildlife_motion_sfx.emit(get_instance_id(), species.species_id, m_kind, global_position, loud)
 
 
 func _sample_ground_y(wx: float, wz: float) -> float:

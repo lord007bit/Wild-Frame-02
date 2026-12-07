@@ -1,10 +1,11 @@
 class_name CreatureRigBuilder
 extends RefCounted
-## Builds visual creature rigs (`res://wildlife/visuals/`, PLAN.md §4.1, §8.3, §13 Stage 5):
-## - Loads the repaired, canonical `-Z` grounded skeletal `.glb` models for the first 5
-##   species (`roe_deer`, `red_deer`, `red_fox`, `eurasian_lynx`, `eurasian_moose`),
+## Builds visual creature rigs (`res://wildlife/visuals/`, PLAN.md §4.1, §8.3, §13 Stage 6):
+## - Loads the repaired, canonical `-Z` grounded skeletal `.glb` models for all 10
+##   hero species (`roe_deer`, `red_deer`, `red_fox`, `eurasian_lynx`, `eurasian_moose`,
+##   `european_hare`, `grey_heron`, `wild_boar`, `mallard`, `white_tailed_eagle`),
 ##   configures looping `AnimationPlayer` clips, and blends clips from AI state/speed.
-## - Falls back cleanly to procedural articulated rigs for `european_hare` and `grey_heron`.
+## - Retains procedural articulated fallback rigs if a custom test species lacks a `.glb`.
 
 const MODEL_PATHS: Dictionary = {
 	&"roe_deer": "res://wildlife/models/roe_deer.glb",
@@ -12,6 +13,11 @@ const MODEL_PATHS: Dictionary = {
 	&"red_fox": "res://wildlife/models/red_fox.glb",
 	&"eurasian_lynx": "res://wildlife/models/eurasian_lynx.glb",
 	&"eurasian_moose": "res://wildlife/models/eurasian_moose.glb",
+	&"european_hare": "res://wildlife/models/european_hare.glb",
+	&"grey_heron": "res://wildlife/models/grey_heron.glb",
+	&"wild_boar": "res://wildlife/models/wild_boar.glb",
+	&"mallard": "res://wildlife/models/mallard.glb",
+	&"white_tailed_eagle": "res://wildlife/models/white_tailed_eagle.glb",
 }
 
 const CLIP_MAPS: Dictionary = {
@@ -27,7 +33,7 @@ const CLIP_MAPS: Dictionary = {
 	},
 	&"red_deer": {
 		&"idle": "01_Standing_Idle",
-		&"rest": "01_Standing_Idle",
+		&"rest": "00_Neutral_Standing_Pose",
 		&"walk": "05_Walk_Cycle",
 		&"trot": "06_Trot_Cycle",
 		&"run": "08_Gallop_Full_Speed",
@@ -36,34 +42,88 @@ const CLIP_MAPS: Dictionary = {
 		&"alert": "02_Alert_Posture",
 	},
 	&"red_fox": {
-		&"idle": "Idle_Stand",
-		&"rest": "Idle_Sit",
+		&"idle": "Idle",
+		&"rest": "Sit_Idle",
 		&"walk": "Walk",
 		&"trot": "Trot",
 		&"run": "Run_Gallop",
 		&"graze": "Sniff_Ground",
 		&"drink": "Sniff_Ground",
-		&"alert": "Alert_Look",
+		&"alert": "Look_Around",
 	},
 	&"eurasian_lynx": {
-		&"idle": "Idle_Stand",
-		&"rest": "Idle_Stand",
+		&"idle": "Idle",
+		&"rest": "Idle",
 		&"walk": "Walk",
 		&"trot": "Trot",
 		&"run": "Run",
 		&"graze": "Walk",
-		&"drink": "Idle_Stand",
-		&"alert": "Idle_Stand",
+		&"drink": "Idle",
+		&"alert": "Idle",
 	},
 	&"eurasian_moose": {
-		&"idle": "Idle_01",
-		&"rest": "Resting_Lying",
+		&"idle": "Standing idle",
+		&"rest": "Standing idle",
+		&"walk": "Walk",
+		&"trot": "Trot",
+		&"run": "Gallop",
+		&"graze": "Grazing",
+		&"drink": "Drinking",
+		&"alert": "Head turn",
+	},
+	&"european_hare": {
+		&"idle": "01_Neutral_Standing",
+		&"rest": "10_Sitting",
+		&"walk": "06_Walking",
+		&"trot": "07_Hopping",
+		&"run": "09_Sprinting",
+		&"graze": "03_Sniffing",
+		&"drink": "03_Sniffing",
+		&"alert": "02_Alert_Idle",
+	},
+	&"grey_heron": {
+		&"idle": "Idle_Standing",
+		&"rest": "Neutral_Standing_Folded",
+		&"walk": "Walk_Cycle",
+		&"trot": "Slow_Stalking",
+		&"run": "Flight_Flapping",
+		&"fly": "Flight_Flapping",
+		&"graze": "Slow_Stalking",
+		&"drink": "Neck_Extend_Strike",
+		&"alert": "Head_Scan_Bill",
+	},
+	&"wild_boar": {
+		&"idle": "Idle",
+		&"rest": "Idle",
 		&"walk": "Walk",
 		&"trot": "Trot",
 		&"run": "Run",
-		&"graze": "Grazing",
-		&"drink": "Drinking",
-		&"alert": "Alert",
+		&"graze": "Rooting",
+		&"drink": "Sniff",
+		&"alert": "LookAround",
+	},
+	&"mallard": {
+		&"idle": "idle",
+		&"rest": "preen",
+		&"walk": "waddle",
+		&"trot": "walk",
+		&"run": "flight",
+		&"fly": "flight",
+		&"swim": "swim",
+		&"graze": "bill",
+		&"drink": "swim",
+		&"alert": "look",
+	},
+	&"white_tailed_eagle": {
+		&"idle": "Idle_Stand",
+		&"rest": "Pose_Rest_Folded",
+		&"walk": "Walk",
+		&"trot": "Wing_Spread",
+		&"run": "Flap_Powerful",
+		&"fly": "Soar",
+		&"graze": "Idle_Scan",
+		&"drink": "Call",
+		&"alert": "Idle_Scan",
 	},
 }
 
@@ -113,12 +173,13 @@ static func animate_rig(
 	delta: float,
 	speed_mps: float,
 	behavior_tag: StringName,
-	is_airborne_bird: bool
+	is_airborne_bird: bool,
+	is_swimming: bool = false
 ) -> void:
 	if rig.is_empty():
 		return
 	if bool(rig.get("is_glb_rig", false)):
-		_animate_glb_rig(rig, delta, speed_mps, behavior_tag)
+		_animate_glb_rig(rig, delta, speed_mps, behavior_tag, is_airborne_bird, is_swimming)
 		return
 	_animate_procedural_rig(rig, delta, speed_mps, behavior_tag, is_airborne_bird)
 
@@ -127,14 +188,16 @@ static func _animate_glb_rig(
 	rig: Dictionary,
 	_delta: float,
 	speed_mps: float,
-	behavior_tag: StringName
+	behavior_tag: StringName,
+	is_airborne_bird: bool,
+	is_swimming: bool
 ) -> void:
 	var anim_player: AnimationPlayer = rig.get("anim_player") as AnimationPlayer
 	if anim_player == null:
 		return
 	var sp_id: StringName = rig.get("species_id", &"roe_deer") as StringName
 	var cmap: Dictionary = CLIP_MAPS.get(sp_id, {}) as Dictionary
-	var desired_slot: StringName = _select_clip_slot(speed_mps, behavior_tag)
+	var desired_slot: StringName = _select_clip_slot(speed_mps, behavior_tag, is_airborne_bird, is_swimming, cmap)
 	var clip_str: String = str(cmap.get(desired_slot, cmap.get(&"idle", "")))
 	if clip_str.is_empty() or not anim_player.has_animation(StringName(clip_str)):
 		var list: PackedStringArray = anim_player.get_animation_list()
@@ -159,7 +222,17 @@ static func _animate_glb_rig(
 		anim_player.speed_scale = speed_scale
 
 
-static func _select_clip_slot(speed_mps: float, behavior_tag: StringName) -> StringName:
+static func _select_clip_slot(
+	speed_mps: float,
+	behavior_tag: StringName,
+	is_airborne_bird: bool,
+	is_swimming: bool,
+	cmap: Dictionary
+) -> StringName:
+	if is_airborne_bird and cmap.has(&"fly"):
+		return &"run" if behavior_tag == &"flee" else &"fly"
+	if is_swimming and cmap.has(&"swim"):
+		return &"swim"
 	if behavior_tag == &"flee" or speed_mps >= 5.6:
 		return &"run"
 	if speed_mps >= 2.5:

@@ -12,6 +12,9 @@ const CLUE_SPECS: Array[Dictionary] = [
 	{"id": &"clue_moose_marsh_bank", "sp": &"eurasian_moose", "kind": &"tracks", "xz": Vector2(-540.0, 480.0), "age": 11.0, "dir": Vector2(-0.5, 0.86)},
 	{"id": &"clue_hare_grassland", "sp": &"european_hare", "kind": &"tracks", "xz": Vector2(210.0, 140.0), "age": 6.0, "dir": Vector2(0.92, 0.38)},
 	{"id": &"clue_heron_lake_silt", "sp": &"grey_heron", "kind": &"tracks", "xz": Vector2(540.0, -840.0), "age": 9.0, "dir": Vector2(0.85, -0.52)},
+	{"id": &"clue_boar_oak_rooting", "sp": &"wild_boar", "kind": &"rooting", "xz": Vector2(-95.0, 74.0), "age": 7.0, "dir": Vector2(-0.74, 0.67)},
+	{"id": &"clue_mallard_lake_mud", "sp": &"mallard", "kind": &"tracks", "xz": Vector2(785.0, -965.0), "age": 5.0, "dir": Vector2(0.62, -0.78)},
+	{"id": &"clue_eagle_crag_perch", "sp": &"white_tailed_eagle", "kind": &"feathers", "xz": Vector2(1465.0, 1470.0), "age": 12.0, "dir": Vector2(-0.55, -0.83)},
 ]
 
 var spawned_clues: Array[TrackingClueProp] = []

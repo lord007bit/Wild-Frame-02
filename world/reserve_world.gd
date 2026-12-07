@@ -14,6 +14,7 @@ extends Node3D
 var terrain: Terrain3D
 var water_system: ReserveWaterSystem
 var streaming_manager: RegionStreamingManager
+var atmosphere_director: DayNightWeatherDirector
 var sun_light: DirectionalLight3D
 var world_env: WorldEnvironment
 var vegetation_summary: Dictionary = {}
@@ -63,6 +64,11 @@ func build_world() -> void:
 	add_child(streaming_manager)
 	streaming_manager.setup(terrain)
 	streaming_manager.update_focus(Vector3.ZERO, true)
+
+	atmosphere_director = DayNightWeatherDirector.new()
+	atmosphere_director.name = "DayNightWeatherDirector"
+	add_child(atmosphere_director)
+	atmosphere_director.setup_director(sun_light, world_env)
 	is_built = true
 
 

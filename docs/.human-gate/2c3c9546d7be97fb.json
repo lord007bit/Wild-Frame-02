@@ -1,0 +1,14 @@
+{
+  "artifact": "/home/user/Wild-Frame-02/docs/STAGE_6_REPORT.md",
+  "rounds": [],
+  "closed": false,
+  "waiver": null,
+  "max_rounds": 5,
+  "open_round": {
+    "round": 1,
+    "page": "/home/user/Wild-Frame-02/docs/STAGE_6_REPORT.review.html",
+    "sidecar": "/home/user/Wild-Frame-02/docs/STAGE_6_REPORT.review.md",
+    "opened_at": 1796666901.4148505,
+    "headless": "no DISPLAY or WAYLAND_DISPLAY"
+  }
+}

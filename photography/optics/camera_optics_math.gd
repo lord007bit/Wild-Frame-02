@@ -33,6 +33,8 @@ static func estimate_scene_kelvin(hour_24: float, weather_id: StringName) -> int
 		return 6800
 	if weather_id == &"fog":
 		return 6400
+	if weather_id == &"overcast":
+		return 6200
 	if hour_24 >= 5.2 and hour_24 <= 7.6:
 		return 4500
 	if hour_24 >= 17.5 and hour_24 <= 19.8:
@@ -82,12 +84,16 @@ static func compute_scene_ev100(
 
 	var t: float = clampf(weather_intensity, 0.0, 1.0)
 	match weather_id:
+		&"overcast":
+			base_ev -= lerpf(0.35, 1.05, t)
 		&"rain":
 			base_ev -= lerpf(0.5, 1.8, t)
 		&"storm":
 			base_ev -= lerpf(1.2, 2.8, t)
 		&"fog":
 			base_ev -= lerpf(0.3, 1.1, t)
+		&"wind":
+			base_ev -= lerpf(0.05, 0.25, t)
 	return base_ev
 
 
