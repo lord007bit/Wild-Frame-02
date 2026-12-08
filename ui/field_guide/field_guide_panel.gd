@@ -23,6 +23,14 @@ const SILHOUETTE_PATHS: Dictionary = {
 	&"wild_boar": "res://ui/icons/field_guide/wild_boar.svg",
 	&"mallard": "res://ui/icons/field_guide/mallard.svg",
 	&"white_tailed_eagle": "res://ui/icons/field_guide/white_tailed_eagle.svg",
+	&"common_kingfisher": "res://ui/icons/field_guide/common_kingfisher.svg",
+	&"eurasian_eagle_owl": "res://ui/icons/field_guide/eurasian_eagle_owl.svg",
+	&"european_robin": "res://ui/icons/field_guide/european_robin.svg",
+	&"red_squirrel": "res://ui/icons/field_guide/red_squirrel.svg",
+	&"eurasian_otter": "res://ui/icons/field_guide/eurasian_otter.svg",
+	&"european_badger": "res://ui/icons/field_guide/european_badger.svg",
+	&"common_frog": "res://ui/icons/field_guide/common_frog.svg",
+	&"great_spotted_woodpecker": "res://ui/icons/field_guide/great_spotted_woodpecker.svg",
 }
 const STAMP_SVG_PATH: String = "res://ui/icons/field_guide/assignment_stamp.svg"
 

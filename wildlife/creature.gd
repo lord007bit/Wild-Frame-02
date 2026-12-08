@@ -219,17 +219,11 @@ func compute_ecological_utility_scores(recent_history: Array[StringName]) -> Dic
 	var shelter_bias: float = (1.0 - minf(weather_mod, 1.0)) * 0.85
 	var rest_bias: float = (1.0 - minf(circadian, 1.0)) * 0.92 + fatigue * 0.85 + shelter_bias
 
-	var forage_id: StringName = (
-		&"fish_stalk" if species.species_id == &"grey_heron"
-		else (
-			&"stalk_forage" if (species.species_id == &"red_fox" or species.species_id == &"eurasian_lynx")
-			else &"graze"
-		)
-	)
+	var forage_id: StringName = _forage_behavior_id()
 	var drink_score: float = thirst * (0.85 + species.water_affinity * 0.45) * (0.45 + circadian * 0.55)
 	var forage_score: float = hunger * (0.55 + circadian * 0.68)
 	var roam_score: float = (0.34 + circadian * 0.42)
-	if species.species_id == &"white_tailed_eagle" and w_id != &"storm":
+	if _is_soaring_roamer() and w_id != &"storm":
 		roam_score += 0.28 * circadian
 
 	var social_id: StringName = &"flock" if species.is_flocking else &"herd"
@@ -254,7 +248,7 @@ func begin_ecological_behavior(choice_id: StringName) -> float:
 	var w_id: StringName = GameClock.weather_id if GameClock != null else &"clear"
 	is_airborne_flight = (
 		(choice_id == &"flock" and _is_avian_species())
-		or (choice_id == &"roam" and species.species_id == &"white_tailed_eagle" and w_id != &"storm")
+		or (choice_id == &"roam" and _is_soaring_roamer() and w_id != &"storm")
 	)
 	if choice_id == &"roam":
 		_pick_new_roam_waypoint()
@@ -282,7 +276,7 @@ func execute_ecological_behavior_step(delta: float, choice_id: StringName) -> vo
 			is_airborne_flight = false
 			_execute_forage_step(delta, choice_id)
 		_:
-			is_airborne_flight = (species.species_id == &"white_tailed_eagle" and w_id != &"storm")
+			is_airborne_flight = (_is_soaring_roamer() and w_id != &"storm")
 			_execute_roam_step(delta)
 
 
@@ -391,11 +385,11 @@ func _apply_kinematic_motion(delta: float) -> void:
 		return
 	var target_alt: float = 0.0
 	if is_airborne_flight:
-		target_alt = 14.0 if species.species_id == &"white_tailed_eagle" else 4.2
+		target_alt = SpeciesCatalog.flight_altitude_m(species.species_id)
 	flight_altitude_m = move_toward(flight_altitude_m, target_alt, 5.5 * delta)
 	is_swimming = (
 		not is_airborne_flight
-		and species.species_id == &"mallard"
+		and SpeciesCatalog.is_swimmer(species.species_id)
 		and ground_y <= ReserveLayout.WATER_LEVEL_Y + 0.06
 	)
 	var final_y: float = (ReserveLayout.WATER_LEVEL_Y if is_swimming else ground_y) + flight_altitude_m
@@ -406,7 +400,27 @@ func _apply_kinematic_motion(delta: float) -> void:
 func _is_avian_species() -> bool:
 	if species == null:
 		return false
-	return species.species_id in [&"grey_heron", &"mallard", &"white_tailed_eagle"]
+	return SpeciesCatalog.is_avian(species.species_id)
+
+
+func _is_soaring_roamer() -> bool:
+	# Raptors patrol their range on the wing: the eagle by day, the eagle-owl after dusk.
+	if species.species_id == &"white_tailed_eagle":
+		return true
+	if species.species_id == &"eurasian_eagle_owl":
+		var phase_id: StringName = GameClock.get_phase() if GameClock != null else &"day"
+		return phase_id == &"dusk" or phase_id == &"night"
+	return false
+
+
+func _forage_behavior_id() -> StringName:
+	match species.species_id:
+		&"grey_heron", &"common_kingfisher", &"eurasian_otter":
+			return &"fish_stalk"
+		&"red_fox", &"eurasian_lynx", &"eurasian_eagle_owl", &"european_badger":
+			return &"stalk_forage"
+		_:
+			return &"graze"
 
 
 func _tick_acoustic_emissions(delta: float, active_alert: StringName, phase_id: StringName) -> void:

@@ -1,8 +1,9 @@
 class_name WildlifeAudioController
 extends Node3D
 ## 3D spatial wildlife audio controller + circadian bird acoustic landmark beacons
-## routing all 36 curated `48 kHz` Mono `.wav` clips onto the `Wildlife` bus
-## (`res://audio/wildlife_audio_controller.gd`, PLAN.md §10, §13 Stage 6, §23).
+## routing all 51 curated `48 kHz` Mono `.wav` clips (36 Stage 6 + 15 Stage 7) for
+## all 18 rigged species onto the `Wildlife` bus
+## (`res://audio/wildlife_audio_controller.gd`, PLAN.md §10, §13 Stage 6–7, §23).
 ## Gracefully no-ops (`skipped_missing_cue_count`) when a species/cue combination
 ## has no assigned clip yet (zero runtime warnings or errors).
 
@@ -47,6 +48,21 @@ const CLIP_FILES: Dictionary = {
 	&"woodland_tawny_owl_call": WILDLIFE_SFX_DIR + "woodland_tawny_owl_call.wav",
 	&"wetland_kingfisher_call": WILDLIFE_SFX_DIR + "wetland_kingfisher_call.wav",
 	&"wetland_swan_call": WILDLIFE_SFX_DIR + "wetland_swan_call.wav",
+	&"wetland_kingfisher_flight": WILDLIFE_SFX_DIR + "wetland_kingfisher_flight.wav",
+	&"woodland_european_robin_alarm_call": WILDLIFE_SFX_DIR + "woodland_european_robin_alarm_call.wav",
+	&"woodland_great_spotted_woodpecker_call": WILDLIFE_SFX_DIR + "woodland_great_spotted_woodpecker_call.wav",
+	&"woodland_tawny_owl_alarm_call": WILDLIFE_SFX_DIR + "woodland_tawny_owl_alarm_call.wav",
+	&"red_squirrel_alarm_chatter": WILDLIFE_SFX_DIR + "red_squirrel_alarm_chatter.wav",
+	&"red_squirrel_branch_movement": WILDLIFE_SFX_DIR + "red_squirrel_branch_movement.wav",
+	&"red_squirrel_footsteps": WILDLIFE_SFX_DIR + "red_squirrel_footsteps.wav",
+	&"eurasian_otter_chirp": WILDLIFE_SFX_DIR + "eurasian_otter_chirp.wav",
+	&"eurasian_otter_diving_splash": WILDLIFE_SFX_DIR + "eurasian_otter_diving_splash.wav",
+	&"eurasian_otter_water_movement": WILDLIFE_SFX_DIR + "eurasian_otter_water_movement.wav",
+	&"european_badger_digging": WILDLIFE_SFX_DIR + "european_badger_digging.wav",
+	&"european_badger_footsteps": WILDLIFE_SFX_DIR + "european_badger_footsteps.wav",
+	&"european_badger_growl": WILDLIFE_SFX_DIR + "european_badger_growl.wav",
+	&"common_frog_croak": WILDLIFE_SFX_DIR + "common_frog_croak.wav",
+	&"common_frog_wetland_call": WILDLIFE_SFX_DIR + "common_frog_wetland_call.wav",
 }
 
 const SPECIES_CLIP_TABLE: Dictionary = {
@@ -103,6 +119,44 @@ const SPECIES_CLIP_TABLE: Dictionary = {
 		&"alarm": &"white_tailed_eagle_call",
 		&"wingbeats": &"white_tailed_eagle_wingbeats",
 		&"landing": &"white_tailed_eagle_landing",
+	},
+	&"common_kingfisher": {
+		&"call": &"wetland_kingfisher_call",
+		&"alarm": &"wetland_kingfisher_call",
+		&"wingbeats": &"wetland_kingfisher_flight",
+	},
+	# Hoots/alarm from the Stage 6 owl recordings (Strix aluco) stand in for Bubo bubo.
+	&"eurasian_eagle_owl": {
+		&"call": &"woodland_tawny_owl_call",
+		&"alarm": &"woodland_tawny_owl_alarm_call",
+	},
+	&"european_robin": {
+		&"call": &"woodland_european_robin_call",
+		&"alarm": &"woodland_european_robin_alarm_call",
+	},
+	&"great_spotted_woodpecker": {
+		&"call": &"woodland_great_spotted_woodpecker_drumming",
+		&"alarm": &"woodland_great_spotted_woodpecker_call",
+	},
+	&"red_squirrel": {
+		&"call": &"red_squirrel_alarm_chatter",
+		&"alarm": &"red_squirrel_alarm_chatter",
+		&"footsteps": &"red_squirrel_footsteps",
+		&"brush": &"red_squirrel_branch_movement",
+	},
+	&"eurasian_otter": {
+		&"call": &"eurasian_otter_chirp",
+		&"alarm": &"eurasian_otter_diving_splash",
+		&"water": &"eurasian_otter_water_movement",
+	},
+	&"european_badger": {
+		&"call": &"european_badger_digging",
+		&"alarm": &"european_badger_growl",
+		&"footsteps": &"european_badger_footsteps",
+	},
+	&"common_frog": {
+		&"call": &"common_frog_wetland_call",
+		&"alarm": &"common_frog_croak",
 	},
 }
 

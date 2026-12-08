@@ -3,13 +3,21 @@ extends RefCounted
 ## Deterministic biome-driven vegetation, boulder, and distant impostor-LOD
 ## scatterer backed by `Terrain3DInstancer` + `Terrain3DMeshAsset` (PLAN.md §4,
 ## §13 Stage 2, §17). Zero trees spawn in water, on trails, on >34 deg cliffs,
-## or inside POI footprints.
+## or inside POI footprints. Stage 7 replaces every Kenney placeholder with
+## real-scale photoreal flora (Baltic pine, black alder, goat willow, European
+## spindle) plus Megascans reeds/ferns/grass clumps/mossy rocks and Poly Haven
+## Namaqualand boulders, with a secondary understory pass per candidate.
 
 const SLOT_PINE_TREE: int = 0
-const SLOT_OAK_TREE: int = 1
+const SLOT_BROADLEAF_TREE: int = 1
 const SLOT_SHRUB: int = 2
 const SLOT_REED_GRASS: int = 3
 const SLOT_BOULDER: int = 4
+const SLOT_WILLOW_TREE: int = 5
+const SLOT_FERN: int = 6
+const SLOT_MOSSY_ROCKS: int = 7
+const SLOT_GRASS_CLUMP: int = 8
+const SLOT_COUNT: int = 9
 
 const FOLIAGE_WIND_SHADER_PATH: String = "res://world/vegetation/foliage_wind.gdshader"
 
@@ -21,14 +29,11 @@ static func populate_vegetation(
 ) -> Dictionary:
 	_register_mesh_assets(terrain.assets)
 
-	var xforms_by_slot: Array[Array] = [[], [], [], [], []]
-	var colors_by_slot: Array[PackedColorArray] = [
-		PackedColorArray(),
-		PackedColorArray(),
-		PackedColorArray(),
-		PackedColorArray(),
-		PackedColorArray(),
-	]
+	var xforms_by_slot: Array[Array] = []
+	var colors_by_slot: Array[PackedColorArray] = []
+	for _i: int in range(SLOT_COUNT):
+		xforms_by_slot.append([])
+		colors_by_slot.append(PackedColorArray())
 
 	var half_ext: float = ReserveLayout.WORLD_HALF_EXTENT_M - 48.0
 	var z: float = -half_ext
@@ -42,7 +47,7 @@ static func populate_vegetation(
 		z += sample_step_m
 
 	var summary: Dictionary = {"total": 0, "by_slot": {}}
-	for slot_id: int in range(5):
+	for slot_id: int in range(SLOT_COUNT):
 		var xf_arr: Array = xforms_by_slot[slot_id]
 		summary["by_slot"][slot_id] = xf_arr.size()
 		summary["total"] = int(summary["total"]) + xf_arr.size()
@@ -73,10 +78,15 @@ static func _evaluate_scatter_candidate(
 
 	# Shoreline & marsh reedbeds (waterline -0.12m .. +1.35m)
 	if wy >= ReserveLayout.WATER_LEVEL_Y - 0.12 and wy <= ReserveLayout.WATER_LEVEL_Y + 1.35:
-		if slope_deg < 24.0 and roll < 0.72:
+		if slope_deg < 24.0 and roll < 0.66:
 			_append_instance(
-				SLOT_REED_GRASS, wx, wy, wz, rng, 0.9, 1.55,
+				SLOT_REED_GRASS, wx, wy, wz, rng, 1.5, 2.6,
 				Color(0.86, 0.92, 0.78, 1.0), xforms_by_slot, colors_by_slot
+			)
+		elif slope_deg < 18.0 and roll > 0.90 and wy > ReserveLayout.WATER_LEVEL_Y + 0.35:
+			_append_instance(
+				SLOT_WILLOW_TREE, wx, wy, wz, rng, 0.8, 1.15,
+				Color(0.92, 0.96, 0.88, 1.0), xforms_by_slot, colors_by_slot
 			)
 		return
 
@@ -87,8 +97,8 @@ static func _evaluate_scatter_candidate(
 	if slope_deg > 34.0:
 		if roll < 0.34:
 			_append_instance(
-				SLOT_BOULDER, wx, wy - 0.25, wz, rng, 1.2, 2.8,
-				Color(0.88, 0.88, 0.90, 1.0), xforms_by_slot, colors_by_slot
+				SLOT_BOULDER, wx, wy - 0.25, wz, rng, 1.1, 2.6,
+				Color(0.80, 0.84, 0.88, 1.0), xforms_by_slot, colors_by_slot
 			)
 		return
 
@@ -105,38 +115,73 @@ static func _scatter_biome_flora(
 	xforms_by_slot: Array[Array],
 	colors_by_slot: Array[PackedColorArray]
 ) -> void:
+	# Each row: [cumulative roll threshold, slot, min scale, max scale, y offset]
+	var table: Array = _biome_scatter_table(biome, wy)
+	for row_v: Variant in table:
+		var row: Array = row_v as Array
+		if roll < float(row[0]):
+			_append_instance(
+				int(row[1]), wx, wy + float(row[4]), wz, rng, float(row[2]), float(row[3]),
+				_slot_tint(int(row[1])), xforms_by_slot, colors_by_slot
+			)
+			break
+	_scatter_understory(biome, wx, wy, wz, rng, xforms_by_slot, colors_by_slot)
+
+
+static func _biome_scatter_table(biome: StringName, wy: float) -> Array:
 	match biome:
 		&"dense_forest":
-			if roll < 0.52:
-				_append_instance(SLOT_PINE_TREE, wx, wy, wz, rng, 2.6, 4.4, Color(0.86, 0.94, 0.86), xforms_by_slot, colors_by_slot)
-			elif roll < 0.76:
-				_append_instance(SLOT_OAK_TREE, wx, wy, wz, rng, 2.4, 3.8, Color(0.90, 0.95, 0.84), xforms_by_slot, colors_by_slot)
-			elif roll < 0.90:
-				_append_instance(SLOT_SHRUB, wx, wy, wz, rng, 1.1, 1.9, Color(0.88, 0.94, 0.84), xforms_by_slot, colors_by_slot)
+			return [[0.48, SLOT_PINE_TREE, 0.85, 1.20, 0.0], [0.66, SLOT_BROADLEAF_TREE, 0.85, 1.15, 0.0], [0.80, SLOT_SHRUB, 0.75, 1.20, 0.0], [0.86, SLOT_MOSSY_ROCKS, 0.7, 1.3, -0.04]]
 		&"mixed_woodland":
-			if roll < 0.32:
-				_append_instance(SLOT_OAK_TREE, wx, wy, wz, rng, 2.3, 3.7, Color(0.94, 0.96, 0.86), xforms_by_slot, colors_by_slot)
-			elif roll < 0.50:
-				_append_instance(SLOT_PINE_TREE, wx, wy, wz, rng, 2.2, 3.6, Color(0.88, 0.95, 0.88), xforms_by_slot, colors_by_slot)
-			elif roll < 0.68:
-				_append_instance(SLOT_SHRUB, wx, wy, wz, rng, 1.0, 1.8, Color(0.90, 0.95, 0.85), xforms_by_slot, colors_by_slot)
+			return [[0.26, SLOT_BROADLEAF_TREE, 0.80, 1.15, 0.0], [0.42, SLOT_PINE_TREE, 0.80, 1.10, 0.0], [0.60, SLOT_SHRUB, 0.70, 1.15, 0.0], [0.66, SLOT_MOSSY_ROCKS, 0.6, 1.2, -0.04]]
 		&"grassland":
-			if roll < 0.06:
-				_append_instance(SLOT_OAK_TREE, wx, wy, wz, rng, 2.5, 3.9, Color(0.96, 0.96, 0.84), xforms_by_slot, colors_by_slot)
-			elif roll < 0.22:
-				_append_instance(SLOT_SHRUB, wx, wy, wz, rng, 0.9, 1.5, Color(0.95, 0.94, 0.80), xforms_by_slot, colors_by_slot)
+			return [[0.05, SLOT_BROADLEAF_TREE, 0.85, 1.20, 0.0], [0.16, SLOT_SHRUB, 0.65, 1.05, 0.0], [0.48, SLOT_GRASS_CLUMP, 1.4, 2.4, 0.0]]
+		&"rolling_hills":
+			return [[0.08, SLOT_BROADLEAF_TREE, 0.80, 1.10, 0.0], [0.20, SLOT_SHRUB, 0.65, 1.05, 0.0], [0.42, SLOT_GRASS_CLUMP, 1.3, 2.2, 0.0], [0.48, SLOT_BOULDER, 0.7, 1.6, -0.15]]
+		&"river_valley", &"marsh_reedbeds", &"wetland_lake":
+			return [[0.16, SLOT_WILLOW_TREE, 0.80, 1.15, 0.0], [0.26, SLOT_BROADLEAF_TREE, 0.80, 1.10, 0.0], [0.42, SLOT_SHRUB, 0.70, 1.10, 0.0], [0.62, SLOT_GRASS_CLUMP, 1.3, 2.2, 0.0]]
 		&"mountain_cliff", &"remote_cliff":
-			if wy < 112.0 and roll < 0.24:
-				_append_instance(SLOT_PINE_TREE, wx, wy, wz, rng, 1.9, 3.1, Color(0.82, 0.90, 0.84), xforms_by_slot, colors_by_slot)
-			elif roll < 0.52:
-				_append_instance(SLOT_BOULDER, wx, wy - 0.2, wz, rng, 1.1, 2.9, Color(0.86, 0.87, 0.90), xforms_by_slot, colors_by_slot)
+			if wy < 112.0:
+				return [[0.24, SLOT_PINE_TREE, 0.65, 0.95, 0.0], [0.52, SLOT_BOULDER, 1.0, 2.6, -0.2]]
+			return [[0.48, SLOT_BOULDER, 1.0, 2.6, -0.2]]
 		_:
-			if roll < 0.18:
-				_append_instance(SLOT_OAK_TREE, wx, wy, wz, rng, 2.1, 3.4, Color(0.92, 0.95, 0.86), xforms_by_slot, colors_by_slot)
-			elif roll < 0.36:
-				_append_instance(SLOT_SHRUB, wx, wy, wz, rng, 1.0, 1.7, Color(0.90, 0.94, 0.84), xforms_by_slot, colors_by_slot)
-			elif roll < 0.44:
-				_append_instance(SLOT_BOULDER, wx, wy - 0.15, wz, rng, 0.8, 1.8, Color(0.88, 0.88, 0.88), xforms_by_slot, colors_by_slot)
+			return [[0.18, SLOT_BROADLEAF_TREE, 0.80, 1.10, 0.0], [0.36, SLOT_SHRUB, 0.70, 1.10, 0.0], [0.44, SLOT_BOULDER, 0.6, 1.4, -0.15]]
+
+
+static func _scatter_understory(
+	biome: StringName,
+	wx: float,
+	wy: float,
+	wz: float,
+	rng: RandomNumberGenerator,
+	xforms_by_slot: Array[Array],
+	colors_by_slot: Array[PackedColorArray]
+) -> void:
+	# Secondary ground layer offset from the canopy candidate: ferns under forest,
+	# grass clumps on open ground. Height re-used (offset <= 6 m keeps it grounded).
+	var u_roll: float = rng.randf()
+	var ox: float = wx + rng.randf_range(-6.0, 6.0)
+	var oz: float = wz + rng.randf_range(-6.0, 6.0)
+	if biome == &"dense_forest" or biome == &"mixed_woodland":
+		if u_roll < 0.42:
+			_append_instance(SLOT_FERN, ox, wy - 0.03, oz, rng, 0.8, 1.45, _slot_tint(SLOT_FERN), xforms_by_slot, colors_by_slot)
+	elif biome == &"grassland" or biome == &"rolling_hills" or biome == &"river_valley":
+		if u_roll < 0.36:
+			_append_instance(SLOT_GRASS_CLUMP, ox, wy - 0.02, oz, rng, 1.2, 2.2, _slot_tint(SLOT_GRASS_CLUMP), xforms_by_slot, colors_by_slot)
+
+
+static func _slot_tint(slot_id: int) -> Color:
+	match slot_id:
+		SLOT_PINE_TREE:
+			return Color(0.94, 0.97, 0.94)
+		SLOT_BROADLEAF_TREE, SLOT_WILLOW_TREE:
+			return Color(0.95, 0.97, 0.92)
+		SLOT_BOULDER:
+			return Color(0.80, 0.84, 0.88)
+		SLOT_MOSSY_ROCKS:
+			return Color(0.95, 0.97, 0.93)
+		_:
+			return Color(0.93, 0.96, 0.90)
 
 
 static func _append_instance(
@@ -171,15 +216,25 @@ static func _is_inside_poi_or_trail(wx: float, wz: float) -> bool:
 	return false
 
 
+## Photoreal Stage 7 vegetation slot table. Sizes/heights are in unit (mesh-local) metres;
+## the scatter pass applies per-instance scale on top.
+static func get_mesh_slot_specs() -> Array[Dictionary]:
+	return [
+		{"slot": SLOT_PINE_TREE, "name": "BalticPine", "glb": "res://world/foliage/tree_baltic_pine_01.glb", "impostor_tint": Color(0.16, 0.24, 0.15), "impostor_size": Vector2(10.0, 16.6), "r0": 110.0, "r1": 300.0, "r2": 1250.0, "sway": 0.14, "flutter": 0.022, "height": 16.6},
+		{"slot": SLOT_BROADLEAF_TREE, "name": "BlackAlder", "glb": "res://world/foliage/tree_black_alder_01.glb", "impostor_tint": Color(0.20, 0.30, 0.15), "impostor_size": Vector2(10.5, 12.8), "r0": 110.0, "r1": 300.0, "r2": 1250.0, "sway": 0.16, "flutter": 0.040, "height": 12.8},
+		{"slot": SLOT_SHRUB, "name": "EuropeanSpindle", "glb": "res://world/foliage/shrub_european_spindle_01.glb", "impostor_tint": Color(0.24, 0.33, 0.18), "impostor_size": Vector2(3.2, 3.0), "r0": 60.0, "r1": 150.0, "r2": 380.0, "sway": 0.24, "flutter": 0.050, "height": 2.96},
+		{"slot": SLOT_REED_GRASS, "name": "MegascansReeds", "glb": "res://world/foliage/reed_grass_megascans.glb", "impostor_tint": Color(0.40, 0.42, 0.26), "impostor_size": Vector2(0.4, 0.83), "r0": 48.0, "r1": 120.0, "r2": 280.0, "sway": 0.40, "flutter": 0.060, "height": 0.83},
+		{"slot": SLOT_BOULDER, "name": "NamaqualandBoulder", "glb": "res://world/foliage/boulder_namaqualand_a.glb", "impostor_tint": Color(0.46, 0.40, 0.36), "impostor_size": Vector2(1.7, 0.9), "r0": 90.0, "r1": 240.0, "r2": 900.0, "sway": 0.0, "flutter": 0.0, "height": 0.91},
+		{"slot": SLOT_WILLOW_TREE, "name": "GoatWillow", "glb": "res://world/foliage/tree_goat_willow_01.glb", "impostor_tint": Color(0.24, 0.32, 0.18), "impostor_size": Vector2(9.5, 9.7), "r0": 110.0, "r1": 300.0, "r2": 1150.0, "sway": 0.18, "flutter": 0.046, "height": 9.66},
+		{"slot": SLOT_FERN, "name": "MegascansFern", "glb": "res://world/foliage/fern_common_megascans.glb", "impostor_tint": Color(0.22, 0.32, 0.16), "impostor_size": Vector2(1.3, 0.67), "r0": 40.0, "r1": 90.0, "r2": 160.0, "sway": 0.30, "flutter": 0.050, "height": 0.67},
+		{"slot": SLOT_MOSSY_ROCKS, "name": "MegascansMossyRocks", "glb": "res://world/foliage/rock_mossy_cluster_megascans.glb", "impostor_tint": Color(0.30, 0.32, 0.24), "impostor_size": Vector2(2.4, 0.28), "r0": 60.0, "r1": 140.0, "r2": 260.0, "sway": 0.0, "flutter": 0.0, "height": 0.28},
+		{"slot": SLOT_GRASS_CLUMP, "name": "MegascansGrassClumps", "glb": "res://world/foliage/grass_clumps_megascans.glb", "impostor_tint": Color(0.38, 0.44, 0.24), "impostor_size": Vector2(0.6, 0.21), "r0": 36.0, "r1": 80.0, "r2": 140.0, "sway": 0.36, "flutter": 0.060, "height": 0.21},
+	]
+
+
 static func _register_mesh_assets(assets: Terrain3DAssets) -> void:
 	var wind_shader: Shader = load(FOLIAGE_WIND_SHADER_PATH) as Shader
-	var specs: Array[Dictionary] = [
-		{"slot": SLOT_PINE_TREE, "name": "ConiferPine", "glb": "res://world/foliage/tree_pineTallA_detailed.glb", "impostor_tint": Color(0.18, 0.30, 0.20), "impostor_size": Vector2(2.6, 5.2), "r0": 95.0, "r1": 260.0, "r2": 1150.0, "sway": 0.08, "flutter": 0.032, "height": 5.2},
-		{"slot": SLOT_OAK_TREE, "name": "BroadleafOak", "glb": "res://world/foliage/tree_oak_dark.glb", "impostor_tint": Color(0.24, 0.34, 0.18), "impostor_size": Vector2(3.2, 4.6), "r0": 95.0, "r1": 260.0, "r2": 1150.0, "sway": 0.10, "flutter": 0.048, "height": 4.6},
-		{"slot": SLOT_SHRUB, "name": "WoodlandShrub", "glb": "res://world/foliage/plant_bushLarge.glb", "impostor_tint": Color(0.25, 0.36, 0.20), "impostor_size": Vector2(1.4, 1.1), "r0": 55.0, "r1": 140.0, "r2": 360.0, "sway": 0.22, "flutter": 0.055, "height": 1.2},
-		{"slot": SLOT_REED_GRASS, "name": "WetlandReeds", "glb": "res://world/foliage/grass_large.glb", "impostor_tint": Color(0.36, 0.42, 0.24), "impostor_size": Vector2(1.0, 1.1), "r0": 48.0, "r1": 120.0, "r2": 280.0, "sway": 0.34, "flutter": 0.068, "height": 1.1},
-		{"slot": SLOT_BOULDER, "name": "GraniteBoulder", "glb": "res://world/foliage/rock_tallA.glb", "impostor_tint": Color(0.42, 0.43, 0.45), "impostor_size": Vector2(1.8, 1.6), "r0": 85.0, "r1": 240.0, "r2": 900.0, "sway": 0.0, "flutter": 0.0, "height": 1.6},
-	]
+	var specs: Array[Dictionary] = get_mesh_slot_specs()
 	for spec: Dictionary in specs:
 		var ma := Terrain3DMeshAsset.new()
 		var slot: int = int(spec["slot"])
@@ -264,6 +319,9 @@ static func _apply_wind_shader_to_mesh(
 			if bmat.albedo_texture != null:
 				smat.set_shader_parameter("albedo_tex", bmat.albedo_texture)
 				smat.set_shader_parameter("use_albedo_tex", true)
+			if bmat.normal_enabled and bmat.normal_texture != null:
+				smat.set_shader_parameter("normal_tex", bmat.normal_texture)
+				smat.set_shader_parameter("use_normal_tex", true)
 			if bmat.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
 				smat.set_shader_parameter("alpha_scissor", bmat.alpha_scissor_threshold)
 		dup_mesh.surface_set_material(surf_idx, smat)

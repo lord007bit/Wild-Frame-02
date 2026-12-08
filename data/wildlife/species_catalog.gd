@@ -1,9 +1,10 @@
 class_name SpeciesCatalog
 extends RefCounted
-## Pure primitive registry + `SpeciesResource` builder for all 10 hero reserve
-## species (`roe_deer`, `red_deer`, `red_fox`, `eurasian_lynx`, `eurasian_moose`,
-## `european_hare`, `grey_heron`, `wild_boar`, `mallard`, `white_tailed_eagle`)
-## (`res://data/wildlife/`, PLAN.md §7.1, §8.3, §13 Stage 6, §22, §23).
+## Pure primitive registry + `SpeciesResource` builder for all 18 rigged reserve
+## species: the 10 Stage 6 hero species (`SPECS`) plus 8 Stage 7 additions
+## (`SpeciesSpecsStage7.SPECS`: kingfisher, eagle-owl, robin, red squirrel, otter,
+## badger, common frog, great spotted woodpecker), merged via `get_spec()`
+## (`res://data/wildlife/`, PLAN.md §7.1, §8.3, §13 Stage 6–7, §22, §23).
 ## Zero static Object/Resource caches so headless shutdown never leaks.
 
 const SPECIES_ROE_DEER: StringName = &"roe_deer"
@@ -16,6 +17,14 @@ const SPECIES_GREY_HERON: StringName = &"grey_heron"
 const SPECIES_WILD_BOAR: StringName = &"wild_boar"
 const SPECIES_MALLARD: StringName = &"mallard"
 const SPECIES_WHITE_TAILED_EAGLE: StringName = &"white_tailed_eagle"
+const SPECIES_COMMON_KINGFISHER: StringName = &"common_kingfisher"
+const SPECIES_EURASIAN_EAGLE_OWL: StringName = &"eurasian_eagle_owl"
+const SPECIES_EUROPEAN_ROBIN: StringName = &"european_robin"
+const SPECIES_RED_SQUIRREL: StringName = &"red_squirrel"
+const SPECIES_EURASIAN_OTTER: StringName = &"eurasian_otter"
+const SPECIES_EUROPEAN_BADGER: StringName = &"european_badger"
+const SPECIES_COMMON_FROG: StringName = &"common_frog"
+const SPECIES_GREAT_SPOTTED_WOODPECKER: StringName = &"great_spotted_woodpecker"
 
 const ALL_STAGE3_IDS: Array[StringName] = [
 	SPECIES_ROE_DEER,
@@ -35,6 +44,14 @@ const ALL_SPECIES_IDS: Array[StringName] = [
 	SPECIES_WILD_BOAR,
 	SPECIES_MALLARD,
 	SPECIES_WHITE_TAILED_EAGLE,
+	SPECIES_COMMON_KINGFISHER,
+	SPECIES_EURASIAN_EAGLE_OWL,
+	SPECIES_EUROPEAN_ROBIN,
+	SPECIES_RED_SQUIRREL,
+	SPECIES_EURASIAN_OTTER,
+	SPECIES_EUROPEAN_BADGER,
+	SPECIES_COMMON_FROG,
+	SPECIES_GREAT_SPOTTED_WOODPECKER,
 ]
 
 const RIGGED_GLB_SPECIES_IDS: Array[StringName] = [
@@ -48,7 +65,58 @@ const RIGGED_GLB_SPECIES_IDS: Array[StringName] = [
 	SPECIES_WILD_BOAR,
 	SPECIES_MALLARD,
 	SPECIES_WHITE_TAILED_EAGLE,
+	SPECIES_COMMON_KINGFISHER,
+	SPECIES_EURASIAN_EAGLE_OWL,
+	SPECIES_EUROPEAN_ROBIN,
+	SPECIES_RED_SQUIRREL,
+	SPECIES_EURASIAN_OTTER,
+	SPECIES_EUROPEAN_BADGER,
+	SPECIES_COMMON_FROG,
+	SPECIES_GREAT_SPOTTED_WOODPECKER,
 ]
+
+const STAGE7_SPECIES_IDS: Array[StringName] = [
+	SPECIES_COMMON_KINGFISHER,
+	SPECIES_EURASIAN_EAGLE_OWL,
+	SPECIES_EUROPEAN_ROBIN,
+	SPECIES_RED_SQUIRREL,
+	SPECIES_EURASIAN_OTTER,
+	SPECIES_EUROPEAN_BADGER,
+	SPECIES_COMMON_FROG,
+	SPECIES_GREAT_SPOTTED_WOODPECKER,
+]
+
+## Species that take to the air (flight altitude, wingbeat SFX, flee takeoff).
+const AVIAN_SPECIES_IDS: Array[StringName] = [
+	SPECIES_GREY_HERON,
+	SPECIES_MALLARD,
+	SPECIES_WHITE_TAILED_EAGLE,
+	SPECIES_COMMON_KINGFISHER,
+	SPECIES_EURASIAN_EAGLE_OWL,
+	SPECIES_EUROPEAN_ROBIN,
+	SPECIES_GREAT_SPOTTED_WOODPECKER,
+]
+
+## Species that float/swim at the waterline instead of being pushed out of water.
+const SWIMMING_SPECIES_IDS: Array[StringName] = [SPECIES_MALLARD, SPECIES_EURASIAN_OTTER]
+
+## Species whose activity rises (or holds) in rain.
+const RAIN_TOLERANT_IDS: Array[StringName] = [
+	SPECIES_MALLARD,
+	SPECIES_GREY_HERON,
+	SPECIES_COMMON_KINGFISHER,
+	SPECIES_EURASIAN_OTTER,
+	SPECIES_COMMON_FROG,
+]
+
+## Cruise altitude (m above ground) while airborne; default 4.2 m.
+const FLIGHT_ALTITUDE_M: Dictionary = {
+	&"white_tailed_eagle": 14.0,
+	&"eurasian_eagle_owl": 7.5,
+	&"common_kingfisher": 1.6,
+	&"european_robin": 2.6,
+	&"great_spotted_woodpecker": 5.5,
+}
 
 const SPECS: Dictionary = {
 	&"roe_deer": {
@@ -495,12 +563,32 @@ const SPECS: Dictionary = {
 
 
 static func has_species(species_id: StringName) -> bool:
-	return SPECS.has(species_id)
+	return SPECS.has(species_id) or SpeciesSpecsStage7.SPECS.has(species_id)
+
+
+static func get_spec(species_id: StringName) -> Dictionary:
+	if SPECS.has(species_id):
+		return SPECS[species_id] as Dictionary
+	if SpeciesSpecsStage7.SPECS.has(species_id):
+		return SpeciesSpecsStage7.SPECS[species_id] as Dictionary
+	return SPECS[SPECIES_ROE_DEER] as Dictionary
+
+
+static func is_avian(species_id: StringName) -> bool:
+	return AVIAN_SPECIES_IDS.has(species_id)
+
+
+static func is_swimmer(species_id: StringName) -> bool:
+	return SWIMMING_SPECIES_IDS.has(species_id)
+
+
+static func flight_altitude_m(species_id: StringName) -> float:
+	return float(FLIGHT_ALTITUDE_M.get(species_id, 4.2))
 
 
 static func create_species_resource(species_id: StringName) -> SpeciesResource:
-	var key: StringName = species_id if SPECS.has(species_id) else SPECIES_ROE_DEER
-	var d: Dictionary = SPECS[key]
+	var key: StringName = species_id if has_species(species_id) else SPECIES_ROE_DEER
+	var d: Dictionary = get_spec(key)
 	var res := SpeciesResource.new()
 	res.species_id = key
 	res.common_name = str(d["common_name"])
@@ -558,7 +646,7 @@ static func pick_species_for_biome(biome_id: StringName, rng: RandomNumberGenera
 	var weights: PackedFloat32Array = PackedFloat32Array()
 	var total_w: float = 0.0
 	for sp_id: StringName in ALL_SPECIES_IDS:
-		var spec: Dictionary = SPECS[sp_id]
+		var spec: Dictionary = get_spec(sp_id)
 		var biomes: Array = spec["biomes"]
 		if biomes.has(biome_id):
 			var w: float = float(spec["rarity"])
@@ -582,7 +670,7 @@ static func weather_activity_modifier(
 	intensity: float
 ) -> float:
 	var t: float = clampf(intensity, 0.0, 1.0)
-	var is_waterbird: bool = (species_id == SPECIES_MALLARD or species_id == SPECIES_GREY_HERON)
+	var is_waterbird: bool = RAIN_TOLERANT_IDS.has(species_id)
 	var is_raptor: bool = (species_id == SPECIES_WHITE_TAILED_EAGLE)
 	match weather_id:
 		&"rain":

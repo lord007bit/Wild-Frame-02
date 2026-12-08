@@ -88,7 +88,17 @@ func _setup_lighting_and_atmosphere() -> void:
 	sun_light.light_color = Color(1.0, 0.96, 0.89)
 	sun_light.light_energy = 1.25
 	sun_light.shadow_enabled = not AppConfig.headless_mode
-	sun_light.directional_shadow_max_distance = 220.0
+	sun_light.directional_shadow_max_distance = 260.0
+	# Stage 7 shadow polish: 4 PSSM splits weighted toward the near canopy, soft PCSS
+	# penumbra for 16 m pines/alders, and blend splits to hide cascade seams.
+	sun_light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	sun_light.directional_shadow_split_1 = 0.06
+	sun_light.directional_shadow_split_2 = 0.18
+	sun_light.directional_shadow_split_3 = 0.45
+	sun_light.directional_shadow_blend_splits = true
+	sun_light.light_angular_distance = 0.5
+	sun_light.shadow_bias = 0.04
+	sun_light.shadow_normal_bias = 1.4
 	add_child(sun_light)
 
 	var sky_mat := ProceduralSkyMaterial.new()
@@ -110,11 +120,33 @@ func _setup_lighting_and_atmosphere() -> void:
 	env.fog_light_color = Color(0.62, 0.70, 0.75)
 	env.fog_density = 0.00045
 	env.fog_aerial_perspective = 0.65
+	_apply_stage7_post_stack(env)
 
 	world_env = WorldEnvironment.new()
 	world_env.name = "ReserveEnvironment"
 	world_env.environment = env
 	add_child(world_env)
+
+
+func _apply_stage7_post_stack(env: Environment) -> void:
+	# Grounding contact shadows under photoreal flora/props, soft sky bounce in forest
+	# interiors, and a restrained highlight bloom (no AI-generic haze or heavy vignette).
+	var rich: bool = not AppConfig.headless_mode
+	env.ssao_enabled = rich
+	env.ssao_radius = 1.6
+	env.ssao_intensity = 1.6
+	env.ssao_power = 1.4
+	env.ssao_detail = 0.6
+	env.ssao_light_affect = 0.12
+	env.ssil_enabled = rich
+	env.ssil_radius = 4.0
+	env.ssil_intensity = 0.55
+	env.glow_enabled = rich
+	env.glow_intensity = 0.32
+	env.glow_strength = 0.85
+	env.glow_bloom = 0.04
+	env.glow_hdr_threshold = 1.15
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 
 
 func _setup_distant_horizon_ring() -> void:

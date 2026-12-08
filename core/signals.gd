@@ -85,3 +85,13 @@ signal acoustic_landmark_triggered(
 	species_tag: StringName,
 	world_position: Vector3
 )
+
+# Stage 7 — Visual & Art Pass: Safari Cruiser fast travel, vehicle hide, spotting scopes
+signal vehicle_travel_completed(
+	destination_poi_id: StringName,
+	deck_world_position: Vector3,
+	distance_m: float,
+	travel_hours: float
+)
+signal vehicle_hide_changed(is_occupied: bool, world_position: Vector3)
+signal spotting_scope_used(scope_id: StringName, world_position: Vector3, scan_radius_m: float)

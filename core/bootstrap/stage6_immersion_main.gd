@@ -81,10 +81,22 @@ func _ready() -> void:
 	if ambient_soundscape != null:
 		ambient_soundscape.evaluate_mix_targets(true)
 
+	_build_stage_extensions()
+
 	if OS.get_cmdline_user_args().has("--smoke-boot"):
-		print("[Stage6ImmersionMain] 4x4 km reserve + 10 rigged species + day-night/weather/LUTs + 3D audio booted cleanly under Godot %s." % Engine.get_version_info().get("string", "unknown"))
+		print(_smoke_boot_message() % Engine.get_version_info().get("string", "unknown"))
 		shutdown_cleanly()
 		get_tree().quit(0)
+
+
+## Hook for later-stage bootstrappers (e.g. `Stage7VisualMain`) to add systems after
+## the Stage 6 sanctuary is fully assembled but before the smoke-boot exit.
+func _build_stage_extensions() -> void:
+	pass
+
+
+func _smoke_boot_message() -> String:
+	return "[Stage6ImmersionMain] 4x4 km reserve + 10 rigged species + day-night/weather/LUTs + 3D audio booted cleanly under Godot %s."
 
 
 func _exit_tree() -> void:

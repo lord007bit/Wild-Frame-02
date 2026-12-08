@@ -27,6 +27,8 @@ var _binoculars_active: bool = false
 var _binoculars_hold_sec: float = 0.0
 var _portable_blind_active: bool = false
 var _portable_blind_pos: Vector3 = Vector3.ZERO
+var _vehicle_hide_active: bool = false
+var _vehicle_hide_pos: Vector3 = Vector3.ZERO
 var _last_call_time_sec: float = -100.0
 var _elapsed_sec: float = 0.0
 var _mid_accum_sec: float = 0.0
@@ -69,6 +71,9 @@ func _physics_process(delta: float) -> void:
 
 	var eff_stance: StringName = _observer_stance
 	if _portable_blind_active and _observer_pos.distance_to(_portable_blind_pos) <= 2.4:
+		eff_stance = &"blind"
+	# Reserve wildlife is habituated to the parked safari cruiser: its deck acts as a hide.
+	if _vehicle_hide_active and _observer_pos.distance_to(_vehicle_hide_pos) <= 3.4:
 		eff_stance = &"blind"
 
 	for c: Creature in active_creatures:
@@ -221,7 +226,7 @@ func _populate_cell_ecologically(cell: Vector2i) -> Array[Creature]:
 			continue
 		var biome: StringName = ReserveLayout.sample_biome(ax, az)
 		var sp_id: StringName = SpeciesCatalog.pick_species_for_biome(biome, rng)
-		var sp_spec: Dictionary = SpeciesCatalog.SPECS[sp_id]
+		var sp_spec: Dictionary = SpeciesCatalog.get_spec(sp_id)
 
 		# Snap wetland waders near water, land mammals onto dry ground
 		var ay: float = sample_ground_height(ax, az)
@@ -291,6 +296,8 @@ func _connect_signals() -> void:
 	Signals.noise_emitted.connect(_on_noise_emitted)
 	Signals.equipment_changed.connect(_on_equipment_changed)
 	Signals.portable_blind_changed.connect(_on_portable_blind_changed)
+	Signals.vehicle_hide_changed.connect(_on_vehicle_hide_changed)
+	Signals.spotting_scope_used.connect(_on_spotting_scope_used)
 	Signals.wildlife_call_used.connect(_on_wildlife_call_used)
 
 
@@ -305,6 +312,10 @@ func _disconnect_signals() -> void:
 		Signals.equipment_changed.disconnect(_on_equipment_changed)
 	if Signals.portable_blind_changed.is_connected(_on_portable_blind_changed):
 		Signals.portable_blind_changed.disconnect(_on_portable_blind_changed)
+	if Signals.vehicle_hide_changed.is_connected(_on_vehicle_hide_changed):
+		Signals.vehicle_hide_changed.disconnect(_on_vehicle_hide_changed)
+	if Signals.spotting_scope_used.is_connected(_on_spotting_scope_used):
+		Signals.spotting_scope_used.disconnect(_on_spotting_scope_used)
 	if Signals.wildlife_call_used.is_connected(_on_wildlife_call_used):
 		Signals.wildlife_call_used.disconnect(_on_wildlife_call_used)
 
@@ -338,6 +349,34 @@ func _on_equipment_changed(equipment_id: StringName, is_raised: bool) -> void:
 func _on_portable_blind_changed(is_deployed: bool, world_pos: Vector3) -> void:
 	_portable_blind_active = is_deployed
 	_portable_blind_pos = world_pos
+
+
+func _on_vehicle_hide_changed(is_occupied: bool, world_pos: Vector3) -> void:
+	_vehicle_hide_active = is_occupied
+	_vehicle_hide_pos = world_pos
+
+
+## Fixed tower/overlook spotting telescope: identifies the nearest individual of every
+## species within the scan radius (a long-range, stationary binocular sweep).
+func scan_from_spotting_scope(scope_pos: Vector3, scan_radius_m: float) -> Dictionary:
+	var nearest: Dictionary = {}
+	for c: Creature in active_creatures:
+		if not is_instance_valid(c) or c.species == null:
+			continue
+		var d: float = c.global_position.distance_to(scope_pos)
+		if d > scan_radius_m:
+			continue
+		var sid: StringName = c.species.species_id
+		if not nearest.has(sid) or d < float((nearest[sid] as Dictionary)["dist"]):
+			nearest[sid] = {"dist": d, "tag": c.current_behavior_tag}
+	for sid_v: Variant in nearest.keys():
+		var rec: Dictionary = nearest[sid_v] as Dictionary
+		Signals.wildlife_observed.emit(sid_v as StringName, rec["tag"] as StringName, float(rec["dist"]))
+	return nearest
+
+
+func _on_spotting_scope_used(_scope_id: StringName, world_pos: Vector3, scan_radius_m: float) -> void:
+	scan_from_spotting_scope(world_pos, scan_radius_m)
 
 
 func _on_wildlife_call_used(
