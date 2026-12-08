@@ -2,7 +2,29 @@
 
 This guide takes you from **downloading the project from GitHub** to **playing WILD FRAME on your PC**. It is written mainly for **Windows 10/11**, with notes for Linux and macOS.
 
-WILD FRAME is a **Godot project**, not a ready-made `.exe`. You have three ways to play:
+## ⭐ Easiest way: download the ready-to-play release (no Godot needed)
+
+1. Open **https://github.com/lord007bit/Wild-Frame-02/releases** and click the latest release (e.g. **v0.8.0-stage7**).
+2. Under **Assets**, download:
+   - **Windows:** `WildFrame-v0.8.0-stage7-windows-x86_64.zip`
+   - **Linux:** `WildFrame-v0.8.0-stage7-linux-x86_64.tar.gz`
+3. **Windows:**
+   1. Right-click the zip, choose **Extract All…**, and extract to e.g. `C:\Games\WildFrame`.
+   2. Double-click **`WildFrame.exe`**.
+      - If SmartScreen appears, click **More info → Run anyway**. The exe is unsigned, which is normal for indie builds.
+   3. Keep `WildFrame.exe`, `WildFrame.pck` and the two `.dll` files together in the same folder.
+4. **Linux:** extract it, then run `chmod +x WildFrame.x86_64 && ./WildFrame.x86_64`.
+5. Click in the window to capture the mouse, then play. The controls are listed further down this guide.
+
+Optional: check your download against `SHA256SUMS.txt` (also on the release page).
+
+That's it. **Everything below is only needed if you want to run the game from the source project** in the Godot editor: to tinker, mod, or build your own `.exe`.
+
+---
+
+## Playing from the source project
+
+The repository itself is a **Godot project**, not a ready-made `.exe`. From the source you have three ways to play:
 
 | Way | What it is | Effort | Best for |
 | :--- | :--- | :--- | :--- |
@@ -24,7 +46,7 @@ Every way needs **Part 1 → Part 5** below. Do those once, then pick A, B or C.
 | GPU | Vulkan-capable (GTX 1050 / RX 560 / Intel Iris Xe) | GTX 1660 / RTX 2060 / RX 6600 or better |
 | RAM | 8 GB | 16 GB |
 | Free disk space | **~8 GB** (shallow download) | ~12 GB (full history + exports) |
-| Internet | To download ~3–6 GB | |
+| Internet | To download ~3–6 GB (source) or a single zip (release) | |
 
 > The game uses Godot's **Forward+** renderer (Vulkan, or Direct3D 12 on Windows), a 4 × 4 km terrain, 18 animated species and photoreal trees. **Update your graphics driver first** (NVIDIA GeForce Experience / AMD Adrenalin / Intel Arc Control). Old drivers are the #1 cause of crashes and black screens.
 
@@ -168,7 +190,7 @@ This only applies if you somehow got an older copy without these files:
 
 ---
 
-## Way A: Play inside the Godot editor (easiest)
+## Way A: Play inside the Godot editor (easiest from source)
 
 1. With the project open, press **F5**, or click the **▶ Run Project** button at the top-right.
 2. The main scene `res://core/bootstrap/stage7_visual_main.tscn` starts. The first launch takes a little longer because shaders compile.
@@ -358,6 +380,7 @@ The repo also includes `./scripts/ensure_godot.sh` (fetches the pinned Godot) an
 
 ## Summary checklist
 
+- [ ] **Just want to play?** Download the release zip → extract → `WildFrame.exe`. Done! (The steps below are for the source project.)
 - [ ] Downloaded `main` (or branch `arena/77fe31a4-wild-frame-02` if PR #11 isn't merged yet)
 - [ ] Project in a short path, e.g. `C:\Games\WildFrame`
 - [ ] Godot **4.7.2-stable** (standard, not .NET) downloaded and extracted
