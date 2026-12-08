@@ -1,0 +1,210 @@
+name: Release
+
+# Builds playable Windows x86_64 + Linux x86_64 exports with the pinned Godot 4.7.2-stable
+# toolchain, smoke-boots each build on its own OS, and publishes a GitHub Release.
+# Version/tag comes from `config/version` in project.godot (e.g. 0.8.0-stage7 -> v0.8.0-stage7);
+# release notes come from docs/releases/<tag>.md. If the release already exists, nothing runs.
+
+on:
+  push:
+    branches: ["main", "arena/**"]
+    paths:
+      - "docs/releases/**"
+      - ".github/workflows/release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: "4.7.2"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+      exists: ${{ steps.v.outputs.exists }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            project.godot
+            docs/releases
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ver="$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)"
+          tag="v${ver}"
+          test -f "docs/releases/${tag}.md" || { echo "::error title=release notes::docs/releases/${tag}.md missing"; exit 1; }
+          if gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then exists=true; else exists=false; fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "exists=$exists" >> "$GITHUB_OUTPUT"
+          echo "::notice title=release::tag=$tag exists=$exists"
+
+  build:
+    needs: check
+    if: needs.check.outputs.exists == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      TAG: ${{ needs.check.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Godot 4.7.2-stable binary
+        uses: actions/cache@v4
+        with:
+          path: .cache/godot
+          key: godot-4.7.2-stable-linux-x86_64
+
+      - name: Cache export templates (Windows/Linux subset)
+        id: tcache
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot/export_templates/4.7.2.stable
+          key: godot-4.7.2-stable-templates-win-linux-x86_64
+
+      - name: Install export templates
+        if: steps.tcache.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd /tmp
+          gh release download 4.7.2-stable -R godotengine/godot -p 'Godot_v4.7.2-stable_export_templates.tpz'
+          unzip -q Godot_v4.7.2-stable_export_templates.tpz \
+            'templates/version.txt' \
+            'templates/windows_release_x86_64.exe' 'templates/windows_debug_x86_64.exe' \
+            'templates/windows_release_x86_64_console.exe' 'templates/windows_debug_x86_64_console.exe' \
+            'templates/linux_release.x86_64' 'templates/linux_debug.x86_64' -d tpl || true
+          mkdir -p ~/.local/share/godot/export_templates/4.7.2.stable
+          cp tpl/templates/* ~/.local/share/godot/export_templates/4.7.2.stable/
+          rm -f Godot_v4.7.2-stable_export_templates.tpz
+          ls -la ~/.local/share/godot/export_templates/4.7.2.stable
+
+      - name: Resolve Godot & import project
+        run: |
+          set -euo pipefail
+          GODOT="$(./scripts/ensure_godot.sh)"
+          echo "GODOT=$GODOT" >> "$GITHUB_ENV"
+          "$GODOT" --headless --path . --import 2>&1 | tail -n 20
+
+      - name: Export Windows & Linux builds
+        run: |
+          set -uo pipefail
+          mkdir -p /tmp/out/windows /tmp/out/linux
+          "$GODOT" --headless --path . --export-release "Windows Desktop" /tmp/out/windows/WildFrame.exe 2>&1 | tee /tmp/export_win.log
+          "$GODOT" --headless --path . --export-release "Linux" /tmp/out/linux/WildFrame.x86_64 2>&1 | tee /tmp/export_linux.log
+          grep -hE 'ERROR|error:|WARNING' /tmp/export_win.log /tmp/export_linux.log | grep -v 'Node.js' | head -n 25 | while IFS= read -r l; do echo "::warning title=export log::$l"; done
+          ls -la /tmp/out/windows /tmp/out/linux
+          for f in /tmp/out/windows/WildFrame.exe /tmp/out/windows/WildFrame.pck \
+                   /tmp/out/windows/libterrain.windows.release.x86_64.dll \
+                   /tmp/out/windows/liblimboai.windows.template_release.x86_64.dll \
+                   /tmp/out/linux/WildFrame.x86_64 /tmp/out/linux/WildFrame.pck; do
+            if [ ! -s "$f" ]; then echo "::error title=export missing::$f"; exit 1; fi
+          done
+          du -sh /tmp/out/windows /tmp/out/linux | while read -r l; do echo "::notice title=export size::$l"; done
+
+      - name: Smoke-boot Linux export
+        run: |
+          set -uo pipefail
+          cd /tmp/out/linux
+          chmod +x WildFrame.x86_64
+          out="$(timeout 600 ./WildFrame.x86_64 --headless -- --smoke-boot 2>&1)"; rc=$?
+          echo "$out" | tail -n 30
+          if ! grep -q "booted cleanly" <<< "$out"; then
+            echo "$out" | grep -E 'ERROR|SCRIPT' | head -n 20 | while IFS= read -r l; do echo "::error title=linux smoke::$l"; done
+            echo "::error title=linux smoke::exit $rc, no clean boot line"; exit 1
+          fi
+          echo "::notice title=linux smoke::$(grep 'booted cleanly' <<< "$out")"
+
+      - name: Package
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/dist
+          cp "docs/releases/${TAG}.md" /tmp/out/windows/README.md
+          cp "docs/releases/${TAG}.md" /tmp/out/linux/README.md
+          (cd /tmp/out/windows && zip -q -r -9 "/tmp/dist/WildFrame-${TAG}-windows-x86_64.zip" .)
+          (cd /tmp/out/linux && tar -czf "/tmp/dist/WildFrame-${TAG}-linux-x86_64.tar.gz" .)
+          (cd /tmp/dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          ls -la /tmp/dist
+          for f in /tmp/dist/*; do
+            sz=$(stat -c %s "$f")
+            if [ "$sz" -ge 2147000000 ]; then echo "::error title=asset too large::$f ($sz bytes > 2 GiB release limit)"; exit 1; fi
+            echo "::notice title=asset::$(basename "$f") $(du -h "$f" | cut -f1)"
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: /tmp/dist/*
+          retention-days: 3
+          compression-level: 0
+
+  smoke-windows:
+    needs: [check, build]
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      TAG: ${{ needs.check.outputs.tag }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - name: Smoke-boot WildFrame.exe on Windows
+        shell: pwsh
+        run: |
+          Expand-Archive -Path "dist/WildFrame-$env:TAG-windows-x86_64.zip" -DestinationPath game
+          Get-ChildItem game
+          $p = Start-Process -FilePath "game\WildFrame.exe" -ArgumentList '--headless','--','--smoke-boot' `
+            -RedirectStandardOutput out.txt -RedirectStandardError err.txt -PassThru -NoNewWindow
+          if (-not $p.WaitForExit(900000)) { $p.Kill(); Write-Output "::error title=windows smoke::timed out" ; exit 1 }
+          $out = (Get-Content out.txt -Raw) + (Get-Content err.txt -Raw)
+          Write-Output $out
+          if ($out -notmatch 'booted cleanly') {
+            ($out -split "`n" | Select-String -Pattern 'ERROR|SCRIPT' | Select-Object -First 20) | ForEach-Object { Write-Output "::error title=windows smoke::$_" }
+            Write-Output "::error title=windows smoke::exit $($p.ExitCode), no clean boot line"
+            exit 1
+          }
+          $line = ($out -split "`n" | Select-String -Pattern 'booted cleanly' | Select-Object -First 1)
+          Write-Output "::notice title=windows smoke::$line"
+
+  publish:
+    needs: [check, build, smoke-windows]
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ needs.check.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: docs/releases
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ver="${TAG#v}"
+          notes="docs/releases/${TAG}.md"
+          title="$(head -n 1 "$notes" | sed 's/^#* *//')"
+          pre=""
+          if [[ "$ver" == *-* ]]; then pre="--prerelease"; fi
+          tail -n +2 "$notes" > /tmp/notes_body.md
+          gh release create "$TAG" dist/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "$title" \
+            --notes-file /tmp/notes_body.md \
+            $pre
+          echo "::notice title=release::Published $(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url --jq .url)"
