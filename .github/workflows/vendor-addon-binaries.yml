@@ -1,0 +1,107 @@
+name: Vendor addon binaries
+
+# Downloads the OFFICIAL upstream release zips of the two native GDExtension addons
+# (Terrain3D v1.1.0-stable, LimboAI v1.8.1) and commits the Windows x86_64, macOS and
+# Linux-release libraries into addons/*/bin so players on any desktop OS can just
+# download the repo, open it in Godot 4.7.2 and play. Existing files are never
+# overwritten. Runs when this workflow file changes, or manually.
+
+on:
+  push:
+    branches: ["main", "arena/**"]
+    paths: [".github/workflows/vendor-addon-binaries.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  vendor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Download official release zips
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/vendor && cd /tmp/vendor
+          gh release download v1.1.0-stable -R TokisanGames/Terrain3D -p 'Terrain3D_v1.1.0-stable.zip'
+          gh release download v1.8.1 -R limbonaut/limboai -p 'limboai+v1.8.1.gdextension-4.6.zip'
+          sha256sum *.zip | tee sha256.txt
+          mkdir t3d limbo
+          unzip -q 'Terrain3D_v1.1.0-stable.zip' -d t3d
+          unzip -q 'limboai+v1.8.1.gdextension-4.6.zip' -d limbo
+          find t3d limbo -type d -name bin
+
+      - name: Copy desktop binaries into addons/*/bin
+        run: |
+          set -euo pipefail
+          copy_bins() {
+            local src="$1" dst="$2"; shift 2
+            for pat in "$@"; do
+              for f in "$src"/$pat; do
+                [ -e "$f" ] || continue
+                local name; name="$(basename "$f")"
+                if [ -e "$dst/$name" ]; then
+                  echo "::notice title=kept existing::$dst/$name"
+                else
+                  cp -R "$f" "$dst/"
+                  echo "::notice title=added::$dst/$name"
+                fi
+              done
+            done
+          }
+          T3D_BIN="$(find /tmp/vendor/t3d -type d -path '*addons/terrain_3d/bin' | head -n1)"
+          LIMBO_BIN="$(find /tmp/vendor/limbo -type d -path '*addons/limboai/bin' | head -n1)"
+          test -n "$T3D_BIN" && test -n "$LIMBO_BIN"
+          copy_bins "$T3D_BIN" addons/terrain_3d/bin \
+            'libterrain.windows.*.x86_64.dll' 'libterrain.macos.*.framework' 'libterrain.linux.release.x86_64.so'
+          copy_bins "$LIMBO_BIN" addons/limboai/bin \
+            'liblimboai.windows.*.x86_64.dll' 'liblimboai.macos.*.framework' 'liblimboai.linux.template_release.x86_64.so'
+          for req in addons/terrain_3d/bin/libterrain.windows.debug.x86_64.dll \
+                     addons/terrain_3d/bin/libterrain.windows.release.x86_64.dll \
+                     addons/limboai/bin/liblimboai.windows.editor.x86_64.dll \
+                     addons/limboai/bin/liblimboai.windows.template_release.x86_64.dll; do
+            if [ ! -f "$req" ]; then echo "::error title=missing::$req"; exit 1; fi
+          done
+          {
+            echo "# Vendored native addon binaries"
+            echo
+            echo "Copied unmodified from the official upstream GitHub releases by"
+            echo "\`.github/workflows/vendor-addon-binaries.yml\` (run ${GITHUB_RUN_ID})."
+            echo
+            echo "- Terrain3D v1.1.0-stable: https://github.com/TokisanGames/Terrain3D/releases/tag/v1.1.0-stable (MIT)"
+            echo "- LimboAI v1.8.1 (GDExtension): https://github.com/limbonaut/limboai/releases/tag/v1.8.1 (MIT)"
+            echo
+            echo "## Source zip SHA-256"
+            echo '```'
+            cat /tmp/vendor/sha256.txt
+            echo '```'
+            echo
+            echo "## Files in addons/*/bin"
+            echo '```'
+            (cd addons && find terrain_3d/bin limboai/bin -maxdepth 1 -mindepth 1 | sort | while read -r p; do echo "$(du -sk "$p" | cut -f1) KB  $p"; done)
+            echo '```'
+          } > addons/VENDORED_BINARIES.md
+          cat addons/VENDORED_BINARIES.md
+          du -sh addons/terrain_3d/bin addons/limboai/bin | while read -r l; do echo "::notice title=size::$l"; done
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add addons/terrain_3d/bin addons/limboai/bin addons/VENDORED_BINARIES.md
+          if git diff --cached --quiet; then
+            echo "::notice title=vendor::Nothing new to commit"
+            exit 0
+          fi
+          git commit -m "chore(addons): vendor official Terrain3D v1.1.0 & LimboAI v1.8.1 Windows/macOS/Linux-release binaries"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+          echo "::notice title=vendor::Pushed $(git rev-parse --short HEAD) to ${GITHUB_REF_NAME}"

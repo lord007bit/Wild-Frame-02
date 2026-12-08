@@ -29,4 +29,13 @@ jobs:
           python3 .skills/write-a-skill/scripts/skill_review_checklist_runner.py .skills/wf-godot-conventions
 
       - name: Run headless smoke boot & test suite
-        run: ./scripts/run_tests.sh
+        run: |
+          set -o pipefail
+          ./scripts/run_tests.sh 2>&1 | tee test_output.log
+
+      - name: Surface test failures as annotations
+        if: failure()
+        run: |
+          grep -E '^  - |\[FAIL|FAILED|SCRIPT ERROR|Parse Error|ERROR:' test_output.log | head -n 40 | while IFS= read -r line; do
+            echo "::error title=Test failure::${line}"
+          done
