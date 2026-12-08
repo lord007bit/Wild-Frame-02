@@ -1,7 +1,7 @@
 # Vendored native addon binaries
 
 Copied unmodified from the official upstream GitHub releases by
-`.github/workflows/vendor-addon-binaries.yml` (run 48099404459).
+`.github/workflows/vendor-addon-binaries.yml` (run 48104346063).
 
 - Terrain3D v1.1.0-stable: https://github.com/TokisanGames/Terrain3D/releases/tag/v1.1.0-stable (MIT)
 - LimboAI v1.8.1 (GDExtension): https://github.com/limbonaut/limboai/releases/tag/v1.8.1 (MIT)
