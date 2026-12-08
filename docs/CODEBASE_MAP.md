@@ -143,7 +143,7 @@ Wild-Frame-02/
 │   ├── photography/                  # `CameraSpec`, `CameraCatalog` (`M1` & `R5 Mk II` bodies, 3 lenses), `PhotoSubjectInfo`, `PhotoRecord`
 │   └── progression/                  # `AssignmentCatalog` (13 contracts) & `UpgradeCatalog` (12 gear/tool/guide items + 5 ranks)
 │
-├── addons/                           # Pinned third-party Godot 4.7.2 addons
+├── addons/                           # Pinned third-party Godot 4.7.2 addons (Win x64 / macOS / Linux x64 GDExtension binaries vendored from official releases — see `addons/VENDORED_BINARIES.md`)
 │   ├── terrain_3d/                   # TokisanGames/Terrain3D v1.1.0-stable (MIT)
 │   ├── limboai/                      # limbonaut/limboai v1.8.1 (MIT)
 │   └── phantom_camera/               # ramokz/phantom-camera v0.12.1.1 (MIT)
