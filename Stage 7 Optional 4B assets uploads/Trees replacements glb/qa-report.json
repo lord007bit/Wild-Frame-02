@@ -1,0 +1,193 @@
+{
+  "report": "Wild Frame vegetation asset QA",
+  "generatedAt": "2026-12-08T11:32:05.218Z",
+  "pipeline": "Procedural botanical geometry + embedded 1K PBR textures",
+  "validationMethod": "GLB 2.0 binary header parse, JSON asset graph inspection, bounds + accessor audit, triangle budget count, embedded image check",
+  "totals": {
+    "assets": 4,
+    "triangles": 61078,
+    "vertices": 126349,
+    "bytes": 10923008,
+    "textures": 8,
+    "passed": 4,
+    "megabytes": 10.4
+  },
+  "assets": [
+    {
+      "filename": "tree_baltic_pine_01.glb",
+      "commonName": "Baltic Pine",
+      "latinName": "Pinus sylvestris",
+      "triangles": 14853,
+      "triangleBudget": [
+        8000,
+        25000
+      ],
+      "vertices": 22845,
+      "fileSizeMB": 2.38,
+      "textureResolution": "1024 bark · 1K foliage atlas",
+      "embeddedImages": 2,
+      "heightM": 16.65,
+      "spreadM": 15.28,
+      "bounds": {
+        "min": [
+          -7.155,
+          0,
+          -7.137
+        ],
+        "max": [
+          7.082,
+          16.648,
+          8.147
+        ]
+      },
+      "seed": 71423,
+      "checks": {
+        "glbValid": true,
+        "glbVersion2": true,
+        "independentFile": true,
+        "groundedAtY0": true,
+        "correctScale": true,
+        "triangleBudgetMet": true,
+        "embeddedTextures": true,
+        "noExternalDependencies": true,
+        "normalsPresent": true,
+        "uvsPresent": true,
+        "materialsPresent": true,
+        "singleOriginNode": true
+      },
+      "result": "PASS"
+    },
+    {
+      "filename": "tree_black_alder_01.glb",
+      "commonName": "Black Alder",
+      "latinName": "Alnus glutinosa",
+      "triangles": 20690,
+      "triangleBudget": [
+        8000,
+        25000
+      ],
+      "vertices": 47036,
+      "fileSizeMB": 3.36,
+      "textureResolution": "1024 bark · 1K foliage atlas",
+      "embeddedImages": 2,
+      "heightM": 12.81,
+      "spreadM": 13.91,
+      "bounds": {
+        "min": [
+          -6.274,
+          0,
+          -5.836
+        ],
+        "max": [
+          7.635,
+          12.812,
+          5.625
+        ]
+      },
+      "seed": 90211,
+      "checks": {
+        "glbValid": true,
+        "glbVersion2": true,
+        "independentFile": true,
+        "groundedAtY0": true,
+        "correctScale": true,
+        "triangleBudgetMet": true,
+        "embeddedTextures": true,
+        "noExternalDependencies": true,
+        "normalsPresent": true,
+        "uvsPresent": true,
+        "materialsPresent": true,
+        "singleOriginNode": true
+      },
+      "result": "PASS"
+    },
+    {
+      "filename": "tree_goat_willow_01.glb",
+      "commonName": "Goat Willow",
+      "latinName": "Salix caprea",
+      "triangles": 15995,
+      "triangleBudget": [
+        6000,
+        20000
+      ],
+      "vertices": 36824,
+      "fileSizeMB": 2.88,
+      "textureResolution": "1024 bark · 1K foliage atlas",
+      "embeddedImages": 2,
+      "heightM": 9.66,
+      "spreadM": 11.24,
+      "bounds": {
+        "min": [
+          -5.44,
+          0,
+          -5.889
+        ],
+        "max": [
+          5.799,
+          9.664,
+          4.713
+        ]
+      },
+      "seed": 34057,
+      "checks": {
+        "glbValid": true,
+        "glbVersion2": true,
+        "independentFile": true,
+        "groundedAtY0": true,
+        "correctScale": true,
+        "triangleBudgetMet": true,
+        "embeddedTextures": true,
+        "noExternalDependencies": true,
+        "normalsPresent": true,
+        "uvsPresent": true,
+        "materialsPresent": true,
+        "singleOriginNode": true
+      },
+      "result": "PASS"
+    },
+    {
+      "filename": "shrub_european_spindle_01.glb",
+      "commonName": "European Spindle",
+      "latinName": "Euonymus europaeus",
+      "triangles": 9540,
+      "triangleBudget": [
+        3000,
+        10000
+      ],
+      "vertices": 19644,
+      "fileSizeMB": 1.79,
+      "textureResolution": "1024 bark · 1K foliage atlas",
+      "embeddedImages": 2,
+      "heightM": 2.96,
+      "spreadM": 3.36,
+      "bounds": {
+        "min": [
+          -1.766,
+          0,
+          -1.671
+        ],
+        "max": [
+          1.595,
+          2.96,
+          1.501
+        ]
+      },
+      "seed": 55219,
+      "checks": {
+        "glbValid": true,
+        "glbVersion2": true,
+        "independentFile": true,
+        "groundedAtY0": true,
+        "correctScale": true,
+        "triangleBudgetMet": true,
+        "embeddedTextures": true,
+        "noExternalDependencies": true,
+        "normalsPresent": true,
+        "uvsPresent": true,
+        "materialsPresent": true,
+        "singleOriginNode": true
+      },
+      "result": "PASS"
+    }
+  ]
+}

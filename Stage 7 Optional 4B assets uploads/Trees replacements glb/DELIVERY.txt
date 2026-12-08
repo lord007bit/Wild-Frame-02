@@ -1,0 +1,9 @@
+WILD FRAME — TEMPERATE RESERVE VEGETATION
+Collection v1.4.0 · four independent GLB 2.0 assets
+
+tree_baltic_pine_01.glb — Baltic Pine (Pinus sylvestris) · 14,853 tris · 16.65 m
+tree_black_alder_01.glb — Black Alder (Alnus glutinosa) · 20,690 tris · 12.81 m
+tree_goat_willow_01.glb — Goat Willow (Salix caprea) · 15,995 tris · 9.66 m
+shrub_european_spindle_01.glb — European Spindle (Euonymus europaeus) · 9,540 tris · 2.96 m
+
+Each GLB is self-contained with embedded 1K PNG textures. Units: meters. Y-up. Grounded at Y = 0.

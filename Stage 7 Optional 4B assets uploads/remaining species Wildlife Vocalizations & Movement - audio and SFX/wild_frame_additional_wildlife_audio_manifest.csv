@@ -1,0 +1,12 @@
+Filename,Species,Sound type,Duration,Sample rate,Bit depth,Channels,Generation status
+european_badger_growl.wav,European Badger (Meles meles),Vocalization - growl/snarl,3.20 s,48000 Hz,16-bit PCM,Mono (1),Generated - procedural DSP synthesis (not field-recorded); validated format
+european_badger_footsteps.wav,European Badger (Meles meles),Movement - footsteps on forest floor,6.00 s,48000 Hz,16-bit PCM,Mono (1),Generated - procedural DSP synthesis (not field-recorded); validated format
+european_badger_digging.wav,European Badger (Meles meles),Movement - digging and soil scraping,6.00 s,48000 Hz,16-bit PCM,Mono (1),Generated - procedural DSP synthesis (not field-recorded); validated format
+eurasian_otter_chirp.wav,Eurasian Otter (Lutra lutra),Vocalization - chirp/squeak,2.50 s,48000 Hz,16-bit PCM,Mono (1),Generated - procedural DSP synthesis (not field-recorded); validated format
+eurasian_otter_water_movement.wav,Eurasian Otter (Lutra lutra),Movement - swimming in shallow freshwater,6.00 s,48000 Hz,16-bit PCM,Mono (1),Generated - procedural DSP synthesis (not field-recorded); validated format
+eurasian_otter_diving_splash.wav,Eurasian Otter (Lutra lutra),Movement - entry splash and dive,3.00 s,48000 Hz,16-bit PCM,Mono (1),Generated - procedural DSP synthesis (not field-recorded); validated format
+common_frog_croak.wav,Common Frog (Rana temporaria),Vocalization - short croak call,1.40 s,48000 Hz,16-bit PCM,Mono (1),Generated - procedural DSP synthesis (not field-recorded); validated format
+common_frog_wetland_call.wav,Common Frog (Rana temporaria),Vocalization - calls in wetland ambience,7.00 s,48000 Hz,16-bit PCM,Mono (1),Generated - procedural DSP synthesis (not field-recorded); validated format
+red_squirrel_alarm_chatter.wav,Red Squirrel (Sciurus vulgaris),Vocalization - alarm chattering,3.00 s,48000 Hz,16-bit PCM,Mono (1),Generated - procedural DSP synthesis (not field-recorded); validated format
+red_squirrel_footsteps.wav,Red Squirrel (Sciurus vulgaris),Movement - light paw steps and leaf touches,5.00 s,48000 Hz,16-bit PCM,Mono (1),Generated - procedural DSP synthesis (not field-recorded); validated format
+red_squirrel_branch_movement.wav,Red Squirrel (Sciurus vulgaris),"Movement - claws on bark, branch and foliage",6.00 s,48000 Hz,16-bit PCM,Mono (1),Generated - procedural DSP synthesis (not field-recorded); validated format
