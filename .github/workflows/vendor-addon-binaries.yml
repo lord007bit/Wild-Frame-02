@@ -74,7 +74,7 @@ jobs:
             echo "# Vendored native addon binaries"
             echo
             echo "Copied unmodified from the official upstream GitHub releases by"
-            echo "\`.github/workflows/vendor-addon-binaries.yml\` (run ${GITHUB_RUN_ID})."
+            echo "\`.github/workflows/vendor-addon-binaries.yml\`."
             echo
             echo "- Terrain3D v1.1.0-stable: https://github.com/TokisanGames/Terrain3D/releases/tag/v1.1.0-stable (MIT)"
             echo "- LimboAI v1.8.1 (GDExtension): https://github.com/limbonaut/limboai/releases/tag/v1.8.1 (MIT)"
