@@ -10,7 +10,9 @@ WILD FRAME is a **Godot project**, not a ready-made `.exe`. You have three ways 
 | **B. Launch from a shortcut/command line** | Run Godot with the project path; the game window opens with no editor | Easy (after doing A once) | Quick launches |
 | **C. Export a standalone `.exe`** | Build `WildFrame.exe` that runs without Godot | Medium (one-time ~1.3 GB template download) | A "real game" build, sharing with friends |
 
-Every way needs **Part 1 → Part 4** below. Do those once, then pick A, B or C.
+Every way needs **Part 1 → Part 5** below. Do those once, then pick A, B or C.
+
+> ✅ **Good news:** the Windows, macOS and Linux files for the game's two native addons (Terrain3D + LimboAI) are **already included in the repo**. You only need to **download the repo → unzip → install Godot 4.7.2 → open → play**. Godot itself can't be stored in the repo (its `.exe` is larger than GitHub's 100 MB file limit), so you download it once from the official site (Part 3).
 
 ---
 
@@ -28,15 +30,11 @@ Every way needs **Part 1 → Part 4** below. Do those once, then pick A, B or C.
 
 ---
 
-## Part 1: Make sure the latest version is on GitHub (Stage 7)
+## Part 1: Which version to download
 
-Stage 7 (the photoreal trees, 18 species and safari cruiser) is currently in **Pull Request #10** and is **not yet merged into `main`**. Pick one:
+Stage 7 (PR #10: photoreal trees, 18 species, safari cruiser) is **merged into `main`**, so just download **`main`**, the default branch.
 
-- **Option 1 (recommended): merge it first.**
-  1. Open https://github.com/lord007bit/Wild-Frame-02/pull/10
-  2. Click **Merge pull request**, then **Confirm merge**.
-  3. Now `main` has everything, and you can download `main` below.
-- **Option 2: download the branch directly** without merging. The branch is `arena/77fe31a4-wild-frame-02`. The commands below show how.
+> The game launch guide and the bundled addon files arrive in `main` with **PR #11**. If PR #11 isn't merged yet when you read this, download the branch `arena/77fe31a4-wild-frame-02` instead. The commands below show how.
 
 ---
 
@@ -63,7 +61,7 @@ cd C:/Games
 git clone --depth 1 https://github.com/lord007bit/Wild-Frame-02.git WildFrame
 ```
 
-If you did **not** merge PR #10, clone the Stage 7 branch instead:
+If PR #11 is **not merged yet**, clone the branch instead:
 
 ```bash
 git clone --depth 1 --branch arena/77fe31a4-wild-frame-02 https://github.com/lord007bit/Wild-Frame-02.git WildFrame
@@ -83,12 +81,12 @@ git pull
 1. Install **GitHub Desktop**: https://desktop.github.com and sign in.
 2. **File → Clone repository → URL**, then paste `https://github.com/lord007bit/Wild-Frame-02`.
 3. **Local path:** `C:\Games\WildFrame`, then click **Clone**. This downloads the full history, about 6 GB in total.
-4. If you didn't merge PR #10: click **Current branch** at the top and choose `arena/77fe31a4-wild-frame-02`.
+4. Only if PR #11 isn't merged yet: click **Current branch** at the top and choose `arena/77fe31a4-wild-frame-02`.
 
 ### Method 2C: Download ZIP (simplest, but slow and no easy updates)
 
 1. Open https://github.com/lord007bit/Wild-Frame-02
-2. If you didn't merge PR #10: use the branch dropdown (shows `main`) and select `arena/77fe31a4-wild-frame-02`.
+2. Only if PR #11 isn't merged yet: use the branch dropdown (shows `main`) and select `arena/77fe31a4-wild-frame-02`.
 3. Click the green **Code** button, then **Download ZIP**. It is about 3 GB and can take a while.
 4. Right-click the ZIP, choose **Extract All…**, and extract to `C:\Games\`.
 5. Rename the extracted folder (e.g. `Wild-Frame-02-main`) to `WildFrame`. Make sure `C:\Games\WildFrame\project.godot` exists, not `C:\Games\WildFrame\Wild-Frame-02-main\project.godot`.
@@ -119,43 +117,41 @@ The project is pinned to **Godot `4.7.2-stable`**, the **standard** build, not "
 
 ---
 
-## Part 4: Add the Windows/macOS addon files (⚠️ required on Windows and macOS)
+## Part 4: Addon files (already included: just double-check)
 
 The game uses two native addons:
 - **Terrain3D v1.1.0**: the 4 × 4 km terrain and all trees and rocks
 - **LimboAI v1.8.1**: the animal behaviour AI
 
-The repository only includes their **Linux** library files, because the game was built and tested on Linux. **On Windows or macOS you must add your platform's files once**. If you skip this, Godot shows errors like `Can't open dynamic library ... libterrain.windows.debug.x86_64.dll` or `Could not find type "Terrain3D"`, and the game won't start.
+Their library files for **Windows, macOS and Linux** are **already in the repo**. They were copied unmodified from the official GitHub releases; see `addons/VENDORED_BINARIES.md` for the exact sources and SHA-256 checksums. **You don't need to download anything here.**
 
-> **Linux users:** playing in the editor (Way A/B) already works, so skip to Part 5. You still need these files for Way C (exporting).
+Quick check: these files should exist in your downloaded project.
 
-### 4.1 Terrain3D
+**`WildFrame\addons\terrain_3d\bin\`**
 
-1. Open https://github.com/TokisanGames/Terrain3D/releases/tag/v1.1.0-stable
-2. Download **`Terrain3D_v1.1.0-stable.zip`** (~45 MB).
-3. Extract it anywhere (e.g. your Downloads folder).
-4. Inside the extracted files, find the folder **`addons\terrain_3d\bin\`**.
-5. Copy **all files** from that `bin` folder into:
-   `C:\Games\WildFrame\addons\terrain_3d\bin\`
-   If Windows asks, choose **Replace the files in the destination**.
-6. Check: `C:\Games\WildFrame\addons\terrain_3d\bin\` must now contain
-   - `libterrain.windows.debug.x86_64.dll`, used when playing in the editor
-   - `libterrain.windows.release.x86_64.dll`, used by an exported `.exe`
+| File | Used for |
+| :--- | :--- |
+| `libterrain.windows.debug.x86_64.dll` | Windows: playing in the Godot editor (Ways A/B) |
+| `libterrain.windows.release.x86_64.dll` | Windows: exported `WildFrame.exe` (Way C) |
+| `libterrain.linux.debug.x86_64.so` / `libterrain.linux.release.x86_64.so` | Linux editor / export |
+| `libterrain.macos.debug.framework` / `libterrain.macos.release.framework` | macOS editor / export |
 
-### 4.2 LimboAI
+**`WildFrame\addons\limboai\bin\`**
 
-1. Open https://github.com/limbonaut/limboai/releases/tag/v1.8.1
-2. Download **`limboai+v1.8.1.gdextension-4.6.zip`** (~32 MB).
-   - Use the **gdextension** zip only. Do **not** download the huge "godot-4.7.2.editor" or "export-templates" files from that page; those are a different custom engine.
-   - "4.6" in the name means "works with Godot 4.6 and newer", so it is correct for 4.7.2.
-3. Extract it.
-4. Find the folder **`addons\limboai\bin\`** inside.
-5. Copy **all files** from it into `C:\Games\WildFrame\addons\limboai\bin\` (choose **Replace**).
-6. Check: `C:\Games\WildFrame\addons\limboai\bin\` must now contain
-   - `liblimboai.windows.editor.x86_64.dll`, used in the editor
-   - `liblimboai.windows.template_release.x86_64.dll`, used by an exported `.exe`
+| File | Used for |
+| :--- | :--- |
+| `liblimboai.windows.editor.x86_64.dll` | Windows: playing in the Godot editor (Ways A/B) |
+| `liblimboai.windows.template_release.x86_64.dll` | Windows: exported `WildFrame.exe` (Way C) |
+| `liblimboai.linux.editor.x86_64.so` / `liblimboai.linux.template_release.x86_64.so` | Linux editor / export |
+| `liblimboai.macos.editor.framework` / `liblimboai.macos.template_release.framework` | macOS editor / export |
 
-**macOS:** the same zips contain `.framework` folders (`libterrain.macos.*.framework`, `liblimboai.macos.*.framework`). Copy them the same way.
+### If a file is ever missing (manual fallback)
+
+This only applies if you somehow got an older copy without these files:
+1. **Terrain3D:** download `Terrain3D_v1.1.0-stable.zip` from https://github.com/TokisanGames/Terrain3D/releases/tag/v1.1.0-stable, extract it, and copy every file from its `addons/terrain_3d/bin/` folder into **`WildFrame/addons/terrain_3d/bin/`**.
+2. **LimboAI:** download `limboai+v1.8.1.gdextension-4.6.zip` from https://github.com/limbonaut/limboai/releases/tag/v1.8.1, extract it, and copy every file from its `addons/limboai/bin/` folder into **`WildFrame/addons/limboai/bin/`**.
+   - Use the gdextension zip, *not* the large "godot-4.7.2.editor" downloads. "4.6" means "4.6 and newer".
+3. Choose **Replace** if Windows asks, then restart Godot.
 
 ---
 
@@ -167,8 +163,8 @@ The repository only includes their **Linux** library files, because the game was
    - This can take **5–20 minutes** depending on your CPU and disk; an SSD helps a lot.
    - The progress bar may seem stuck on large files (wildlife models, HDRI skies). That's normal; don't close it.
    - This only happens once. Later opens take seconds.
-4. When the editor finishes loading, look at the **Output** panel at the bottom. There should be **no red errors** about `Terrain3D`, `LimboAI`, `.dll` or `.gdextension`. If there are, recheck Part 4 and restart Godot.
-5. Optional, recommended after Part 4: **Project → Reload Current Project** once, so the addons load cleanly.
+4. When the editor finishes loading, look at the **Output** panel at the bottom. There should be **no red errors** about `Terrain3D`, `LimboAI`, `.dll` or `.gdextension`. If there are, check the file list in Part 4 and restart Godot.
+5. Optional: **Project → Reload Current Project** once after the first import, so everything loads cleanly.
 
 ---
 
@@ -226,7 +222,7 @@ This builds a normal game folder that runs **without Godot installed**, which is
 1. **Install export templates (one-time, ~1.3 GB):**
    In the Godot editor, go to **Editor → Manage Export Templates… → Download and Install**. Wait until it shows "installed".
    - Alternative: download `Godot_v4.7.2-stable_export_templates.tpz` from the 4.7.2 release page, then use **Manage Export Templates → Install from File**.
-2. Make sure **Part 4** is done: the `*.release.*` / `*.template_release.*` DLLs must be in the `bin` folders.
+2. The release DLLs (`*.release.*` / `*.template_release.*`) are already in the `bin` folders (Part 4). Godot copies them next to the exported `.exe` automatically.
 3. Go to **Project → Export…**
 4. Select the **Windows Desktop** preset (already configured: x86_64, output `export/windows/WildFrame.exe`).
 5. Click **Export Project…**
@@ -264,7 +260,7 @@ The repo also includes `./scripts/ensure_godot.sh` (fetches the pinned Godot) an
 **macOS**
 - Download `Godot_v4.7.2-stable_macos.universal.zip`, unzip, and move `Godot.app` to Applications.
 - The first time, right-click `Godot.app` and choose **Open** (Gatekeeper warning).
-- Do Part 4 with the `.framework` folders.
+- The macOS addon `.framework` files are already included (Part 4).
 - Import the project (Part 5), then press **⌘B** or the ▶ button to play.
 - If macOS blocks the addon frameworks, allow them in **System Settings → Privacy & Security**.
 
@@ -346,7 +342,7 @@ The repo also includes `./scripts/ensure_godot.sh` (fetches the pinned Godot) an
 
 | Problem | Fix |
 | :--- | :--- |
-| `Can't open dynamic library ... .dll`, `Could not find type "Terrain3D"`, `BTPlayer`/`LimboHSM` not found, or the terrain is missing | Part 4 was skipped or files went to the wrong folder. The DLLs must be directly inside `addons\terrain_3d\bin\` and `addons\limboai\bin\`. Restart Godot afterwards. |
+| `Can't open dynamic library ... .dll`, `Could not find type "Terrain3D"`, `BTPlayer`/`LimboHSM` not found, or the terrain is missing | An addon file is missing (old download?). Check the list in Part 4; use the manual fallback there if needed. Files must be directly inside `addons\terrain_3d\bin\` and `addons\limboai\bin\`. Restart Godot. |
 | Clone fails with "Filename too long" | Run `git config --global core.longpaths true`, delete the partial folder, and clone again into a short path like `C:\Games\WildFrame`. |
 | ZIP extraction errors | Use 7-Zip and extract to `C:\Games\`. |
 | Import seems stuck for minutes | Normal on the first open (large models and HDRIs). Wait up to ~20 min. Don't close Godot. |
@@ -354,7 +350,7 @@ The repo also includes `./scripts/ensure_godot.sh` (fetches the pinned Godot) an
 | Mouse doesn't move the view | Click inside the game window. Esc releases the mouse. |
 | Low FPS | Close other apps, use a smaller window (`--resolution 1280x720`), plug in your laptop charger, and use an exported release build (Way C), which is faster than the editor. |
 | Project opens with "upgrade project" warning | You're using a different Godot version. Cancel and use **4.7.2-stable**. |
-| Exported `.exe` closes immediately | The `.pck` or the two DLLs aren't next to the `.exe`, or the release DLLs from Part 4 are missing. Re-export after doing Part 4. |
+| Exported `.exe` closes immediately | The `.pck` or the two DLLs aren't next to the `.exe`. Keep the whole export folder together, or re-export. |
 | Want to see logs | Run `Godot_v4.7.2-stable_win64_console.exe --path C:\Games\WildFrame` to see errors in the console window. |
 | Want a clean re-import | Close Godot, delete the hidden `C:\Games\WildFrame\.godot\` folder, and reopen. The import runs again. |
 
@@ -362,10 +358,10 @@ The repo also includes `./scripts/ensure_godot.sh` (fetches the pinned Godot) an
 
 ## Summary checklist
 
-- [ ] PR #10 merged (or branch `arena/77fe31a4-wild-frame-02` downloaded)
+- [ ] Downloaded `main` (or branch `arena/77fe31a4-wild-frame-02` if PR #11 isn't merged yet)
 - [ ] Project in a short path, e.g. `C:\Games\WildFrame`
 - [ ] Godot **4.7.2-stable** (standard, not .NET) downloaded and extracted
-- [ ] Terrain3D v1.1.0 + LimboAI v1.8.1 **Windows DLLs** copied into `addons/*/bin/`
+- [ ] Addon files present in `addons/terrain_3d/bin/` and `addons/limboai/bin/` (already included; just check)
 - [ ] Project imported once in Godot (wait for the import to finish)
 - [ ] Play: **F5 in the editor** (Way A), **shortcut / `--path`** (Way B), or **exported `WildFrame.exe`** (Way C)
 
