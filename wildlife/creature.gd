@@ -40,6 +40,10 @@ var _is_initialized: bool = false
 var _last_emitted_alert: StringName = &"calm"
 var _vocal_cooldown_sec: float = 8.0
 var _step_accum_m: float = 0.0
+## Deterministic simulated AI clock + per-creature phase (replaces wall-clock/instance-id
+## noise so identical seeds always replay identical behaviour).
+var _sim_time_sec: float = 0.0
+var _sway_phase: float = 0.0
 
 
 func setup_creature(
@@ -53,6 +57,7 @@ func setup_creature(
 	home_anchor = spawn_pos
 	water_target_xz = nearest_water_xz
 	_rng.seed = rng_seed
+	_sway_phase = float(posmod(rng_seed, 97))
 	hunger = _rng.randf_range(0.28, 0.68)
 	thirst = _rng.randf_range(0.22, 0.64)
 	fatigue = _rng.randf_range(0.12, 0.48)
@@ -127,6 +132,7 @@ func step_ai(delta: float) -> void:
 	if not _is_initialized or species == null or delta <= 0.0:
 		return
 
+	_sim_time_sec += delta
 	_advance_physiological_drives(delta)
 
 	var phase_id: StringName = GameClock.get_phase() if GameClock != null else &"day"
@@ -293,7 +299,7 @@ func _execute_drink_step(delta: float) -> void:
 func _execute_forage_step(delta: float, forage_id: StringName) -> void:
 	hunger = maxf(0.0, hunger - delta * 0.16)
 	var drift_spd: float = species.walk_speed_mps * (0.55 if forage_id == &"stalk_forage" else 0.24)
-	var sway_yaw: float = sin(float(Time.get_ticks_msec()) * 0.001 + float(get_instance_id() % 97)) * 0.35
+	var sway_yaw: float = sin(_sim_time_sec + _sway_phase) * 0.35
 	var dir: Vector2 = heading_xz.rotated(sway_yaw * delta)
 	_steer_toward_direction(dir.normalized(), drift_spd, delta)
 
