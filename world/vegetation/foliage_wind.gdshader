@@ -9,6 +9,9 @@ global uniform float wf_rain_wetness;
 uniform vec4 albedo_tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap;
 uniform bool use_albedo_tex = false;
+uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap;
+uniform bool use_normal_tex = false;
+uniform float normal_strength : hint_range(0.0, 2.0) = 1.0;
 uniform float alpha_scissor : hint_range(0.0, 0.95) = 0.0;
 uniform float base_roughness : hint_range(0.1, 1.0) = 0.86;
 uniform float canopy_height_m : hint_range(0.5, 16.0) = 4.2;
@@ -47,6 +50,10 @@ void fragment() {
 	vec3 base_rgb = tex_c.rgb * albedo_tint.rgb * v_instance_color;
 	float wetness = clamp(wf_rain_wetness, 0.0, 1.0);
 	ALBEDO = base_rgb * mix(1.0, 0.78, wetness);
+	if (use_normal_tex) {
+		NORMAL_MAP = texture(normal_tex, UV).rgb;
+		NORMAL_MAP_DEPTH = normal_strength;
+	}
 	ROUGHNESS = mix(base_roughness, 0.34, wetness * 0.72);
 	SPECULAR = mix(0.22, 0.54, wetness);
 }

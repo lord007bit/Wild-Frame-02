@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review — STAGE_7_REPORT.md</title>
+<style>
+:root {
+  --bg:#fdfcfa; --surface:#fff; --border:#e4e2db; --text:#1b1a16; --muted:#6b6862;
+  --accent:#295fcc; --blocker:#b3261e; --major:#a45c00; --minor:#3d6b2e; --nit:#6b6862;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#16151a; --surface:#1e1d24; --border:#33313c; --text:#eceaf2;
+          --muted:#a5a1b0; --accent:#8ab0ff; --blocker:#ff8a80; --major:#f0b357;
+          --minor:#8fd07a; --nit:#a5a1b0; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.65 -apple-system,
+  BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; }
+header { position:sticky; top:0; z-index:20; display:flex; gap:12px; align-items:center;
+  flex-wrap:wrap; padding:10px 16px; background:var(--surface);
+  border-bottom:1px solid var(--border); }
+header h1 { font-size:15px; margin:0; font-weight:600; }
+header .sp { flex:1; }
+input, select, textarea, button { font:inherit; color:inherit; background:var(--surface);
+  border:1px solid var(--border); border-radius:6px; padding:5px 8px; }
+button { cursor:pointer; }
+button.primary { background:var(--accent); border-color:var(--accent); color:#fff;
+  font-weight:600; }
+#counts { font-size:13px; color:var(--muted); }
+main { display:grid; grid-template-columns:minmax(0,1fr) 380px; gap:0; align-items:start; }
+#doc { padding:32px 28px 120px; max-width:78ch; }
+#doc [data-hg] { position:relative; border-radius:6px; transition:background .12s; }
+#doc [data-hg]:hover { background:color-mix(in srgb, var(--accent) 7%, transparent); }
+#doc [data-hg].tagged { box-shadow:inset 3px 0 0 var(--accent); padding-left:10px; }
+#doc [data-hg].active { background:color-mix(in srgb, var(--accent) 14%, transparent); }
+#doc h1,#doc h2,#doc h3 { line-height:1.25; margin:1.5em 0 .5em; }
+#doc h2 { border-bottom:1px solid var(--border); padding-bottom:.2em; }
+#doc pre { background:color-mix(in srgb, var(--text) 6%, transparent); padding:12px 14px;
+  border-radius:8px; overflow-x:auto; }
+#doc code { font:.88em/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+#doc table { border-collapse:collapse; width:100%; }
+#doc th,#doc td { border:1px solid var(--border); padding:6px 10px; text-align:left; }
+#doc blockquote { margin:1em 0; padding:.1em 1em; border-left:3px solid var(--border);
+  color:var(--muted); }
+#doc img { max-width:100%; height:auto; }
+aside { position:sticky; top:53px; height:calc(100vh - 53px); overflow-y:auto;
+  border-left:1px solid var(--border); background:var(--surface); padding:14px; }
+.item { border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:10px; }
+.item .row { display:flex; gap:6px; align-items:center; margin-bottom:6px; }
+.item .row select { flex:0 0 auto; }
+.item .blk { font:12px ui-monospace,monospace; color:var(--muted); flex:1; }
+.item textarea { width:100%; min-height:64px; resize:vertical; }
+.item blockquote { margin:0 0 6px; padding:4px 8px; border-left:2px solid var(--accent);
+  font-size:13px; color:var(--muted); max-height:4.5em; overflow:hidden; }
+.sev-BLOCKER { color:var(--blocker); font-weight:700; }
+.sev-MAJOR { color:var(--major); font-weight:600; }
+.sev-MINOR { color:var(--minor); }
+.sev-NIT, .sev-EDIT, .sev-NOTE { color:var(--nit); }
+.empty { color:var(--muted); font-size:14px; padding:8px 4px; }
+#toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%);
+  background:var(--text); color:var(--bg); padding:9px 16px; border-radius:8px;
+  font-size:14px; opacity:0; pointer-events:none; transition:opacity .2s; }
+#toast.on { opacity:1; }
+@media (max-width:900px) {
+  main { grid-template-columns:1fr; }
+  aside { position:static; height:auto; border-left:0; border-top:1px solid var(--border); }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Review: STAGE_7_REPORT.md</h1>
+  <span id="counts">no feedback yet</span>
+  <span class="sp"></span>
+  <label>Reviewer <input id="reviewer" placeholder="your name" size="14"></label>
+  <button id="add-note">Overall note</button>
+  <button id="copy">Copy</button>
+  <button id="export" class="primary">Export feedback</button>
+</header>
+<main>
+  <div id="doc"><h1 data-hg="b1">WILD FRAME — Stage 7 Completion Report (<code>0.8.0-stage7</code>)</h1>
+<p data-hg="b2"><strong>Stage:</strong> Stage 7 — Visual &amp; Art Pass <strong>Branch:</strong> <code>arena/77fe31a4-wild-frame-02</code> (fast-forwarded from <code>origin/main</code> @ <code>4bd333e</code>) <strong>Engine:</strong> Godot <code>4.7.2-stable</code> (<code>Forward+</code>, verified headless on Linux <code>x86_64</code>) <strong>Verification Gate:</strong> <code>88</code> <code>.gd</code> files with <code>0</code> lint violations · <code>1017 / 1017</code> headless assertions passed across <code>8</code> suites · <code>0</code> import, runtime or shader warnings <strong>Main scene:</strong> <code>res://core/bootstrap/stage7_visual_main.tscn</code> (<code>Stage7VisualMain extends Stage6ImmersionMain</code>)</p>
+<hr data-hg="b3">
+<h2 data-hg="b4">1. Stage 7 Asset Audit, Repair &amp; Integration</h2>
+<p data-hg="b5">Every file in <code>"Stage 7 Optional 4B assets uploads"</code> (51 files) was inspected and rendered from four views. I repaired or normalized each asset where needed and installed it into a canonical <code>res://</code> folder. The raw staging folder was then removed, the same as in Stage 6.</p>
+<p data-hg="b6">All new GLBs follow the same rules:</p>
+<ul data-hg="b7"><li>wrapped under a <code>&lt;Name&gt;ForwardRoot</code> node</li><li>facing <code>-Z</code></li><li>grounded at <code>minY = 0</code></li><li>one <code>Skin</code> per model</li><li>textures capped at 1K</li></ul>
+<h3 data-hg="b8">1.1 Rigged wildlife (8 new → 18 / 18 hero species)</h3>
+<table data-hg="b9"><thead><tr><th>Species ID</th><th>Tris</th><th>Rest size (m)</th><th>Repairs</th></tr></thead><tbody><tr><td><code>common_kingfisher</code></td><td>21k</td><td>0.04 × 0.075 × 0.17</td><td><strong>User-flagged fix:</strong> reset the splayed wing and tail-fan joints to the folded bind pose, converted the rigid parts to skinned, and re-rooted it facing <code>-Z</code> (yaw −90°).</td></tr><tr><td><code>eurasian_eagle_owl</code></td><td>27k</td><td>0.31 × 0.76 × 0.42</td><td><strong>User-flagged fix:</strong> tucked in the stray vertices that poked through the plumage, re-rooted it facing <code>-Z</code> and grounded it. Uses the tawny owl call/alarm recordings.</td></tr><tr><td><code>european_robin</code></td><td>12.6k</td><td>0.055 × 0.116 × 0.14</td><td><strong>User-flagged fix:</strong> shrank the oversized eyeballs (×0.58) and opened the eyelid ring so the plumage no longer cuts through them, then re-rooted it facing <code>-Z</code> and grounded it.</td></tr><tr><td><code>red_squirrel</code></td><td>27k</td><td>0.15 × 0.30 × 0.41</td><td><strong>User-flagged fix:</strong> reshaped the far tail (joints <code>tail_05</code>–<code>tail_09</code>) into a natural upward arc, made the fur cards double-sided and thinned them out (kept denser on the tail) to optimize.</td></tr><tr><td><code>eurasian_otter</code></td><td>39k</td><td>0.32 × 0.30 × 1.15</td><td>Dropped the unused wet-coat material variants and kept a quarter of the guard-hair strands. Swims via <code>SpeciesCatalog.is_swimmer</code>.</td></tr><tr><td><code>european_badger</code></td><td>33k</td><td>0.33 × 0.37 × 0.85</td><td>Brightened the vertex colours that were multiplying and darkening the albedo.</td></tr><tr><td><code>common_frog</code></td><td>13.7k</td><td>0.12 × 0.054 × 0.09</td><td>Collapsed duplicate <code>TEXCOORD_1/2</code> sets so the normal/ORM maps sample UV0.</td></tr><tr><td><code>great_spotted_woodpecker</code></td><td>4.6k</td><td>0.11 × 0.10 × 0.24</td><td>Folded the T-pose wings back along the flanks (rest pose and every keyframe); same UV-set collapse as the frog.</td></tr></tbody></table>
+<ul data-hg="b10"><li>Behaviour helpers (<code>is_avian</code>, <code>is_swimmer</code>, <code>flight_altitude_m</code>, soaring and forage ids) drive <code>Creature</code>. All catalog lookups go through <code>SpeciesCatalog.get_spec()</code>.</li><li>Frog and woodpecker ship with one <code>Animation</code> clip each. It is mapped to every behaviour tag and forced to loop.</li></ul>
+<h3 data-hg="b11">1.2 Field Guide silhouettes</h3>
+<ul data-hg="b12"><li>All 8 SVGs were renamed to their species ids and normalized to 128 × 128 white silhouettes, for 18 in total.</li></ul>
+<h3 data-hg="b13">1.3 Wildlife audio (36 → 51 clips)</h3>
+<ul data-hg="b14"><li><strong>Stage 7 uploads:</strong> otter (chirp, dive splash, water movement), badger (growl, digging, footsteps), red squirrel (alarm chatter, branch movement, footsteps), common frog (croak, wetland call).</li><li><strong>Stage 6 upload commit <code>2f0c478</code>:</strong> robin alarm call, woodpecker call, kingfisher flight, tawny owl alarm (used for the eagle-owl).</li></ul>
+<h3 data-hg="b15">1.4 Landmark, trail, camp &amp; vehicle props (<code>res://world/landmarks/</code>)</h3>
+<table data-hg="b16"><thead><tr><th>Prop</th><th>Size (m)</th><th>Where it is used</th></tr></thead><tbody><tr><td><code>safari_cruiser</code> (33k tris, 8 anims)</td><td>2.48 × 2.91 × 5.29</td><td><code>SafariCruiserVehicle</code>: fast travel plus a spotting-deck hide (§2.3)</td></tr><tr><td><code>portable_popup_blind</code></td><td>1.75 × 1.62 × 1.55</td><td>Replaces the procedural dome for the <code>[P]</code> blind</td></tr><tr><td><code>trailhead_signpost</code></td><td>1.36 × 1.73 × 0.23</td><td>Field-station <code>InteractableProp</code> at every station POI</td></tr><tr><td><code>wayfinding_cairn</code></td><td>0.69 × 1.03 × 0.66</td><td>Sanctuary cairn at non-building POIs, plus trail markers</td></tr><tr><td><code>wooden_trail_fence</code></td><td>3.6 × 1.18 × 0.19</td><td>Camp perimeter, tower bases, ranger station</td></tr><tr><td><code>camp_picnic_table_bench</code></td><td>2.06 × 0.77 × 1.68</td><td>Ranger camp, south tower, ranger station</td></tr><tr><td><code>wooden_footbridge</code></td><td>7.21 × 1.27 × 1.66</td><td>River ford crossing</td></tr><tr><td><code>tower_spotting_telescope</code></td><td>0.34 × 1.44 × 0.64</td><td>Interactive <code>SpottingScopeProp</code> on both towers and the eagle-aerie overlook</td></tr></tbody></table>
+<h3 data-hg="b17">1.5 Player gear (<code>res://player/models/</code>)</h3>
+<ul data-hg="b18"><li><code>harrier_r5_mk2_camera_body.glb</code> and <code>lens_24_105mm.glb</code> are mounted by <code>PlayerEquipmentRig</code>.</li><li>Equipping a body or lens swaps the M1/R5 body and the 100–400 / 600 / 24–105 lens live, driven by <code>camera_settings_changed</code> (<code>body_id</code> was added to the snapshot).</li></ul>
+<h3 data-hg="b19">1.6 Tracking clue ground decals (<code>res://world/textures/clues/</code>)</h3>
+<ul data-hg="b20"><li>The 4 decals were edge-decontaminated to remove the pale cut-out fringe. Each is set inside a natural soil frame at 82–86% opacity, with no glowing or UI-marker look.</li><li>Normal maps were derived from the images.</li><li>They are rendered as top-down <code>Decal</code>s (1.15 × 0.9 × 1.15 m) that fade out between 70 m and 95 m.</li><li>Mapping by clue kind:</li><li>hoofed species → hoof tracks</li><li>avian species or feathers → bird tracks with feathers</li><li>scat, rubs, rooting, pellets, digging or bark chips → scat / antler rub</li><li>everything else → paw tracks</li><li>The spawner now places 18 clues, one per species.</li></ul>
+<h3 data-hg="b21">1.7 Photoreal flora replaces the Kenney placeholders</h3>
+<table data-hg="b22"><thead><tr><th>Slot</th><th>Asset</th><th>Unit height</th><th>Tris</th><th>Biomes</th></tr></thead><tbody><tr><td>0 Pine</td><td><code>tree_baltic_pine_01</code></td><td>16.65 m</td><td>14.9k</td><td>dense forest, mixed woodland, low cliffs</td></tr><tr><td>1 Broadleaf</td><td><code>tree_black_alder_01</code></td><td>12.81 m</td><td>20.7k</td><td>woodland, grassland, wetland edges</td></tr><tr><td>2 Shrub</td><td><code>shrub_european_spindle_01</code></td><td>2.96 m</td><td>9.5k</td><td>all vegetated biomes</td></tr><tr><td>3 Reeds</td><td><code>reed_grass_megascans</code></td><td>0.83 m</td><td>3.95k</td><td>marsh, lake shore, riverbanks</td></tr><tr><td>4 Boulder</td><td><code>boulder_namaqualand_a</code> (Poly Haven CC0)</td><td>0.91 m</td><td>2.4k</td><td>cliffs, rolling hills</td></tr><tr><td>5 Willow</td><td><code>tree_goat_willow_01</code></td><td>9.66 m</td><td>16.0k</td><td>river valley, marsh, lake margins</td></tr><tr><td>6 Fern</td><td><code>fern_common_megascans</code></td><td>0.67 m</td><td>752</td><td>forest understory</td></tr><tr><td>7 Mossy rocks</td><td><code>rock_mossy_cluster_megascans</code></td><td>0.28 m</td><td>3.2k</td><td>forest floor</td></tr><tr><td>8 Grass clumps</td><td><code>grass_clumps_megascans</code></td><td>0.21 m</td><td>1.19k</td><td>grassland, hills, river valley</td></tr></tbody></table>
+<ul data-hg="b23"><li><strong>Megascans conversion:</strong> FBX LOD0 → Godot <code>GLTFDocument</code> → <code>gltf-transform</code>. The PBR material was rebuilt from the 4K maps at 1K (albedo + opacity, normal, ORM).</li><li><strong>Bug fixed:</strong> the FBX export carried <code>COLOR_0</code>, which tinted the reeds and fern red and dark. It is stripped, and the re-renders are verified green and natural.</li><li><strong>Placement:</strong> trees are placed at their real size (0.8–1.2×). A separate understory pass scatters ferns under the canopy and grass clumps on open ground.</li><li><strong>Shader:</strong> <code>foliage_wind.gdshader</code> now samples each asset's normal map.</li><li><strong>Removed:</strong> the 5 Kenney placeholder flora GLBs (<code>world/blockout_meshes</code> greybox props are untouched).</li></ul>
+<hr data-hg="b24">
+<h2 data-hg="b25">2. Systems Implemented</h2>
+<h3 data-hg="b26">2.1 <code>Stage7VisualMain</code> (new main scene)</h3>
+<ul data-hg="b27"><li>Extends <code>Stage6ImmersionMain</code> through the new <code>_build_stage_extensions()</code> and <code>_smoke_boot_message()</code> hooks.</li><li>Spawns the Safari Cruiser and handles the cruiser's interactions.</li><li>Persists the cruiser's parking stop in an optional <code>vehicle</code> section added to the <code>save/v1</code> schema. Older saves fall back to the ranger camp.</li></ul>
+<h3 data-hg="b28">2.2 Lighting &amp; materials polish (<code>ReserveWorld</code>)</h3>
+<ul data-hg="b29"><li><strong>Shadows:</strong> the sun uses 4 PSSM splits weighted toward the near canopy, with split blending, a soft angular penumbra (0.5°) and tuned bias for 16 m trees.</li><li><strong>Post stack:</strong> SSAO for contact grounding under flora and props, low-intensity SSIL for sky bounce in forest interiors, and restrained soft-light bloom. All of these are off in headless mode.</li><li><strong>Tints:</strong> the boulder instance tint is cooled slightly so the warm Namaqualand stone sits naturally in a temperate palette.</li></ul>
+<h3 data-hg="b30">2.3 Safari Cruiser: making real gameplay use of the jeep</h3>
+<ul data-hg="b31"><li><strong><code>[E] Drive</code></strong> (driver door):</li><li>Drives the cruiser to the next landmark you have discovered, in catalog order.</li><li>The trip costs in-game time: track distance × 1.28 winding, at 9 m/s. The clock and atmosphere advance immediately.</li><li>On arrival the engine emits a <code>noise_emitted(…, 0.92, &amp;"vehicle_engine")</code> event that flushes nearby wildlife, so the fast travel has a cost.</li><li>It refuses to drive until a second landmark is discovered.</li><li><strong><code>[E] Climb</code></strong> (rear step): puts you on the raised spotting deck, about 1.3 m up.</li><li><strong>Vehicle hide:</strong> while you stand on the deck, <code>Signals.vehicle_hide_changed</code> makes <code>WildlifeSpawnManager</code> treat you as concealed. The reserve's wildlife is habituated to the parked vehicle.</li><li>The cruiser has colliders for the chassis, deck and step, so you can walk onto the deck.</li></ul>
+<h3 data-hg="b32">2.4 Spotting telescopes</h3>
+<ul data-hg="b33"><li><strong><code>[E] Scan</code></strong> fires <code>Signals.spotting_scope_used</code>.</li><li><code>WildlifeSpawnManager.scan_from_spotting_scope()</code> identifies the nearest individual of each species within 320 m. The results are logged through <code>wildlife_observed</code>, the same as binocular sightings.</li></ul>
+<h3 data-hg="b34">2.5 New signals (<code>core/signals.gd</code>)</h3>
+<ul data-hg="b35"><li><code>vehicle_travel_completed</code></li><li><code>vehicle_hide_changed</code></li><li><code>spotting_scope_used</code></li></ul>
+<hr data-hg="b36">
+<h2 data-hg="b37">3. Headless Verification Evidence (<code>./scripts/run_tests.sh</code>)</h2>
+<pre data-hg="b38"><code>[1/4] Checking GDScript conventions...
+[OK] GDScript conventions verified (88 project .gd file(s), 0 violations).
+[2/4] Using Godot binary: 4.7.2.stable.custom_build
+[3/4] Running headless main scene smoke test...
+[Stage7VisualMain] 4x4 km reserve + 18 rigged species + photoreal flora/landmarks + Safari Cruiser booted cleanly under Godot 4.7.2-stable (custom_build).
+[4/4] Running headless unit &amp; addon verification suite...
+-- Running res://tests/test_stage0_foundations.gd
+-- Running res://tests/test_stage1_fp_core.gd
+-- Running res://tests/test_stage2_world_terrain.gd
+-- Running res://tests/test_stage3_wildlife_ai.gd
+  [Perf] WildlifeSpawnManager (96 active agents): 1.016 ms / physics frame
+-- Running res://tests/test_stage4_photography.gd
+  [Perf] CameraSystem capture + post-FX + evaluator + disk save: 353.56 ms / frame
+-- Running res://tests/test_stage5_progression.gd
+-- Running res://tests/test_stage6_immersion.gd
+-- Running res://tests/test_stage7_visual_pass.gd
+
+[PASSED] All 1017 assertion(s) across 8 suite(s) succeeded.</code></pre>
+<p data-hg="b39"><strong>New <code>test_stage7_visual_pass.gd</code> checks:</strong></p>
+<ul data-hg="b40"><li>All 8 new species: GLB rig loads, grounded at <code>Y=0</code>, has an SVG, audio and a catalog spec.</li><li>Every vegetation slot loads a real-scale non-Kenney mesh; the wind shader samples normal maps.</li><li>POI dressing places fences, picnic tables, the footbridge, cairns, the oak grove, 3+ spotting scopes and 3+ photoreal signposts.</li><li>All 4 clue decals keep an opaque soil frame.</li><li>The viewmodel swaps to R5 + 24–105 and back.</li><li>Full <code>Stage7VisualMain</code> boot:</li><li>cruiser parks at the camp</li><li>drive is refused with one landmark, then succeeds to the river ford</li><li>the trip costs in-game time and emits engine noise</li><li>the player lands on the deck</li><li>the deck hide toggles</li><li>the scope sweep identifies species</li><li>the cruiser's stop survives save/load</li></ul>
+<p data-hg="b41"><strong>Updated tests:</strong></p>
+<ul data-hg="b42"><li>Stage 2: the slot count follows <code>SLOT_COUNT</code>.</li><li>Stage 3: the wetland test includes the new native kingfisher, otter and frog.</li><li>Stage 6: counts updated to 18 species, 51 clips and 18 clues.</li></ul>
+<hr data-hg="b43">
+<h2 data-hg="b44">4. Known Limitations (honest)</h2>
+<ol data-hg="b45"><li><strong>No in-engine screenshots.</strong> The sandbox has no GPU or display, so I checked visuals with an offline four-view renderer of each GLB. The final in-engine lighting look (SSAO/SSIL/bloom, cascades) has not been viewed and needs your eye in the editor.</li><li><strong>Viewmodel offsets are unverified visually.</strong> The R5 body and 24–105 lens offsets were computed from mesh bounds. They may need a 1–2 mm nudge.</li><li><strong>Mid-range tree LOD.</strong> LOD1 reuses the LOD0 tree mesh and relies on Godot's automatic mesh LOD; LOD2 is a crossed impostor. Profile on the target hardware in Stage 9.</li><li><strong>Wildlife AI cost.</strong> With 96 agents (18 species) it measured 1.02 ms per frame, up from 0.48 ms with 76 agents in Stage 6. That is still within budget, but worth watching.</li><li><strong>Fast travel, not driving.</strong> The cruiser is not a physics-driven vehicle.</li><li><strong>Megascans licence caveat.</strong> The Megascans foliage comes from the project's in-repo Fab acquisition, which <code>PLAN.md</code> §8.4 flags. It is credited in <code>CREDITS.md</code>; confirm the licence at release sign-off.</li></ol>
+<hr data-hg="b46">
+<h2 data-hg="b47">5. Pre-Stage 8 (<code>Content expansion</code>) Asset Reminder</h2>
+<p data-hg="b48">Cross-checked against <code>ASSET_AUDIT_REPORT.md</code> §7. All of these are optional, and fallbacks already exist:</p>
+<ul data-hg="b49"><li><strong>4A.2 trees and shrubs:</strong> ✅ fulfilled by the Stage 7 pine, alder, willow and spindle.</li><li><strong>4A.3 PBR surfaces:</strong> 2K CC0 seamless <strong>Silver Birch Bark</strong> (<code>Bark012</code>) and <strong>Green Forest Moss</strong> (<code>Moss001</code>) are still optional.</li><li><strong>4B music:</strong> 2–3 sparse <code>Stereo 48 kHz .ogg</code> stingers (dawn, cabin theme, rare-species discovery) for the <code>Music</code> bus.</li><li><strong>Content expansion:</strong> extra rigged species or behaviours beyond the 18, more POI landmarks, and any remaining wildlife cue gaps (roe deer contact call, hare forage, boar wallow).</li></ul>
+<hr data-hg="b50">
+<h2 data-hg="b51">6. Stage Gate: Awaiting Your Review &amp; Authorization</h2>
+<p data-hg="b52">Stage 7 (<code>0.8.0-stage7</code>) is complete and verified (<code>1017 / 1017</code> headless assertions). It has been committed and pushed to <code>arena/77fe31a4-wild-frame-02</code>, with a PR opened. Under the stage-boundary human-gate workflow, work <strong>stops here</strong> until you review it and explicitly authorize Stage 8.</p></div>
+  <aside><div id="items"></div><div class="empty" id="hint">
+    Click any block in the document to leave feedback on it.</div></aside>
+</main>
+<div id="toast"></div>
+<script>
+const CFG = {"target": "STAGE_7_REPORT.md", "sidecar": "STAGE_7_REPORT.review.md", "round": 1, "blocks": [{"id": "b1", "text": "WILD FRAME \u2014 Stage 7 Completion Report (`0.8.0-stage7`)"}, {"id": "b2", "text": "**Stage:** Stage 7 \u2014 Visual & Art Pass **Branch:** `arena/77fe31a4-wild-frame-02` (fast-forwarded from `origin/main` @ `4bd333e`) **Engine:** Godot `4.7.2-stable` (`Forward+`, verified headless on Linux `x86_64`) **Verification Gate:** `88` `.gd` files with `0` lint violations \u00b7 `1017 / 1017` headless assertions passed across `8` suites \u00b7 `0` import, runtime or shader warnings **Main scene:** `res://core/bootstrap/stage7_visual_main.tscn` (`Stage7VisualMain extends Stage6ImmersionMain`)"}, {"id": "b3", "text": ""}, {"id": "b4", "text": "1. Stage 7 Asset Audit, Repair & Integration"}, {"id": "b5", "text": "Every file in `\"Stage 7 Optional 4B assets uploads\"` (51 files) was inspected and rendered from four views. I repaired or normalized each asset where needed and installed it into a canonical `res://` folder. The raw staging folder was then removed, the same as in Stage 6."}, {"id": "b6", "text": "All new GLBs follow the same rules:"}, {"id": "b7", "text": "wrapped under a `<Name>ForwardRoot` node facing `-Z` grounded at `minY = 0` one `Skin` per model textures capped at 1K"}, {"id": "b8", "text": "1.1 Rigged wildlife (8 new \u2192 18 / 18 hero species)"}, {"id": "b9", "text": "| Species ID | Tris | Rest size (m) | Repairs | | :--- | ---: | :--- | :--- | | `common_kingfisher` | 21k | 0.04 \u00d7 0.075 \u00d7 0.17 | **User-flagged fix:** reset the splayed wing and tail-fan joints to the folded bind pose, converted the rigid parts to skinned, and re-rooted it facing `-Z` (yaw \u221290\u00b0). | | `eurasian_eagle_owl` | 27k | 0.31 \u00d7 0.76 \u00d7 0.42 | **User-flagged fix:** tucked in the stray vertices that poked through the plumage, re-rooted it facing `-Z` and grounded it. Uses the tawny owl call/alarm recordings. | | `european_robin` | 12.6k | 0.055 \u00d7 0.116 \u00d7 0.14 | **User-flagged fix:** shrank the oversized eyeballs (\u00d70.58) and opened the eyelid ring so the plumage no longer cuts through them, then re-rooted it facing `-Z` and grounded it. | | `red_squirrel` | 27k | 0.15 \u00d7 0.30 \u00d7 0.41 | **User-flagged fix:** reshaped the far tail (joints `tail_05`\u2013`tail_09`) into a natural upward arc, made the fur cards double-sided and thinned them out (kept denser on the tail) to optimize. | | `eurasian_otter` | 39k | 0.32 \u00d7 0.30 \u00d7 1.15 | Dropped the unused wet-coat material variants and kept a quarter of the guard-hair strands. Swims via `SpeciesCatalog.is_swimmer`. | | `european_badger` | 33k | 0.33 \u00d7 0.37 \u00d7 0.85 | Brightened the vertex colours that were multiplying and darkening the albedo. | | `common_frog` | 13.7k | 0.12 \u00d7 0.054 \u00d7 0.09 | Collapsed duplicate `TEXCOORD_1/2` sets so the normal/ORM maps sample UV0. | | `great_spotted_woodpecker` | 4.6k | 0.11 \u00d7 0.10 \u00d7 0.24 | Folded the T-pose wings back along the flanks (rest pose and every keyframe); same UV-set collapse as the frog. |"}, {"id": "b10", "text": "Behaviour helpers (`is_avian`, `is_swimmer`, `flight_altitude_m`, soaring and forage ids) drive `Creature`. All catalog lookups go through `SpeciesCatalog.get_spec()`. Frog and woodpecker ship with one `Animation` clip each. It is mapped to every behaviour tag and forced to loop."}, {"id": "b11", "text": "1.2 Field Guide silhouettes"}, {"id": "b12", "text": "All 8 SVGs were renamed to their species ids and normalized to 128 \u00d7 128 white silhouettes, for 18 in total."}, {"id": "b13", "text": "1.3 Wildlife audio (36 \u2192 51 clips)"}, {"id": "b14", "text": "**Stage 7 uploads:** otter (chirp, dive splash, water movement), badger (growl, digging, footsteps), red squirrel (alarm chatter, branch movement, footsteps), common frog (croak, wetland call). **Stage 6 upload commit `2f0c478`:** robin alarm call, woodpecker call, kingfisher flight, tawny owl alarm (used for the eagle-owl)."}, {"id": "b15", "text": "1.4 Landmark, trail, camp & vehicle props (`res://world/landmarks/`)"}, {"id": "b16", "text": "| Prop | Size (m) | Where it is used | | :--- | :--- | :--- | | `safari_cruiser` (33k tris, 8 anims) | 2.48 \u00d7 2.91 \u00d7 5.29 | `SafariCruiserVehicle`: fast travel plus a spotting-deck hide (\u00a72.3) | | `portable_popup_blind` | 1.75 \u00d7 1.62 \u00d7 1.55 | Replaces the procedural dome for the `[P]` blind | | `trailhead_signpost` | 1.36 \u00d7 1.73 \u00d7 0.23 | Field-station `InteractableProp` at every station POI | | `wayfinding_cairn` | 0.69 \u00d7 1.03 \u00d7 0.66 | Sanctuary cairn at non-building POIs, plus trail markers | | `wooden_trail_fence` | 3.6 \u00d7 1.18 \u00d7 0.19 | Camp perimeter, tower bases, ranger station | | `camp_picnic_table_bench` | 2.06 \u00d7 0.77 \u00d7 1.68 | Ranger camp, south tower, ranger station | | `wooden_footbridge` | 7.21 \u00d7 1.27 \u00d7 1.66 | River ford crossing | | `tower_spotting_telescope` | 0.34 \u00d7 1.44 \u00d7 0.64 | Interactive `SpottingScopeProp` on both towers and the eagle-aerie overlook |"}, {"id": "b17", "text": "1.5 Player gear (`res://player/models/`)"}, {"id": "b18", "text": "`harrier_r5_mk2_camera_body.glb` and `lens_24_105mm.glb` are mounted by `PlayerEquipmentRig`. Equipping a body or lens swaps the M1/R5 body and the 100\u2013400 / 600 / 24\u2013105 lens live, driven by `camera_settings_changed` (`body_id` was added to the snapshot)."}, {"id": "b19", "text": "1.6 Tracking clue ground decals (`res://world/textures/clues/`)"}, {"id": "b20", "text": "The 4 decals were edge-decontaminated to remove the pale cut-out fringe. Each is set inside a natural soil frame at 82\u201386% opacity, with no glowing or UI-marker look. Normal maps were derived from the images. They are rendered as top-down `Decal`s (1.15 \u00d7 0.9 \u00d7 1.15 m) that fade out between 70 m and 95 m. Mapping by clue kind: hoofed species \u2192 hoof tracks avian species or feathers \u2192 bird tracks with feathers scat, rubs, rooting, pellets, digging or bark chips \u2192 scat / antler rub everything else \u2192 paw tracks The spawner now places 18 clues, one per species."}, {"id": "b21", "text": "1.7 Photoreal flora replaces the Kenney placeholders"}, {"id": "b22", "text": "| Slot | Asset | Unit height | Tris | Biomes | | :--- | :--- | ---: | ---: | :--- | | 0 Pine | `tree_baltic_pine_01` | 16.65 m | 14.9k | dense forest, mixed woodland, low cliffs | | 1 Broadleaf | `tree_black_alder_01` | 12.81 m | 20.7k | woodland, grassland, wetland edges | | 2 Shrub | `shrub_european_spindle_01` | 2.96 m | 9.5k | all vegetated biomes | | 3 Reeds | `reed_grass_megascans` | 0.83 m | 3.95k | marsh, lake shore, riverbanks | | 4 Boulder | `boulder_namaqualand_a` (Poly Haven CC0) | 0.91 m | 2.4k | cliffs, rolling hills | | 5 Willow | `tree_goat_willow_01` | 9.66 m | 16.0k | river valley, marsh, lake margins | | 6 Fern | `fern_common_megascans` | 0.67 m | 752 | forest understory | | 7 Mossy rocks | `rock_mossy_cluster_megascans` | 0.28 m | 3.2k | forest floor | | 8 Grass clumps | `grass_clumps_megascans` | 0.21 m | 1.19k | grassland, hills, river valley |"}, {"id": "b23", "text": "**Megascans conversion:** FBX LOD0 \u2192 Godot `GLTFDocument` \u2192 `gltf-transform`. The PBR material was rebuilt from the 4K maps at 1K (albedo + opacity, normal, ORM). **Bug fixed:** the FBX export carried `COLOR_0`, which tinted the reeds and fern red and dark. It is stripped, and the re-renders are verified green and natural. **Placement:** trees are placed at their real size (0.8\u20131.2\u00d7). A separate understory pass scatters ferns under the canopy and grass clumps on open ground. **Shader:** `foliage_wind.gdshader` now samples each asset's normal map. **Removed:** the 5 Kenney placeholder flora GLBs (`world/blockout_meshes` greybox props are untouched)."}, {"id": "b24", "text": ""}, {"id": "b25", "text": "2. Systems Implemented"}, {"id": "b26", "text": "2.1 `Stage7VisualMain` (new main scene)"}, {"id": "b27", "text": "Extends `Stage6ImmersionMain` through the new `_build_stage_extensions()` and `_smoke_boot_message()` hooks. Spawns the Safari Cruiser and handles the cruiser's interactions. Persists the cruiser's parking stop in an optional `vehicle` section added to the `save/v1` schema. Older saves fall back to the ranger camp."}, {"id": "b28", "text": "2.2 Lighting & materials polish (`ReserveWorld`)"}, {"id": "b29", "text": "**Shadows:** the sun uses 4 PSSM splits weighted toward the near canopy, with split blending, a soft angular penumbra (0.5\u00b0) and tuned bias for 16 m trees. **Post stack:** SSAO for contact grounding under flora and props, low-intensity SSIL for sky bounce in forest interiors, and restrained soft-light bloom. All of these are off in headless mode. **Tints:** the boulder instance tint is cooled slightly so the warm Namaqualand stone sits naturally in a temperate palette."}, {"id": "b30", "text": "2.3 Safari Cruiser: making real gameplay use of the jeep"}, {"id": "b31", "text": "**`[E] Drive`** (driver door): Drives the cruiser to the next landmark you have discovered, in catalog order. The trip costs in-game time: track distance \u00d7 1.28 winding, at 9 m/s. The clock and atmosphere advance immediately. On arrival the engine emits a `noise_emitted(\u2026, 0.92, &\"vehicle_engine\")` event that flushes nearby wildlife, so the fast travel has a cost. It refuses to drive until a second landmark is discovered. **`[E] Climb`** (rear step): puts you on the raised spotting deck, about 1.3 m up. **Vehicle hide:** while you stand on the deck, `Signals.vehicle_hide_changed` makes `WildlifeSpawnManager` treat you as concealed. The reserve's wildlife is habituated to the parked vehicle. The cruiser has colliders for the chassis, deck and step, so you can walk onto the deck."}, {"id": "b32", "text": "2.4 Spotting telescopes"}, {"id": "b33", "text": "**`[E] Scan`** fires `Signals.spotting_scope_used`. `WildlifeSpawnManager.scan_from_spotting_scope()` identifies the nearest individual of each species within 320 m. The results are logged through `wildlife_observed`, the same as binocular sightings."}, {"id": "b34", "text": "2.5 New signals (`core/signals.gd`)"}, {"id": "b35", "text": "`vehicle_travel_completed` `vehicle_hide_changed` `spotting_scope_used`"}, {"id": "b36", "text": ""}, {"id": "b37", "text": "3. Headless Verification Evidence (`./scripts/run_tests.sh`)"}, {"id": "b38", "text": "[1/4] Checking GDScript conventions... [OK] GDScript conventions verified (88 project .gd file(s), 0 violations). [2/4] Using Godot binary: 4.7.2.stable.custom_build [3/4] Running headless main scene smoke test... [Stage7VisualMain] 4x4 km reserve + 18 rigged species + photoreal flora/landmarks + Safari Cruiser booted cleanly under Godot 4.7.2-stable (custom_build). [4/4] Running headless unit & addon verification suite... -- Running res://tests/test_stage0_foundations.gd -- Running res://tests/test_stage1_fp_core.gd -- Running res://tests/test_stage2_world_terrain.gd -- Running res://tests/test_stage3_wildlife_ai.gd [Perf] WildlifeSpawnManager (96 active agents): 1.016 ms / physics frame -- Running res://tests/test_stage4_photography.gd [Perf] CameraSystem capture + post-FX + evaluator + disk save: 353.56 ms / frame -- Running res://tests/test_stage5_progression.gd -- Running res://tests/test_stage6_immersion.gd -- Running res://tests/test_stage7_visual_pass.gd [PASSED] All 1017 assertion(s) across 8 suite(s) succeeded."}, {"id": "b39", "text": "**New `test_stage7_visual_pass.gd` checks:**"}, {"id": "b40", "text": "All 8 new species: GLB rig loads, grounded at `Y=0`, has an SVG, audio and a catalog spec. Every vegetation slot loads a real-scale non-Kenney mesh; the wind shader samples normal maps. POI dressing places fences, picnic tables, the footbridge, cairns, the oak grove, 3+ spotting scopes and 3+ photoreal signposts. All 4 clue decals keep an opaque soil frame. The viewmodel swaps to R5 + 24\u2013105 and back. Full `Stage7VisualMain` boot: cruiser parks at the camp drive is refused with one landmark, then succeeds to the river ford the trip costs in-game time and emits engine noise the player lands on the deck the deck hide toggles the scope sweep identifies species the cruiser's stop survives save/load"}, {"id": "b41", "text": "**Updated tests:**"}, {"id": "b42", "text": "Stage 2: the slot count follows `SLOT_COUNT`. Stage 3: the wetland test includes the new native kingfisher, otter and frog. Stage 6: counts updated to 18 species, 51 clips and 18 clues."}, {"id": "b43", "text": ""}, {"id": "b44", "text": "4. Known Limitations (honest)"}, {"id": "b45", "text": "**No in-engine screenshots.** The sandbox has no GPU or display, so I checked visuals with an offline four-view renderer of each GLB. The final in-engine lighting look (SSAO/SSIL/bloom, cascades) has not been viewed and needs your eye in the editor. **Viewmodel offsets are unverified visually.** The R5 body and 24\u2013105 lens offsets were computed from mesh bounds. They may need a 1\u20132 mm nudge. **Mid-range tree LOD.** LOD1 reuses the LOD0 tree mesh and relies on Godot's automatic mesh LOD; LOD2 is a crossed impostor. Profile on the target hardware in Stage 9. **Wildlife AI cost.** With 96 agents (18 species) it measured 1.02 ms per frame, up from 0.48 ms with 76 agents in Stage 6. That is still within budget, but worth watching. **Fast travel, not driving.** The cruiser is not a physics-driven vehicle. **Megascans licence caveat.** The Megascans foliage comes from the project's in-repo Fab acquisition, which `PLAN.md` \u00a78.4 flags. It is credited in `CREDITS.md`; confirm the licence at release sign-off."}, {"id": "b46", "text": ""}, {"id": "b47", "text": "5. Pre-Stage 8 (`Content expansion`) Asset Reminder"}, {"id": "b48", "text": "Cross-checked against `ASSET_AUDIT_REPORT.md` \u00a77. All of these are optional, and fallbacks already exist:"}, {"id": "b49", "text": "**4A.2 trees and shrubs:** \u2705 fulfilled by the Stage 7 pine, alder, willow and spindle. **4A.3 PBR surfaces:** 2K CC0 seamless **Silver Birch Bark** (`Bark012`) and **Green Forest Moss** (`Moss001`) are still optional. **4B music:** 2\u20133 sparse `Stereo 48 kHz .ogg` stingers (dawn, cabin theme, rare-species discovery) for the `Music` bus. **Content expansion:** extra rigged species or behaviours beyond the 18, more POI landmarks, and any remaining wildlife cue gaps (roe deer contact call, hare forage, boar wallow)."}, {"id": "b50", "text": ""}, {"id": "b51", "text": "6. Stage Gate: Awaiting Your Review & Authorization"}, {"id": "b52", "text": "Stage 7 (`0.8.0-stage7`) is complete and verified (`1017 / 1017` headless assertions). It has been committed and pushed to `arena/77fe31a4-wild-frame-02`, with a PR opened. Under the stage-boundary human-gate workflow, work **stops here** until you review it and explicitly authorize Stage 8."}]};
+const KEY = "human-gate:" + CFG.target;
+const SEV = ["BLOCKER","MAJOR","MINOR","NIT","EDIT"];
+let state = { reviewer:"", items:[], note:"" };
+
+try { const saved = localStorage.getItem(KEY); if (saved) state = JSON.parse(saved); }
+catch (e) { /* private mode or corrupt entry — start clean */ }
+
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} };
+const blockText = id => (CFG.blocks.find(b => b.id === id) || {}).text || "";
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("on");
+  setTimeout(() => el.classList.remove("on"), 1600);
+}
+
+function render() {
+  const wrap = document.getElementById("items");
+  wrap.innerHTML = "";
+  document.querySelectorAll("#doc [data-hg]").forEach(el => el.classList.remove("tagged"));
+
+  state.items.forEach((item, i) => {
+    const node = document.getElementById("doc").querySelector('[data-hg="'+item.block+'"]');
+    if (node) node.classList.add("tagged");
+
+    const box = document.createElement("div");
+    box.className = "item";
+
+    const row = document.createElement("div");
+    row.className = "row";
+    const sel = document.createElement("select");
+    SEV.forEach(s => {
+      const opt = document.createElement("option");
+      opt.value = s; opt.textContent = s;
+      if (s === item.severity) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    sel.className = "sev-" + item.severity;
+    sel.onchange = () => { item.severity = sel.value; save(); render(); };
+    const blk = document.createElement("span");
+    blk.className = "blk"; blk.textContent = item.block;
+    blk.onclick = () => node && node.scrollIntoView({behavior:"smooth", block:"center"});
+    const del = document.createElement("button");
+    del.textContent = "×"; del.title = "remove";
+    del.onclick = () => { state.items.splice(i,1); save(); render(); };
+    row.append(sel, blk, del);
+    box.appendChild(row);
+
+    if (item.quote) {
+      const q = document.createElement("blockquote");
+      q.textContent = item.quote;
+      box.appendChild(q);
+    }
+
+    if (item.severity === "EDIT") {
+      const before = document.createElement("textarea");
+      before.placeholder = "before (exact current text)";
+      before.value = item.before || "";
+      before.oninput = () => { item.before = before.value; save(); };
+      const after = document.createElement("textarea");
+      after.placeholder = "after (your exact replacement — carried across verbatim)";
+      after.value = item.after || "";
+      after.oninput = () => { item.after = after.value; save(); };
+      box.append(before, after);
+    } else {
+      const body = document.createElement("textarea");
+      body.placeholder = "what needs to change, and why";
+      body.value = item.feedback || "";
+      body.oninput = () => { item.feedback = body.value; save(); update(); };
+      box.appendChild(body);
+    }
+    wrap.appendChild(box);
+  });
+
+  const noteBox = document.createElement("div");
+  noteBox.className = "item";
+  const noteLabel = document.createElement("div");
+  noteLabel.className = "row"; noteLabel.innerHTML = "<span class='blk'>OVERALL NOTE</span>";
+  const note = document.createElement("textarea");
+  note.placeholder = "unanchored commentary (optional)";
+  note.value = state.note || "";
+  note.oninput = () => { state.note = note.value; save(); };
+  noteBox.append(noteLabel, note);
+  wrap.appendChild(noteBox);
+
+  document.getElementById("hint").style.display = state.items.length ? "none" : "block";
+  update();
+}
+
+function update() {
+  const tally = {};
+  state.items.forEach(i => { tally[i.severity] = (tally[i.severity]||0) + 1; });
+  const parts = SEV.filter(s => tally[s]).map(s => tally[s] + " " + s);
+  document.getElementById("counts").textContent =
+    parts.length ? parts.join(" · ") : "no feedback yet";
+}
+
+function addItem(blockId, quote) {
+  state.items.push({ block:blockId, severity:"MINOR", quote:quote||"", feedback:"",
+                     before:"", after:"" });
+  save(); render();
+  const boxes = document.querySelectorAll("#items .item textarea");
+  if (boxes.length) boxes[boxes.length - 2] && boxes[boxes.length - 2].focus();
+}
+
+document.getElementById("doc").addEventListener("click", event => {
+  if (event.target.closest("a")) return;
+  const node = event.target.closest("[data-hg]");
+  if (!node) return;
+  const picked = String(window.getSelection());
+  addItem(node.getAttribute("data-hg"), picked.trim() || "");
+});
+
+document.getElementById("reviewer").oninput = e => { state.reviewer = e.target.value; save(); };
+document.getElementById("add-note").onclick = () => {
+  document.querySelector("#items .item:last-child textarea").focus();
+};
+
+function sidecar() {
+  const lines = [];
+  lines.push("# Review feedback: " + CFG.target);
+  lines.push("<!-- human-gate:v1 target=" + CFG.target + " round=" + CFG.round + " -->");
+  lines.push("");
+  lines.push("reviewer: " + (state.reviewer || ""));
+  lines.push("");
+  state.items.forEach(item => {
+    lines.push("## " + item.severity + " " + item.block);
+    if (item.quote) {
+      String(item.quote).split("\n").forEach(l => lines.push("> " + l));
+    }
+    if (item.severity === "EDIT") {
+      lines.push("- before: " + (item.before || ""));
+      lines.push("+ after: " + (item.after || ""));
+      if (item.feedback) lines.push(item.feedback);
+    } else if (item.feedback) {
+      lines.push(item.feedback);
+    }
+    lines.push("");
+  });
+  if (state.note && state.note.trim()) {
+    lines.push("## NOTE");
+    lines.push(state.note.trim());
+    lines.push("");
+  }
+  return lines.join("\n");
+}
+
+document.getElementById("copy").onclick = async () => {
+  const text = sidecar();
+  try { await navigator.clipboard.writeText(text); toast("Copied — paste into " + CFG.sidecar); }
+  catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove();
+    toast("Copied — paste into " + CFG.sidecar);
+  }
+};
+
+document.getElementById("export").onclick = () => {
+  const blob = new Blob([sidecar()], {type:"text/markdown"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = CFG.sidecar.split("/").pop();
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("Saved — move it next to the artifact as " + CFG.sidecar);
+};
+
+document.getElementById("reviewer").value = state.reviewer || "";
+render();
+</script>
+</body>
+</html>

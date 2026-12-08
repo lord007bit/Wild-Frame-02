@@ -3,6 +3,9 @@ extends RefCounted
 ## Instantiates hand-authored landmark POIs (`PoiCatalog`) on the reserve terrain
 ## with grounded footings, surface-tagged collision (`wood` boardwalks/decks,
 ## `rock` crags), and `InteractableProp` field stations (PLAN.md §13 Stage 2, §22).
+## Stage 7: field stations use the photoreal trailhead signpost, non-building POIs get
+## a stacked wayfinding cairn, and `PoiDressingBuilder` adds fences, picnic tables,
+## the ford footbridge, the oak grove and interactive spotting telescopes.
 
 const MODEL_PATHS: Dictionary = {
 	&"ranger_camp_cabin": "res://world/landmarks/ranger_camp_cabin.glb",
@@ -31,6 +34,7 @@ static func build_poi_node(
 	var model_key: StringName = def.get("model_key", &"")
 	_attach_primary_landmark(root, model_key, scene_cache)
 	_attach_poi_colliders_and_interactable(root, poi_id, def, model_key, scene_cache)
+	PoiDressingBuilder.attach_dressing(root, poi_id, scene_cache)
 	return root
 
 
@@ -56,7 +60,13 @@ static func _attach_primary_landmark(
 			root.add_child(inst)
 			return
 
-	# Procedural natural sanctuary / ford cairn dressing for non-building POIs
+	# Natural sanctuary / ford wayfinding cairn for non-building POIs
+	var cairn_glb: Node3D = PoiDressingBuilder.build_wayfinding_cairn(scene_cache)
+	if cairn_glb != null:
+		cairn_glb.name = "SanctuaryCairn"
+		cairn_glb.scale = Vector3(1.25, 1.25, 1.25)
+		root.add_child(cairn_glb)
+		return
 	var cairn := MeshInstance3D.new()
 	cairn.name = "SanctuaryCairn"
 	var cyl := CylinderMesh.new()
@@ -120,15 +130,24 @@ static func _attach_poi_colliders_and_interactable(
 	prop.interact_id = poi_id
 	prop.interact_kind = &"inspect_poi"
 	prop.prompt_label = "Inspect " + str(def.get("display_name", "Landmark"))
-	prop.position = Vector3(3.6, 1.05, 4.4)
+	prop.position = Vector3(3.6, 0.0, 4.4)
 
 	var post_col := CollisionShape3D.new()
 	var box_s := BoxShape3D.new()
-	box_s.size = Vector3(0.75, 1.6, 0.75)
+	box_s.size = Vector3(1.2, 1.7, 0.6)
 	post_col.shape = box_s
+	post_col.position = Vector3(0.0, 0.86, 0.0)
 	prop.add_child(post_col)
+	root.add_child(prop)
+
+	var sign_glb: Node3D = PoiDressingBuilder.build_station_signpost(scene_cache)
+	if sign_glb != null:
+		sign_glb.name = "TrailheadSignpost"
+		prop.add_child(sign_glb)
+		return
 
 	var post_mesh := MeshInstance3D.new()
+	post_mesh.position = Vector3(0.0, 0.68, 0.0)
 	var sign_box := BoxMesh.new()
 	sign_box.size = Vector3(0.55, 1.35, 0.16)
 	post_mesh.mesh = sign_box
@@ -137,7 +156,6 @@ static func _attach_poi_colliders_and_interactable(
 	sign_mat.roughness = 0.85
 	post_mesh.material_override = sign_mat
 	prop.add_child(post_mesh)
-	root.add_child(prop)
 
 
 static func _add_static_box(

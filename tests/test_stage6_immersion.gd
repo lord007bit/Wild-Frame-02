@@ -30,8 +30,8 @@ func run(runner: SceneTree) -> void:
 
 
 func _test_ten_rigged_species_animations_and_svgs(runner: SceneTree) -> void:
-	runner.assert_eq(SpeciesCatalog.ALL_SPECIES_IDS.size(), 10, "Stage 6 catalog defines all 10 hero species")
-	runner.assert_eq(SpeciesCatalog.RIGGED_GLB_SPECIES_IDS.size(), 10, "All 10 hero species have rigged GLBs")
+	runner.assert_eq(SpeciesCatalog.ALL_SPECIES_IDS.size(), 18, "Catalog defines all 18 hero species (10 Stage 6 + 8 Stage 7)")
+	runner.assert_eq(SpeciesCatalog.RIGGED_GLB_SPECIES_IDS.size(), 18, "All 18 hero species have rigged GLBs")
 
 	for sp_id: StringName in SpeciesCatalog.ALL_SPECIES_IDS:
 		var svg_path: String = str(FieldGuidePanel.SILHOUETTE_PATHS.get(sp_id, ""))
@@ -229,8 +229,8 @@ func _test_ambient_soundscape_and_3d_wildlife_audio(runner: SceneTree) -> void:
 	Signals.thunder_triggered.emit(0.85, 0.0)
 	runner.assert_eq(amb.thunder_play_count, 1, "Thunder one-shot triggers on Signals.thunder_triggered")
 
-	# Verify WildlifeAudioController 36 clips + graceful missing-cue handling + 5 landmarks
-	runner.assert_eq(w_audio.get_loaded_clip_count(), 36, "WildlifeAudioController loads all 36 curated 48kHz WAVs")
+	# Verify WildlifeAudioController 51 clips (36 Stage 6 + 15 Stage 7) + graceful missing-cue handling + 5 landmarks
+	runner.assert_eq(w_audio.get_loaded_clip_count(), 51, "WildlifeAudioController loads all 51 curated WAVs")
 	w_audio.observer_pos = Vector3(0.0, 18.0, 0.0)
 	runner.assert_true(w_audio.play_species_cue_3d(&"red_deer", &"call", Vector3(12.0, 18.0, -15.0), 0.85), "Red Deer stag bellow plays")
 	runner.assert_true(w_audio.play_species_cue_3d(&"wild_boar", &"alarm", Vector3(8.0, 18.0, -10.0), 0.80), "Wild Boar snort plays")
@@ -266,7 +266,7 @@ func _test_stage6_full_main_and_save_roundtrip(runner: SceneTree) -> void:
 	runner.assert_true(main_node.reserve_world.atmosphere_director != null, "Stage6ImmersionMain wires DayNightWeatherDirector")
 	runner.assert_true(main_node.ambient_soundscape != null, "Stage6ImmersionMain wires AmbientSoundscapeController")
 	runner.assert_true(main_node.wildlife_audio != null, "Stage6ImmersionMain wires WildlifeAudioController")
-	runner.assert_eq(main_node.tracking_spawner.spawned_clues.size(), 10, "TrackingClueSpawner places clues across 10 species")
+	runner.assert_eq(main_node.tracking_spawner.spawned_clues.size(), 18, "TrackingClueSpawner places clues across all 18 species")
 
 	main_node.advance_field_rest_hours(12.0)
 	main_node.reserve_world.atmosphere_director.transition_weather(&"rain", 0.74, true)

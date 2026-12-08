@@ -1,8 +1,9 @@
 class_name PlayerEquipmentRig
 extends Node3D
 ## Physical first-person equipment socket & raise/lower transitions (PLAN.md §3.2, §8.3, §18).
-## Mounts custom Harrier M1 body + interchangeable 100-400mm / 600mm f/4 lenses,
-## 10x42 roof-prism binoculars, and world-planted carbon tripod `.glb`s (with
+## Mounts swappable Harrier M1 / Harrier R5 Mk II bodies (driven by `body_id` in
+## `Signals.camera_settings_changed`) + interchangeable 24-105mm / 100-400mm / 600mm f/4
+## lenses, 10x42 roof-prism binoculars, and world-planted carbon tripod `.glb`s (with
 ## procedural fallback if assets are absent).
 
 const EQUIP_NONE: StringName = &"none"
@@ -12,6 +13,14 @@ const EQUIP_BINOCULARS: StringName = &"binoculars"
 const MODEL_CAMERA_BODY: String = "res://player/models/harrier_m1_camera_body.glb"
 const MODEL_LENS_100_400: String = "res://player/models/lens_100_400mm.glb"
 const MODEL_LENS_600_F4: String = "res://player/models/lens_600mm_f4.glb"
+const MODEL_CAMERA_BODY_R5: String = "res://player/models/harrier_r5_mk2_camera_body.glb"
+const MODEL_LENS_24_105: String = "res://player/models/lens_24_105mm.glb"
+## Shared lens-mount socket (front flange centre of either body, socket space).
+const LENS_MOUNT_POS: Vector3 = Vector3(0.0, 0.0, -0.048)
+## Real-scale R5 Mk II (grounded, mount face at z=-0.043, mount centre ~5 cm above base).
+const R5_BODY_OFFSET: Vector3 = Vector3(0.0, -0.05, -0.005)
+## Real-scale -Z-forward 24-105mm: rear flange at z=+0.060, optical axis at y=0.0405.
+const LENS_24_105_OFFSET: Vector3 = Vector3(0.0, -0.0405, -0.108)
 const MODEL_BINOCULARS: String = "res://player/models/binoculars_10x42.glb"
 const MODEL_TRIPOD: String = "res://player/models/tripod.glb"
 
@@ -26,12 +35,16 @@ var is_tripod_deployed: bool = false
 var tripod_world_position: Vector3 = Vector3.ZERO
 var live_camera_focal_mm: float = 105.0
 var active_lens_id: StringName = &"harrier_100_400"
+var active_body_id: StringName = &"body_harrier_m1"
 
 var _blend_velocity: float = 0.0
 var _socket_node: Node3D
 var _camera_mesh_root: Node3D
 var _lens_100_400_node: Node3D
 var _lens_600_node: Node3D
+var _lens_24_105_node: Node3D
+var _body_m1_node: Node3D
+var _body_r5_node: Node3D
 var _binoculars_mesh_root: Node3D
 var _tripod_world_marker: Node3D
 
@@ -124,10 +137,24 @@ func target_fov_deg(base_fov: float) -> float:
 func _on_camera_settings_changed(snap: Dictionary) -> void:
 	live_camera_focal_mm = float(snap.get("focal_mm", live_camera_focal_mm))
 	active_lens_id = snap.get("lens_id", active_lens_id) as StringName
+	active_body_id = StringName(str(snap.get("body_id", active_body_id)))
+	_refresh_mounted_gear_visibility()
+
+
+func _refresh_mounted_gear_visibility() -> void:
+	var use_r5: bool = active_body_id == &"body_harrier_r5_mk2" and _body_r5_node != null
+	if _body_m1_node != null:
+		_body_m1_node.visible = not use_r5
+	if _body_r5_node != null:
+		_body_r5_node.visible = use_r5
+	var is_600: bool = active_lens_id == &"harrier_600_f4"
+	var is_24_105: bool = active_lens_id == &"harrier_24_105" and _lens_24_105_node != null
 	if _lens_100_400_node != null:
-		_lens_100_400_node.visible = (active_lens_id != &"harrier_600_f4")
+		_lens_100_400_node.visible = not is_600 and not is_24_105
 	if _lens_600_node != null:
-		_lens_600_node.visible = (active_lens_id == &"harrier_600_f4")
+		_lens_600_node.visible = is_600
+	if _lens_24_105_node != null:
+		_lens_24_105_node.visible = is_24_105
 
 
 func _apply_socket_pose() -> void:
@@ -168,30 +195,18 @@ func _build_equipment_socket_meshes() -> void:
 
 
 func _build_camera_viewmodel(parent: Node3D) -> void:
-	var glb_body: Node3D = _try_instantiate_glb(MODEL_CAMERA_BODY)
-	if glb_body != null:
-		glb_body.name = "HarrierM1Body"
+	_body_m1_node = _try_instantiate_glb(MODEL_CAMERA_BODY)
+	if _body_m1_node != null:
+		_body_m1_node.name = "HarrierM1Body"
 		# Harrier M1 authored at 10x scale (1.78 m -> 0.178 m real camera body)
-		glb_body.scale = Vector3(0.095, 0.095, 0.095)
-		_disable_viewmodel_shadows(glb_body)
-		parent.add_child(glb_body)
-
-		_lens_100_400_node = _try_instantiate_glb(MODEL_LENS_100_400)
-		if _lens_100_400_node != null:
-			_lens_100_400_node.name = "Lens100To400"
-			_lens_100_400_node.position = Vector3(0.0, 0.0, -0.048)
-			_lens_100_400_node.rotation_degrees = Vector3(0.0, 180.0, 0.0)
-			_disable_viewmodel_shadows(_lens_100_400_node)
-			parent.add_child(_lens_100_400_node)
-
-		_lens_600_node = _try_instantiate_glb(MODEL_LENS_600_F4)
-		if _lens_600_node != null:
-			_lens_600_node.name = "Lens600F4"
-			_lens_600_node.position = Vector3(0.0, 0.0, -0.048)
-			_lens_600_node.rotation_degrees = Vector3(0.0, 180.0, 0.0)
-			_lens_600_node.visible = false
-			_disable_viewmodel_shadows(_lens_600_node)
-			parent.add_child(_lens_600_node)
+		_body_m1_node.scale = Vector3(0.095, 0.095, 0.095)
+		_disable_viewmodel_shadows(_body_m1_node)
+		parent.add_child(_body_m1_node)
+		_body_r5_node = _mount_gear(parent, MODEL_CAMERA_BODY_R5, "HarrierR5Mk2Body", R5_BODY_OFFSET, 0.0)
+		_lens_100_400_node = _mount_gear(parent, MODEL_LENS_100_400, "Lens100To400", LENS_MOUNT_POS, 180.0)
+		_lens_600_node = _mount_gear(parent, MODEL_LENS_600_F4, "Lens600F4", LENS_MOUNT_POS, 180.0)
+		_lens_24_105_node = _mount_gear(parent, MODEL_LENS_24_105, "Lens24To105", LENS_24_105_OFFSET, 0.0)
+		_refresh_mounted_gear_visibility()
 		return
 
 	# Fallback procedural blockout
@@ -204,6 +219,19 @@ func _build_camera_viewmodel(parent: Node3D) -> void:
 	box_mi.material_override = mat
 	box_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(box_mi)
+
+
+func _mount_gear(parent: Node3D, path: String, node_name: String, pos: Vector3, yaw_deg: float) -> Node3D:
+	var inst: Node3D = _try_instantiate_glb(path)
+	if inst == null:
+		return null
+	inst.name = node_name
+	inst.position = pos
+	inst.rotation_degrees = Vector3(0.0, yaw_deg, 0.0)
+	inst.visible = false
+	_disable_viewmodel_shadows(inst)
+	parent.add_child(inst)
+	return inst
 
 
 func _build_binoculars_viewmodel(parent: Node3D) -> void:

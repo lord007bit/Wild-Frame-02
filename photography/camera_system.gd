@@ -462,6 +462,7 @@ func get_settings_snapshot() -> Dictionary:
 	var iso_val: int = CameraCatalog.ISO_STOPS[iso_idx]
 	return {
 		"body_name": spec.body_name,
+		"body_id": active_body_id,
 		"lens_id": spec.lens_id,
 		"lens_name": spec.lens_name,
 		"focal_mm": focal_mm,

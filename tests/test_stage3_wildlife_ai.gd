@@ -44,9 +44,10 @@ func _test_species_catalog_and_circadian_curves(runner: SceneTree) -> void:
 		var picked: StringName = SpeciesCatalog.pick_species_for_biome(&"wetland_lake", rng)
 		if picked == &"grey_heron":
 			wet_heron_hits += 1
-		if picked in [&"grey_heron", &"mallard", &"white_tailed_eagle"]:
+		# Stage 7 adds Kingfisher, Otter, and Common Frog as native wetland fauna.
+		if picked in [&"grey_heron", &"mallard", &"white_tailed_eagle", &"common_kingfisher", &"eurasian_otter", &"common_frog"]:
 			wet_waterbird_hits += 1
-	runner.assert_true(wet_heron_hits >= 8 and wet_waterbird_hits == 30, "Wetland lake biome spawns Grey Heron and native wetland avifauna")
+	runner.assert_true(wet_heron_hits >= 8 and wet_waterbird_hits == 30, "Wetland lake biome spawns Grey Heron and native wetland fauna")
 
 
 func _test_boids_reynolds_forces(runner: SceneTree) -> void:

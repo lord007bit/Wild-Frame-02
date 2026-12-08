@@ -112,7 +112,7 @@ func _verify_terrain_and_biomes(runner: SceneTree, world: ReserveWorld) -> void:
 
 func _verify_vegetation_and_water(runner: SceneTree, world: ReserveWorld) -> void:
 	var t3d: Terrain3D = world.terrain
-	runner.call("assert_eq", int(t3d.assets.get_mesh_count()), 5, "Terrain3DAssets registers 5 foliage/boulder mesh slots")
+	runner.call("assert_eq", int(t3d.assets.get_mesh_count()), ReserveVegetationDistributor.SLOT_COUNT, "Terrain3DAssets registers all photoreal foliage/boulder mesh slots")
 	var pine_asset: Terrain3DMeshAsset = t3d.assets.get_mesh_asset(0)
 	runner.call("assert_true", pine_asset != null and pine_asset.last_lod == 2, "Pine Terrain3DMeshAsset configures 3 LOD tiers (LOD2 crossed impostor)")
 	runner.call("assert_true", int(world.vegetation_summary.get("total", 0)) > 400, "Reserve scatters >400 instanced flora/rock transforms")

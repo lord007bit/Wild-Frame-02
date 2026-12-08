@@ -1,9 +1,9 @@
 class_name CreatureRigBuilder
 extends RefCounted
 ## Builds visual creature rigs (`res://wildlife/visuals/`, PLAN.md §4.1, §8.3, §13 Stage 6):
-## - Loads the repaired, canonical `-Z` grounded skeletal `.glb` models for all 10
-##   hero species (`roe_deer`, `red_deer`, `red_fox`, `eurasian_lynx`, `eurasian_moose`,
-##   `european_hare`, `grey_heron`, `wild_boar`, `mallard`, `white_tailed_eagle`),
+## - Loads the repaired, canonical `-Z` grounded skeletal `.glb` models for all 18
+##   rigged species (10 Stage 6 heroes + 8 Stage 7 additions: kingfisher, eagle-owl,
+##   robin, red squirrel, otter, badger, common frog, great spotted woodpecker),
 ##   configures looping `AnimationPlayer` clips, and blends clips from AI state/speed.
 ## - Retains procedural articulated fallback rigs if a custom test species lacks a `.glb`.
 
@@ -18,6 +18,14 @@ const MODEL_PATHS: Dictionary = {
 	&"wild_boar": "res://wildlife/models/wild_boar.glb",
 	&"mallard": "res://wildlife/models/mallard.glb",
 	&"white_tailed_eagle": "res://wildlife/models/white_tailed_eagle.glb",
+	&"common_kingfisher": "res://wildlife/models/common_kingfisher.glb",
+	&"eurasian_eagle_owl": "res://wildlife/models/eurasian_eagle_owl.glb",
+	&"european_robin": "res://wildlife/models/european_robin.glb",
+	&"red_squirrel": "res://wildlife/models/red_squirrel.glb",
+	&"eurasian_otter": "res://wildlife/models/eurasian_otter.glb",
+	&"european_badger": "res://wildlife/models/european_badger.glb",
+	&"common_frog": "res://wildlife/models/common_frog.glb",
+	&"great_spotted_woodpecker": "res://wildlife/models/great_spotted_woodpecker.glb",
 }
 
 const CLIP_MAPS: Dictionary = {
@@ -124,6 +132,91 @@ const CLIP_MAPS: Dictionary = {
 		&"graze": "Idle_Scan",
 		&"drink": "Call",
 		&"alert": "Idle_Scan",
+	},
+	&"common_kingfisher": {
+		&"idle": "perch",
+		&"rest": "idle",
+		&"walk": "idle",
+		&"trot": "hover",
+		&"run": "takeoff",
+		&"fly": "flap",
+		&"graze": "dive",
+		&"drink": "head-turn",
+		&"alert": "head-turn",
+	},
+	&"eurasian_eagle_owl": {
+		&"idle": "Idle",
+		&"rest": "Blink",
+		&"walk": "Walk",
+		&"trot": "WingSpread",
+		&"run": "Fly",
+		&"fly": "Glide",
+		&"graze": "HeadTurn",
+		&"drink": "EarTufts",
+		&"alert": "HeadTurn",
+	},
+	&"european_robin": {
+		&"idle": "Robin_Standing_Idle",
+		&"rest": "Robin_Preening",
+		&"walk": "Robin_Short_Walk",
+		&"trot": "Robin_Hopping",
+		&"run": "Robin_Flapping",
+		&"fly": "Robin_Flapping",
+		&"graze": "Robin_Pecking",
+		&"drink": "Robin_Pecking",
+		&"alert": "Robin_Head_Turning",
+	},
+	&"red_squirrel": {
+		&"idle": "Idle",
+		&"rest": "Sit",
+		&"walk": "Walk",
+		&"trot": "Hop",
+		&"run": "Run",
+		&"graze": "Eat",
+		&"drink": "Sniff",
+		&"alert": "TailFlick",
+	},
+	&"eurasian_otter": {
+		&"idle": "Standing Idle",
+		&"rest": "Groom",
+		&"walk": "Walk",
+		&"trot": "Run",
+		&"run": "Run",
+		&"swim": "Swim",
+		&"graze": "Sniff",
+		&"drink": "Float",
+		&"alert": "Head Turn",
+	},
+	&"european_badger": {
+		&"idle": "Idle",
+		&"rest": "Crouch",
+		&"walk": "Walk",
+		&"trot": "Trot",
+		&"run": "Run",
+		&"graze": "Root",
+		&"drink": "Sniff",
+		&"alert": "Head_Look",
+	},
+	&"common_frog": {
+		&"idle": "Animation",
+		&"rest": "Animation",
+		&"walk": "Animation",
+		&"trot": "Animation",
+		&"run": "Animation",
+		&"graze": "Animation",
+		&"drink": "Animation",
+		&"alert": "Animation",
+	},
+	&"great_spotted_woodpecker": {
+		&"idle": "Animation",
+		&"rest": "Animation",
+		&"walk": "Animation",
+		&"trot": "Animation",
+		&"run": "Animation",
+		&"fly": "Animation",
+		&"graze": "Animation",
+		&"drink": "Animation",
+		&"alert": "Animation",
 	},
 }
 
