@@ -17,12 +17,32 @@ func run(runner: SceneTree) -> void:
 	_test_catalogs(runner)
 	_test_world_content(runner)
 	_test_cruiser_kinematics(runner)
+	_test_cruiser_world_rules(runner)
 	_test_procedural_rig_states(runner)
 	_test_settings(runner)
 	_test_save_summaries(runner)
 	await _test_frontend_screens(runner)
 	await _test_stage8_main(runner)
 	_cleanup_test_save_dir()
+
+
+# Fence, wading depth and grade rules against injected terrain (no obstacle ray off-tree).
+func _test_cruiser_world_rules(runner: SceneTree) -> void:
+	var jeep: SafariCruiserVehicle = SafariCruiserVehicle.new()
+	var fwd: Vector3 = Vector3(1.0, 0.0, 0.0)
+	jeep.height_sampler = func(_x: float, _z: float) -> float: return 20.0
+	runner.assert_eq(jeep.check_blocked(Vector3.ZERO, Vector3(1.0, 0.0, 0.0), fwd), "", "Flat dry ground is drivable")
+	var lim: float = ReserveLayout.WORLD_HALF_EXTENT_M - SafariCruiserVehicle.FENCE_MARGIN_M
+	runner.assert_true(jeep.check_blocked(Vector3(lim - 1.0, 0.0, 0.0), Vector3(lim + 1.0, 0.0, 0.0), fwd).contains("fence"), "The reserve fence stops the jeep")
+	var shallow: float = ReserveLayout.WATER_LEVEL_Y - SafariCruiserVehicle.MAX_WADE_DEPTH_M * 0.5
+	jeep.height_sampler = func(_x: float, _z: float) -> float: return shallow
+	runner.assert_eq(jeep.check_blocked(Vector3.ZERO, Vector3(1.0, 0.0, 0.0), fwd), "", "The jeep fords shallow water")
+	jeep.height_sampler = func(_x: float, _z: float) -> float: return ReserveLayout.WATER_LEVEL_Y - 1.0
+	runner.assert_true(jeep.check_blocked(Vector3.ZERO, Vector3(1.0, 0.0, 0.0), fwd).contains("deep"), "Deep water stops the jeep")
+	jeep.height_sampler = func(x: float, _z: float) -> float: return 20.0 + x * (SafariCruiserVehicle.MAX_GRADE + 0.2)
+	runner.assert_true(jeep.check_blocked(Vector3.ZERO, Vector3(1.0, 0.0, 0.0), fwd).contains("steep"), "A grade over the limit stops the jeep")
+	runner.assert_eq(jeep.check_blocked(Vector3(1.0, 0.0, 0.0), Vector3.ZERO, -fwd), "", "The same slope is fine going downhill")
+	jeep.free()
 
 
 # --- 1. Catalogs ----------------------------------------------------------------------
