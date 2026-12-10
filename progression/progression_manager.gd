@@ -69,6 +69,7 @@ func reset_progression_state() -> void:
 	is_portable_blind_deployed = false
 	portable_blind_world_pos = Vector3.ZERO
 	_has_prev_pos = false
+	Signals.field_modifiers_changed.emit(get_field_modifiers())
 
 
 ## Stage 8: one-off rewards (secrets, rare individuals). Toast only when `reason` is set.

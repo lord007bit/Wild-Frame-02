@@ -2,7 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-path="res://.godot/imported/5_forest_moss_albedo_height.png-540106bc40f217d43c3ed837067aedb2.ctex"
+uid="uid://qesweyqceoye"
+path="res://.godot/imported/5_forest_moss_albedo_height.png-5261b8d04d374a01161d9b0a20cd264b.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://world/textures/5_forest_moss_albedo_height.png"
-dest_files=["res://.godot/imported/5_forest_moss_albedo_height.png-540106bc40f217d43c3ed837067aedb2.ctex"]
+dest_files=["res://.godot/imported/5_forest_moss_albedo_height.png-5261b8d04d374a01161d9b0a20cd264b.ctex"]
 
 [params]
 

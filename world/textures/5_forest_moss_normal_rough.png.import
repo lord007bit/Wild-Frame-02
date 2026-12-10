@@ -2,7 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-path="res://.godot/imported/5_forest_moss_normal_rough.png-f3d0de4347b7977f7496e46373351bda.ctex"
+uid="uid://bk6n76w0l0n0a"
+path="res://.godot/imported/5_forest_moss_normal_rough.png-18d35f39adf35dea3eccf51ab7ffb6cd.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://world/textures/5_forest_moss_normal_rough.png"
-dest_files=["res://.godot/imported/5_forest_moss_normal_rough.png-f3d0de4347b7977f7496e46373351bda.ctex"]
+dest_files=["res://.godot/imported/5_forest_moss_normal_rough.png-18d35f39adf35dea3eccf51ab7ffb6cd.ctex"]
 
 [params]
 
