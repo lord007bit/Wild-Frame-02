@@ -14,6 +14,7 @@ const UI_WAV_PATHS: Dictionary = {
 	&"pin": "res://audio/sfx/ui/ui_photo_pin.wav",
 	&"tab": "res://audio/sfx/ui/ui_tab_switch.wav",
 	# Stage 8 front-end: real camera mechanics for the splash / menu / loading screens.
+	&"tick": "res://audio/sfx/ui/ui_dial_click_slice.wav",
 	&"shutter": "res://audio/sfx/equipment/camera_shutter_single_mono_48k.wav",
 	&"focus": "res://audio/sfx/equipment/camera_autofocus_motor_normalized_mono_48k.wav",
 	&"strap": "res://audio/sfx/equipment/camera_strap_cloth_rustle_mono_48k.wav",
@@ -22,7 +23,7 @@ const UI_WAV_PATHS: Dictionary = {
 ## Per-cue trims for `Signals.ui_feedback_requested` (front-end hover ticks sit low).
 const CUE_VOLUME_DB: Dictionary = {
 	&"discovery": -6.5,
-	&"dial": -13.0,
+	&"tick": -14.0,
 	&"shutter": -9.0,
 	&"focus": -15.0,
 	&"strap": -12.0,

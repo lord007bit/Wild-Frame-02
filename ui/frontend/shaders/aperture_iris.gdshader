@@ -15,7 +15,7 @@ void fragment() {
 	float a = mod(ang, seg) - seg * 0.5;
 	// Distance to a regular polygon edge (blade line) at this angle.
 	float poly = length(p) * cos(a) / cos(seg * 0.5);
-	float radius = mix(0.0, 1.05, aperture * aperture);
+	float radius = mix(0.0, 1.18, aperture * aperture);
 	float inside = 1.0 - smoothstep(radius - 0.004, radius + 0.004, poly);
 	float rim = smoothstep(radius - 0.012, radius - 0.002, poly) * inside * (1.0 - aperture);
 	vec4 plate = texture(TEXTURE, UV);
