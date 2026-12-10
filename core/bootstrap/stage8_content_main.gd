@@ -22,6 +22,7 @@ var pause_menu: PauseMenu
 
 var _autosave_accum: float = 0.0
 var _drive_guard: float = 0.0
+var _shown_block_reason: String = ""
 var _seated_eye_offset_y: float = 1.6
 
 
@@ -142,11 +143,21 @@ func _tick_driving(delta: float) -> void:
 		input = read_drive_input(Input.is_action_pressed(&"move_forward"), Input.is_action_pressed(&"move_backward"),
 			Input.is_action_pressed(&"move_left"), Input.is_action_pressed(&"move_right"), Input.is_action_pressed(&"jump"))
 	var yaw_delta: float = safari_cruiser.drive_step(input, delta)
+	surface_block_reason(safari_cruiser.last_block_reason)
 	if player != null and player.camera_rig != null:
 		player.camera_rig.apply_look_delta(yaw_delta, 0.0)
 	_seat_player()
 	if _drive_guard <= 0.0 and Input.is_action_just_pressed(&"interact"):
 		try_leave_wheel()
+
+
+## Tell the driver once why the jeep stopped (fence, deep water, grade, obstacle).
+func surface_block_reason(reason: String) -> void:
+	if reason == _shown_block_reason:
+		return
+	_shown_block_reason = reason
+	if not reason.is_empty():
+		Signals.hud_toast_requested.emit(reason)
 
 
 # --- Driving -------------------------------------------------------------------------

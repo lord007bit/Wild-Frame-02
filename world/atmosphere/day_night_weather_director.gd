@@ -7,15 +7,18 @@ extends Node3D
 ## and camera-following rain/mist `GPUParticles3D`
 ## (`res://world/atmosphere/`, PLAN.md §4, §10, §13 Stage 6, §23).
 
+## 2K EXR copies of the Poly Haven 4K sources (CC0), kept in an imported folder so exports
+## pack them (the 4K originals sit in `.gdignore` acquisition folders that never ship).
+const HDRI_DIR: String = "res://world/atmosphere/hdri/"
 const HDRI_PATHS: Dictionary = {
-	&"dawn_clear": "res://Gaps & Replacements required after batch 1 of assets assement/Missing HDRIs required/spruit_sunrise_4k.hdr",
-	&"dawn_mist": "res://Gaps & Replacements required after batch 1 of assets assement/Missing HDRIs required/misty_pines_4k.hdr",
-	&"day_clear": "res://Poly Haven/HDRIs/kloofendal_48d_partly_cloudy_4k.hdr",
-	&"day_breeze": "res://Poly Haven/HDRIs/nature_reserve_forest_4k.hdr",
-	&"autumn_wind": "res://Poly Haven/HDRIs/autumn_forest_04_4k.hdr",
-	&"overcast_sky": "res://Poly Haven/HDRIs/farmland_overcast_4k.hdr",
-	&"dusk_golden": "res://Poly Haven/HDRIs/qwantani_sunset_4k.hdr",
-	&"night_clear": "res://Poly Haven/HDRIs/rogland_clear_night_4k.hdr",
+	&"dawn_clear": HDRI_DIR + "spruit_sunrise_2k.exr",
+	&"dawn_mist": HDRI_DIR + "misty_pines_2k.exr",
+	&"day_clear": HDRI_DIR + "kloofendal_48d_partly_cloudy_2k.exr",
+	&"day_breeze": HDRI_DIR + "nature_reserve_forest_2k.exr",
+	&"autumn_wind": HDRI_DIR + "autumn_forest_04_2k.exr",
+	&"overcast_sky": HDRI_DIR + "farmland_overcast_2k.exr",
+	&"dusk_golden": HDRI_DIR + "qwantani_sunset_2k.exr",
+	&"night_clear": HDRI_DIR + "rogland_clear_night_2k.exr",
 }
 
 const WEATHER_ORDER: Array[StringName] = [

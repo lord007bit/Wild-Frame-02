@@ -247,6 +247,7 @@ func _test_stage8_main(runner: SceneTree) -> void:
 	await _check_pause(runner, main_node)
 	await _check_driving(runner, main_node)
 	_check_fast_travel(runner, main_node)
+	_check_fieldcraft_reaches_wildlife(runner, main_node)
 	_check_content_and_save(runner, main_node)
 	main_node.shutdown_cleanly()
 	runner.root.remove_child(main_node)
@@ -265,6 +266,19 @@ func _check_pause(runner: SceneTree, main_node: Stage8ContentMain) -> void:
 	runner.assert_true(main_node.is_panel_owning_escape(), "An open field guide keeps Esc for itself")
 	main_node.field_guide_panel.is_guide_open = false
 	await runner.process_frame
+	# Real Esc input: the pause layer (added last) must consume it before the player sees it.
+	_push_escape(runner)
+	runner.assert_true(main_node.pause_menu.is_open and runner.paused, "Esc key routed through the viewport opens the pause menu")
+	_push_escape(runner)
+	runner.assert_true(not main_node.pause_menu.is_open and not runner.paused, "A second Esc resumes the field")
+	await runner.process_frame
+
+
+func _push_escape(runner: SceneTree) -> void:
+	var ev: InputEventAction = InputEventAction.new()
+	ev.action = &"ui_cancel"
+	ev.pressed = true
+	runner.root.push_input(ev)
 
 
 func _check_driving(runner: SceneTree, main_node: Stage8ContentMain) -> void:
@@ -285,6 +299,15 @@ func _check_driving(runner: SceneTree, main_node: Stage8ContentMain) -> void:
 	for i: int in range(120):
 		cruiser.drive_step({"handbrake": true}, 1.0 / 60.0)
 	runner.assert_true(main_node.try_leave_wheel(), "Stepping out once stopped")
+	var toasts: Array[String] = []
+	var on_toast: Callable = func(msg: String) -> void: toasts.append(msg)
+	Signals.hud_toast_requested.connect(on_toast)
+	main_node.surface_block_reason("Water too deep to ford here")
+	main_node.surface_block_reason("Water too deep to ford here")
+	main_node.surface_block_reason("")
+	main_node.surface_block_reason("Water too deep to ford here")
+	Signals.hud_toast_requested.disconnect(on_toast)
+	runner.assert_eq(toasts.size(), 2, "A block reason toasts once per new obstacle, not every frame")
 	runner.assert_true(not cruiser.is_driving and not main_node.player.is_seated, "Exit ends driving")
 	runner.assert_true(main_node.player.global_position.distance_to(cruiser.get_exit_world_position()) < 0.5, "Player steps out beside the driver door")
 	await runner.physics_frame
@@ -298,6 +321,19 @@ func _check_fast_travel(runner: SceneTree, main_node: Stage8ContentMain) -> void
 	runner.assert_true(float(info["distance_km"]) > 0.1 and float(info["minutes"]) > 1.0, "Route card shows distance and drive time")
 	runner.assert_true(main_node.fast_travel_with_intermission(&"river_ford"), "Route board starts the en-route intermission")
 	runner.assert_eq(cruiser.current_stop_id, &"river_ford", "Fast travel still lands at the destination")
+
+
+func _check_fieldcraft_reaches_wildlife(runner: SceneTree, main_node: Stage8ContentMain) -> void:
+	var pm: ProgressionManager = main_node.progression_manager
+	pm.reputation = maxi(pm.reputation, 900)
+	pm.credits += 2000
+	for item_id: StringName in [&"fieldcraft_ghillie_suit", &"fieldcraft_scent_cover", &"fieldcraft_thermal_monocular"]:
+		runner.assert_true(pm.unlock_item(item_id), "Can buy %s" % String(item_id))
+	runner.assert_approx(WildlifePerception.observer_sight_mult, 0.8, 0.001, "Ghillie suit lowers wildlife sight range in live perception")
+	runner.assert_approx(WildlifePerception.observer_scent_mult, 0.55, 0.001, "Scent cover lowers wildlife scent range in live perception")
+	runner.assert_approx(main_node.wildlife_manager.binocular_id_range_m, 290.0, 0.01, "Thermal monocular extends binocular ID range")
+	pm.reset_progression_state()
+	runner.assert_approx(WildlifePerception.observer_sight_mult, 1.0, 0.001, "New expedition clears fieldcraft modifiers")
 
 
 func _check_content_and_save(runner: SceneTree, main_node: Stage8ContentMain) -> void:

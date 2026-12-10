@@ -71,6 +71,7 @@ func _test_luts_hdris_and_day_night_ephemeris(runner: SceneTree) -> void:
 	for key_v: Variant in DayNightWeatherDirector.HDRI_PATHS.keys():
 		var h_path: String = str(DayNightWeatherDirector.HDRI_PATHS[key_v])
 		runner.assert_true(DayNightWeatherDirector.hdri_file_exists(h_path), "HDRI panorama exists: %s" % String(key_v))
+		runner.assert_true(ResourceLoader.exists(h_path), "HDRI panorama is an imported resource that exports pack: %s" % String(key_v))
 
 	var lut_lib := ColorGradingLutLibrary.new()
 	runner.assert_eq(lut_lib.load_all_strips(), 4, "ColorGradingLutLibrary loads all 4 256x16 LUT strips")

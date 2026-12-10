@@ -434,7 +434,7 @@ func _build_notes() -> VBoxContainer:
 const CREDIT_SECTIONS: Array[Array] = [
 	["Engine & addons", "Godot Engine 4.7 (MIT) · Terrain3D by Cory Petkovsek, Roope Palmroos & contributors (MIT) · LimboAI by Serhii Snihur (MIT) · Phantom Camera by Marcus Skov (MIT)."],
 	["Worlds & creatures", "Poly Haven HDRI skies, ground surfaces & boulders (CC0) · Quixel Megascans foliage & rock scans (Fab) · Kenney Nature Kit (CC0) · cc0materials.com birch bark & forest moss (CC0) · \"Wooden Cabin\" by Gunnar Correa (CC BY) · rigged species, vehicles and camp props credited per model in CREDITS.md."],
-	["Sound", "Freesound field recordings (CC0 / CC BY) mastered into the reserve's ambience, wildlife calls and camera foley; per-recording authors are listed in CREDITS.md."],
+	["Sound", "Freesound and Xeno-canto field recordings (CC0 / CC BY) mastered into the reserve's ambience, wildlife calls and camera foley; per-recording authors are listed in CREDITS.md."],
 	["Type", "Newsreader by Production Type · Lora by Cyreal · Inter by Rasmus Andersson · JetBrains Mono by JetBrains. All under the SIL Open Font License."],
 	["Front-end plates", "Photographic plates made for Wild Frame."],
 	["Full licences", "CREDITS.md ships beside the game and lists every asset, author and licence."],

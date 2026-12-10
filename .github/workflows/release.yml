@@ -131,6 +131,8 @@ jobs:
           mkdir -p /tmp/dist
           cp "docs/releases/${TAG}.md" /tmp/out/windows/README.md
           cp "docs/releases/${TAG}.md" /tmp/out/linux/README.md
+          cp CREDITS.md /tmp/out/windows/CREDITS.md
+          cp CREDITS.md /tmp/out/linux/CREDITS.md
           (cd /tmp/out/windows && zip -q -r -9 "/tmp/dist/WildFrame-${TAG}-windows-x86_64.zip" .)
           (cd /tmp/out/linux && tar -czf "/tmp/dist/WildFrame-${TAG}-linux-x86_64.tar.gz" .)
           (cd /tmp/dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
