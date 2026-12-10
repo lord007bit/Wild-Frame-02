@@ -34,9 +34,10 @@ jobs:
       - name: Smoke-log analyser self-test
         run: |
           printf 'Godot Engine v4.7.2\n[X] reserve booted cleanly under Godot 4.7.2\n' > /tmp/good.log
-          python3 scripts/release/analyze_smoke_log.py /tmp/good.log --label selftest-good
+          python3 scripts/release/analyze_smoke_log.py /tmp/good.log --label selftest-good > /dev/null
           printf 'ERROR: Can'"'"'t create buffer of size: 2624 (VkResult error -10).\n' > /tmp/bad.log
-          if python3 scripts/release/analyze_smoke_log.py /tmp/bad.log --label selftest-bad; then echo "::error::analyser accepted a broken log"; exit 1; fi
+          if python3 scripts/release/analyze_smoke_log.py /tmp/bad.log --label selftest-bad > /dev/null; then echo "::error::analyser accepted a broken log"; exit 1; fi
+          echo "analyser self-test passed"
 
       - name: Run headless smoke boot & test suite
         run: |

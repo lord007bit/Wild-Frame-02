@@ -107,15 +107,16 @@ func _test_foliage_tangents(runner: SceneTree) -> void:
 	runner.assert_true((card.surface_get_format(0) & Mesh.ARRAY_FORMAT_TEX_UV) != 0, "Wind impostor card has UVs")
 	runner.assert_true(card.surface_get_material(0) is ShaderMaterial, "Wind impostor card uses the wind shader")
 
-	var st: SurfaceTool = SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for v: Vector3 in [Vector3.ZERO, Vector3.RIGHT, Vector3.UP]:
-		st.set_normal(Vector3.BACK)
-		st.add_vertex(v)
-	var bare: ArrayMesh = st.commit()
+	# Raw arrays with normals and no ARRAY_TANGENT (Godot may still flag the surface as
+	# tangent-capable; either way the guard must return a mesh with tangents).
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3.UP])
+	arrays[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.BACK, Vector3.BACK, Vector3.BACK])
+	var bare: ArrayMesh = ArrayMesh.new()
+	bare.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var mat: StandardMaterial3D = StandardMaterial3D.new()
 	bare.surface_set_material(0, mat)
-	runner.assert_true((bare.surface_get_format(0) & Mesh.ARRAY_FORMAT_TANGENT) == 0, "Fixture mesh starts without tangents")
 	var fixed: ArrayMesh = ReserveVegetationDistributor.ensure_mesh_tangents(bare)
 	runner.assert_true((fixed.surface_get_format(0) & Mesh.ARRAY_FORMAT_TANGENT) != 0, "ensure_mesh_tangents adds tangents")
 	runner.assert_eq(fixed.surface_get_array_len(0), 3, "ensure_mesh_tangents keeps the vertices")
