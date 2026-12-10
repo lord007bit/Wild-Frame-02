@@ -4,21 +4,26 @@ This guide takes you from **downloading the project from GitHub** to **playing W
 
 ## ⭐ Easiest way: download the ready-to-play release (no Godot needed)
 
-1. Open **https://github.com/lord007bit/Wild-Frame-02/releases** and click the latest release (e.g. **v0.9.0-stage8**).
+1. Open **https://github.com/lord007bit/Wild-Frame-02/releases** and click the latest release (e.g. **v0.10.0-stage9**).
 2. Under **Assets**, download:
-   - **Windows:** `WildFrame-v0.9.0-stage8-windows-x86_64.zip`
-   - **Linux:** `WildFrame-v0.9.0-stage8-linux-x86_64.tar.gz`
+   - **Windows:** `WildFrame-v0.10.0-stage9-windows-x86_64.zip`
+   - **Linux:** `WildFrame-v0.10.0-stage9-linux-x86_64.tar.gz`
 3. **Windows:**
    1. Right-click the zip, choose **Extract All…**, and extract to e.g. `C:\Games\WildFrame`.
    2. Double-click **`WildFrame.exe`**.
       - If SmartScreen appears, click **More info → Run anyway**. The exe is unsigned, which is normal for indie builds.
    3. Keep `WildFrame.exe`, `WildFrame.pck` and the two `.dll` files together in the same folder.
 4. **Linux:** extract it, then run `chmod +x WildFrame.x86_64 && ./WildFrame.x86_64`.
-5. The game opens on the splash and title screens (press any key), then the **main menu**:
-   - **Continue**: resumes your most recent journal (autosave, quicksave or a named journal).
-   - **New expedition**: dawn at the ranger camp with the starter kit.
-   - **Field journals**: open or delete any save. Delete asks you to confirm.
-   - **Settings**: volumes, look sensitivity, field of view, head bob, reduced motion, window mode, V-Sync and render quality. Changes apply immediately and are remembered.
+5. The game opens on the splash and title screens (press any key), then the **main menu** (**W / S** or the arrow keys to select, **Enter** to open, **Esc** to go back):
+   - **Continue**: resumes your most recent journal (autosave, quicksave or a named journal). The note under it shows where you were and how long ago.
+   - **Explore reserve**: start a new expedition (dawn at the ranger camp with the starter kit), or open or delete any saved field journal. Delete asks you to confirm.
+   - **Photography**: your rank, credits and every photo assignment, with the ones you've completed ticked off.
+   - **Field guide**: all 18 species, which ones you've logged, your best stars and how many photos you have of each.
+   - **Photo album**: your newest prints from the gallery.
+   - **Equipment**: every camera body, lens and piece of field gear, what you own and what it costs (buy gear in the field guide's Gear tab, **J**).
+   - **Controls**: a field card of every key, in tabs (← / → or Q / E to switch).
+   - **Settings**: 27 options in five tabs (Audio, Display, Graphics, Camera & controls, Accessibility). Changes apply immediately and are remembered.
+   - **Exit**: leave the game.
 6. In the reserve, click in the window to capture the mouse. **Esc** opens the pause menu. The controls are listed further down this guide.
 
 Optional: check your download against `SHA256SUMS.txt` (also on the release page).
@@ -198,7 +203,7 @@ This only applies if you somehow got an older copy without these files:
 ## Way A: Play inside the Godot editor (easiest from source)
 
 1. With the project open, press **F5**, or click the **▶ Run Project** button at the top-right.
-2. The main scene `res://core/bootstrap/frontend_main.tscn` starts: splash, title, then the main menu. Choose **New expedition** or **Continue**. The loading screen holds until the reserve is ready. The first launch takes a little longer because shaders compile.
+2. The main scene `res://core/bootstrap/frontend_main.tscn` starts: splash, title, then the main menu. Choose **Continue**, or **Explore reserve** → **Begin a new expedition**. The loading screen holds until the reserve is ready. The first launch takes a little longer because shaders compile.
    - To skip the menus while tinkering, open `res://core/bootstrap/stage8_content_main.tscn` and press **F6** (Run Current Scene). That starts the reserve directly.
 3. **Click inside the game window** to capture the mouse. Now you can look around.
 4. Press **Esc** for the pause menu (resume, write a journal, settings, return to the menu, quit). Close the game window (or press **F8** in the editor) to stop.
@@ -295,6 +300,8 @@ The repo also includes `./scripts/ensure_godot.sh` (fetches the pinned Godot) an
 ---
 
 ## Controls
+
+The same list is in the game: **Controls** on the main menu or in the **Esc** pause menu.
 
 ### Moving around
 

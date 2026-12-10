@@ -56,7 +56,7 @@ static func photography(payload: Dictionary, on_back: Callable) -> VBoxContainer
 
 static func field_guide(payload: Dictionary, on_back: Callable) -> VBoxContainer:
 	var vb: VBoxContainer = _page("Field guide", FrontendJournalData.field_guide_note(payload))
-	vb.add_child(_body("Species are logged when you identify them through binoculars or photograph them. Press J in the field for the full guide with tracks, habits and your pinned best frame."))
+	vb.add_child(_body("A species is logged when you identify it through binoculars, read its tracks and signs, or photograph it. Press J in the field for the full guide with active hours, tracks, field notes and your pinned best frame."))
 	for r: Dictionary in FrontendJournalData.species_rows(payload):
 		var logged: bool = bool(r["logged"])
 		var row := HBoxContainer.new()
@@ -102,7 +102,7 @@ static func photo_album(records: Array[Dictionary], on_back: Callable) -> VBoxCo
 static func equipment(payload: Dictionary, on_back: Callable) -> VBoxContainer:
 	var rows: Array[Dictionary] = FrontendJournalData.gear_rows(payload)
 	var vb: VBoxContainer = _page("Equipment", "%d of %d items in the kit" % [FrontendJournalData.owned_gear_count(payload), rows.size()])
-	vb.add_child(_body("New bodies, lenses and field gear unlock with reputation and are bought with credits at the ranger camp outfitter."))
+	vb.add_child(_body("New bodies, lenses and field gear unlock with reputation and are bought with credits in the Gear tab of the field guide (J)."))
 	var last_cat: String = ""
 	for r: Dictionary in rows:
 		var cat: String = str(r["category"])

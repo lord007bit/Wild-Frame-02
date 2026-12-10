@@ -72,9 +72,8 @@ func _ready() -> void:
 ## Strip frames: the player's newest gallery thumbnails, then the reserve plates.
 func _fill_strip(rng: RandomNumberGenerator) -> void:
 	_strip_textures.clear()
-	var recs: Array[Dictionary] = gallery_records.duplicate()
-	recs.reverse()
-	for rec: Dictionary in recs:
+	# `SceneDirector.read_gallery_records` is newest first.
+	for rec: Dictionary in gallery_records:
 		if _strip_textures.size() >= STRIP_FRAMES / 2:
 			break
 		var t: Texture2D = FrontendPages.load_thumb(str(rec.get("thumb_path", "")))
