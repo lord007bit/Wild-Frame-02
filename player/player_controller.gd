@@ -15,6 +15,9 @@ var camera_rig: PlayerCameraRig
 
 var is_crouched: bool = false
 var is_mantling: bool = false
+## Stage 8: seated at the cruiser wheel. Locomotion, equipment and interaction are
+## suspended (the bootstrap owns the drive inputs); look and heading updates continue.
+var is_seated: bool = false
 
 var _collision_shape: CollisionShape3D
 var _capsule: CapsuleShape3D
@@ -62,6 +65,11 @@ func _physics_process(delta: float) -> void:
 
 
 func step_simulation(delta: float) -> void:
+	if is_seated:
+		velocity = Vector3.ZERO
+		camera_rig.equipment_rig.tick(delta, global_position)
+		_emit_heading_periodic(delta)
+		return
 	var move_vec: Vector2 = _read_move_vector()
 	var wants_crouch: bool = _read_action_pressed(&"crouch")
 	var wants_sprint: bool = _read_action_pressed(&"sprint")
@@ -426,6 +434,18 @@ func _read_action_just_pressed(action: StringName) -> bool:
 			_synth[key] = false
 		return fired
 	return InputMap.has_action(action) and Input.is_action_just_pressed(action)
+
+
+func set_seated(on: bool) -> void:
+	is_seated = on
+	velocity = Vector3.ZERO
+	if on:
+		is_crouched = false
+		is_mantling = false
+		if camera_rig != null and camera_rig.equipment_rig != null:
+			camera_rig.equipment_rig.set_requested_equipment(PlayerEquipmentRig.EQUIP_NONE, global_position)
+	if _collision_shape != null:
+		_collision_shape.set_deferred(&"disabled", on)
 
 
 func _emit_heading_periodic(delta: float) -> void:

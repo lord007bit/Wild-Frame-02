@@ -21,6 +21,7 @@ var displayed_atmosphere_text: String = "06:30 · Dawn · Clear · 3.2 m/s NE"
 var is_optics_overlay_visible: bool = false
 var active_optics_mode: StringName = &"none"
 var last_toast_message: String = ""
+var displayed_drive_text: String = ""
 
 var _compass_label: Label
 var _atmosphere_label: Label
@@ -36,6 +37,8 @@ var _optics_frame: Control
 var _optics_meta_label: Label
 var _tripod_tag_label: Label
 var _wildlife_cue_label: Label
+var _drive_panel: PanelContainer
+var _drive_label: Label
 var _stamina_fill_style: StyleBoxFlat
 var _noise_fill_style: StyleBoxFlat
 var _last_player_pos: Vector3 = Vector3.ZERO
@@ -194,6 +197,7 @@ func _build_layout() -> void:
 	_build_center_reticle_and_optics()
 	_build_telemetry_card()
 	_build_interaction_prompt()
+	_build_drive_readout()
 
 
 func _build_compass_bar() -> void:
@@ -412,7 +416,43 @@ func _build_interaction_prompt() -> void:
 	inner.add_child(_interact_action_label)
 
 
+## Stage 8: speed readout while driving the cruiser (bottom centre, above prompts).
+func _build_drive_readout() -> void:
+	var margin: MarginContainer = MarginContainer.new()
+	margin.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	margin.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	margin.add_theme_constant_override("margin_bottom", 112)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(margin)
+	var row: HBoxContainer = HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_child(row)
+	_drive_panel = PanelContainer.new()
+	_drive_panel.visible = false
+	_drive_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(_drive_panel)
+	_drive_label = Label.new()
+	_drive_label.theme_type_variation = &"MonoLabel"
+	_drive_label.add_theme_color_override("font_color", COLOR_TEXT_PRIMARY)
+	_drive_label.add_theme_font_size_override("font_size", 13)
+	_drive_panel.add_child(_drive_label)
+
+
+static func format_drive_readout(speed_mps: float) -> String:
+	var kmh: int = roundi(absf(speed_mps) * 3.6)
+	return "Cruiser  %3d km/h  %s" % [kmh, "R" if speed_mps < -0.2 else "D"]
+
+
+func _on_vehicle_drive_state_changed(is_driving: bool, speed_mps: float) -> void:
+	displayed_drive_text = format_drive_readout(speed_mps) if is_driving else ""
+	if _drive_panel != null:
+		_drive_panel.visible = is_driving
+		_drive_label.text = displayed_drive_text
+
+
 func _connect_signals() -> void:
+	Signals.vehicle_drive_state_changed.connect(_on_vehicle_drive_state_changed)
 	Signals.player_state_changed.connect(_on_player_state_changed)
 	Signals.player_stamina_changed.connect(_on_player_stamina_changed)
 	Signals.player_noise_level_changed.connect(_on_player_noise_changed)
@@ -431,6 +471,8 @@ func _connect_signals() -> void:
 
 
 func _disconnect_signals() -> void:
+	if Signals.vehicle_drive_state_changed.is_connected(_on_vehicle_drive_state_changed):
+		Signals.vehicle_drive_state_changed.disconnect(_on_vehicle_drive_state_changed)
 	if Signals.player_state_changed.is_connected(_on_player_state_changed):
 		Signals.player_state_changed.disconnect(_on_player_state_changed)
 	if Signals.player_stamina_changed.is_connected(_on_player_stamina_changed):

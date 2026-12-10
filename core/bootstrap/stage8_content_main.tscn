@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/bootstrap/stage8_content_main.gd" id="1_stage8_main"]
+
+[node name="Stage8ContentMain" type="Node3D"]
+script = ExtResource("1_stage8_main")

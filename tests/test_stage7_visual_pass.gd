@@ -149,7 +149,8 @@ func _test_player_gear_viewmodel(runner: SceneTree) -> void:
 func _test_stage7_main_cruiser_and_save(runner: SceneTree) -> void:
 	var packed: PackedScene = load("res://core/bootstrap/stage7_visual_main.tscn") as PackedScene
 	runner.assert_true(packed != null, "stage7_visual_main.tscn loads cleanly")
-	runner.assert_eq(str(ProjectSettings.get_setting("application/run/main_scene")), "res://core/bootstrap/stage7_visual_main.tscn", "Stage 7 scene is the main scene")
+	# Stage 8 moved the main scene to the front-end, which launches the Stage 8 world.
+	runner.assert_eq(str(ProjectSettings.get_setting("application/run/main_scene")), "res://core/bootstrap/frontend_main.tscn", "front-end is the main scene (Stage 8+)")
 	var main_node: Stage7VisualMain = packed.instantiate() as Stage7VisualMain
 	runner.root.add_child(main_node)
 	main_node.save_manager.configure(TEST_SAVE_DIR)

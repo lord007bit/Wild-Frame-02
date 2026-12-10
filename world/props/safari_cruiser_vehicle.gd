@@ -62,6 +62,7 @@ var steer: float = 0.0
 var yaw_rad: float = 0.0
 var last_block_reason: String = ""
 var _noise_accum: float = 0.0
+var _readout_accum: float = 0.0
 var _own_rids: Array[RID] = []
 
 
@@ -396,14 +397,18 @@ func _fit_to_terrain(pos: Vector3) -> void:
 	global_transform = Transform3D(b.orthonormalized(), Vector3(pos.x, (hs[0] + hs[1] + hs[2] + hs[3]) * 0.25, pos.z))
 
 
+## Engine noise for wildlife perception (1 Hz) and the HUD speed readout (8 Hz).
 func _tick_engine_noise(delta: float) -> void:
+	_readout_accum += delta
+	if _readout_accum >= 0.125:
+		_readout_accum = 0.0
+		Signals.vehicle_drive_state_changed.emit(is_driving, speed_mps)
 	_noise_accum += delta
 	if _noise_accum < 1.0:
 		return
 	_noise_accum = 0.0
 	var loud: float = 0.35 + 0.5 * clampf(absf(speed_mps) / MAX_FORWARD_MPS, 0.0, 1.0)
 	Signals.noise_emitted.emit(global_position, loud, &"vehicle_engine")
-	Signals.vehicle_drive_state_changed.emit(is_driving, speed_mps)
 
 
 func get_seat_world_position() -> Vector3:

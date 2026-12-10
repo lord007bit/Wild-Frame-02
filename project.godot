@@ -7,8 +7,8 @@ config_version=5
 
 config/name="WILD FRAME"
 config/description="First-person realistic wildlife photography simulation across a multi-biome nature reserve."
-config/version="0.8.0-stage7"
-run/main_scene="res://core/bootstrap/stage7_visual_main.tscn"
+config/version="0.9.0-stage8"
+run/main_scene="res://core/bootstrap/frontend_main.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 
@@ -22,6 +22,8 @@ Signals="*res://core/signals.gd"
 AppConfig="*res://core/app_config.gd"
 DeterministicRng="*res://core/deterministic_rng.gd"
 GameClock="*res://core/game_clock.gd"
+GameSettings="*res://core/game_settings.gd"
+SceneDirector="*res://core/scene_director.gd"
 PhantomCameraManager="*res://addons/phantom_camera/scripts/managers/phantom_camera_manager.gd"
 
 [debug]
