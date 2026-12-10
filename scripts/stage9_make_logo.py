@@ -28,8 +28,6 @@ def ground():
 def svg(variant):
     sw = 3.6 if variant != "compact" else 6.0
     parts = []
-    if variant == "plaque":
-        parts.append(f'<path d="{body_path()}" fill="#14211B" fill-opacity="0.82" stroke="none"/>')
     parts.append(f'<path d="{body_path()}"/>')
     if variant != "compact":
         parts.append(f'<path d="{outer_path()}"/>')
@@ -55,7 +53,8 @@ def svg(variant):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 280" width="240" height="280">\n'
             f'<g fill="none" stroke="{GOLD}" stroke-width="{sw}" stroke-linecap="round" stroke-linejoin="round">\n  {body}\n</g>\n</svg>\n')
 
-for v in ["line", "plaque", "compact"]:
+# You picked the line art for large uses and the compact mark for small ones.
+for v in ["line", "compact"]:
     s = svg(v)
     open(f"ui/frontend/art/logo/wild_frame_logo_{v}.svg", "w").write(s)
 
