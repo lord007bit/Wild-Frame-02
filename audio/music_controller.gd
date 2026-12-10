@@ -56,10 +56,7 @@ func _exit_tree() -> void:
 		Signals.day_phase_changed.disconnect(_on_day_phase_changed)
 	if Signals.rare_encounter_started.is_connected(_on_rare_encounter_started):
 		Signals.rare_encounter_started.disconnect(_on_rare_encounter_started)
-	for p: AudioStreamPlayer in [_bed, _stinger]:
-		if p != null:
-			p.stop()
-			p.stream = null
+	stop_and_release()
 
 
 ## Starts a cue: `menu`/`dawn` fade in on the bed voice, `rare` plays on the stinger voice.
@@ -90,6 +87,16 @@ func fade_out(duration: float = FADE_OUT_SEC) -> void:
 	if _bed == null:
 		return
 	_fade_bed(SILENT_DB, duration)
+
+
+## Stops both voices and drops their streams (game shutdown / scene exit).
+func stop_and_release() -> void:
+	if _bed_tween != null and _bed_tween.is_valid():
+		_bed_tween.kill()
+	for p: AudioStreamPlayer in [_bed, _stinger]:
+		if p != null:
+			p.stop()
+			p.stream = null
 
 
 func _bed_target_db() -> float:

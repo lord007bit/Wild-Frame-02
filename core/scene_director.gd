@@ -17,6 +17,9 @@ const SLOT_LABELS: Dictionary = {
 	&"slot_02": "Field Journal II",
 	&"slot_03": "Field Journal III",
 }
+## Fired as the loading screen goes up for a game (the front-end fades its music).
+signal loading_started(mode: StringName)
+
 const WORLD_READY_TIMEOUT_SEC: float = 25.0
 const OVERLAY_LAYER: int = 90
 
@@ -57,6 +60,7 @@ func start_game(mode: StringName, slot_id: StringName = &"") -> void:
 		if slot == &"":
 			mode = &"new"
 	_launch_request = {"mode": mode, "slot_id": slot}
+	loading_started.emit(mode)
 	_begin_loading(GAME_SCENE)
 
 

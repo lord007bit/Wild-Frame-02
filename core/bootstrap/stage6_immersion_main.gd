@@ -234,6 +234,8 @@ func shutdown_cleanly() -> void:
 		foley.call(&"_stop_and_release_voices")
 	if ui_audio != null and ui_audio.has_method(&"_stop_and_release_voices"):
 		ui_audio.call(&"_stop_and_release_voices")
+	if music != null:
+		music.stop_and_release()
 	if wildlife_manager != null:
 		wildlife_manager.clear_all_creatures()
 

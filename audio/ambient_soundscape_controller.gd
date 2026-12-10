@@ -41,21 +41,21 @@ var active_stems: Dictionary = {
 	&"circadian": &"",
 	&"wind": &"",
 	&"water": &"",
-	&"rain": &"",,
+	&"rain": &"",
 	&"hearth": &"",
 }
 var current_gains: Dictionary = {
 	&"circadian": 0.0,
 	&"wind": 0.0,
 	&"water": 0.0,
-	&"rain": 0.0,,
+	&"rain": 0.0,
 	&"hearth": 0.0,
 }
 var target_gains: Dictionary = {
 	&"circadian": 0.0,
 	&"wind": 0.0,
 	&"water": 0.0,
-	&"rain": 0.0,,
+	&"rain": 0.0,
 	&"hearth": 0.0,
 }
 var thunder_play_count: int = 0

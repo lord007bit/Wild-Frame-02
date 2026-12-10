@@ -30,6 +30,7 @@ func _ready() -> void:
 	music.name = "MusicController"
 	add_child(music)
 	_start_bed()
+	SceneDirector.loading_started.connect(_on_loading_started)
 	_veil = ColorRect.new()
 	_veil.color = Color(0.055, 0.075, 0.067)
 	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -106,6 +107,16 @@ func _start_bed() -> void:
 		create_tween().tween_property(_bed, "volume_db", BED_VOLUME_DB, 3.0)
 
 
+## Leaving for the reserve: the menu theme and the dawn bed fade under the loading screen.
+func _on_loading_started(_mode: StringName) -> void:
+	if music != null:
+		music.fade_out(1.6)
+	if _bed != null and is_inside_tree():
+		create_tween().tween_property(_bed, "volume_db", -60.0, 1.6)
+
+
 func _exit_tree() -> void:
+	if SceneDirector.loading_started.is_connected(_on_loading_started):
+		SceneDirector.loading_started.disconnect(_on_loading_started)
 	if _bed != null:
 		_bed.stop()

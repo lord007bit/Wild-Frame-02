@@ -237,18 +237,20 @@ static func get_mesh_slot_specs() -> Array[Dictionary]:
 		{"slot": SLOT_WILLOW_TREE, "name": "GoatWillow", "glb": "res://world/foliage/tree_goat_willow_01.glb", "impostor_tint": Color(0.24, 0.32, 0.18), "impostor_size": Vector2(9.5, 9.7), "r0": 110.0, "r1": 300.0, "r2": 1150.0, "sway": 0.18, "flutter": 0.046, "height": 9.66},
 		{"slot": SLOT_FERN, "name": "MegascansFern", "glb": "res://world/foliage/fern_common_megascans.glb", "impostor_tint": Color(0.22, 0.32, 0.16), "impostor_size": Vector2(1.3, 0.67), "r0": 40.0, "r1": 90.0, "r2": 160.0, "sway": 0.30, "flutter": 0.050, "height": 0.67},
 		{"slot": SLOT_MOSSY_ROCKS, "name": "MegascansMossyRocks", "glb": "res://world/foliage/rock_mossy_cluster_megascans.glb", "impostor_tint": Color(0.30, 0.32, 0.24), "impostor_size": Vector2(2.4, 0.28), "r0": 60.0, "r1": 140.0, "r2": 260.0, "sway": 0.0, "flutter": 0.0, "height": 0.28},
+		{"slot": SLOT_GRASS_CLUMP, "name": "MegascansGrassClumps", "glb": "res://world/foliage/grass_clumps_megascans.glb", "impostor_tint": Color(0.38, 0.44, 0.24), "impostor_size": Vector2(0.6, 0.21), "r0": 36.0, "r1": 80.0, "r2": 140.0, "sway": 0.36, "flutter": 0.060, "height": 0.21},
 		{"slot": SLOT_SILVER_BIRCH, "name": "SilverBirch", "glb": "res://world/foliage/trees/tree_silver_birch.glb", "authored_lods": true, "r0": 55.0, "r1": 130.0, "r2": 300.0, "r3": 1250.0, "sway": 0.20, "flutter": 0.050, "height": 18.4},
 		{"slot": SLOT_SCOTS_PINE, "name": "ScotsPine", "glb": "res://world/foliage/trees/tree_scots_pine.glb", "authored_lods": true, "r0": 55.0, "r1": 130.0, "r2": 300.0, "r3": 1250.0, "sway": 0.12, "flutter": 0.020, "height": 24.5},
 		{"slot": SLOT_NORWAY_SPRUCE, "name": "NorwaySpruce", "glb": "res://world/foliage/trees/tree_norway_spruce.glb", "authored_lods": true, "r0": 55.0, "r1": 130.0, "r2": 300.0, "r3": 1250.0, "sway": 0.10, "flutter": 0.018, "height": 27.0},
 		{"slot": SLOT_EUROPEAN_BEECH, "name": "EuropeanBeech", "glb": "res://world/foliage/trees/tree_european_beech.glb", "authored_lods": true, "r0": 55.0, "r1": 130.0, "r2": 300.0, "r3": 1250.0, "sway": 0.14, "flutter": 0.040, "height": 23.2},
 		{"slot": SLOT_ENGLISH_OAK, "name": "EnglishOak", "glb": "res://world/foliage/trees/tree_english_oak.glb", "authored_lods": true, "r0": 55.0, "r1": 130.0, "r2": 300.0, "r3": 1250.0, "sway": 0.12, "flutter": 0.036, "height": 21.4},
-		{"slot": SLOT_GRASS_CLUMP, "name": "MegascansGrassClumps", "glb": "res://world/foliage/grass_clumps_megascans.glb", "impostor_tint": Color(0.38, 0.44, 0.24), "impostor_size": Vector2(0.6, 0.21), "r0": 36.0, "r1": 80.0, "r2": 140.0, "sway": 0.36, "flutter": 0.060, "height": 0.21},
 	]
 
 
 static func _register_mesh_assets(assets: Terrain3DAssets) -> void:
 	var wind_shader: Shader = load(FOLIAGE_WIND_SHADER_PATH) as Shader
 	var specs: Array[Dictionary] = get_mesh_slot_specs()
+	# Terrain3DAssets appends when an id is past the end, so ids must be set in order.
+	specs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["slot"]) < int(b["slot"]))
 	for spec: Dictionary in specs:
 		var ma := Terrain3DMeshAsset.new()
 		var slot: int = int(spec["slot"])

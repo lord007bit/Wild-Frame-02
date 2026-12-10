@@ -1,19 +1,24 @@
 class_name FrontendStyle
 extends RefCounted
-## Shared visual language for the Stage 8 front-end (`res://ui/frontend/`): field-journal
-## paper, darkroom ink and a single brass accent. Newsreader for display, Lora for
-## body, JetBrains Mono for camera-style data, Inter for small UI labels. 4 px grid,
-## quiet chrome, no glow.
+## Shared visual language for the front-end (`res://ui/frontend/`). Stage 9 retunes it
+## to the author's custom screens: deep forest-green ink, cream serif type and a single
+## gold accent, with the WILD FRAME shield logo. Newsreader for display, Lora for body,
+## JetBrains Mono for camera-style data, Inter for small UI labels. 4 px grid.
 
-const INK := Color("#0E1311")
-const INK_SOFT := Color(0.055, 0.075, 0.067, 0.78)
-const PAPER := Color("#ECE6DA")
-const PAPER_DIM := Color(0.925, 0.902, 0.855, 0.62)
-const PAPER_FAINT := Color(0.925, 0.902, 0.855, 0.34)
-const BRASS := Color("#D69A43")
-const BRASS_DIM := Color(0.839, 0.604, 0.263, 0.55)
-const RULE := Color(0.925, 0.902, 0.855, 0.18)
+const INK := Color("#141C1B")
+const INK_SOFT := Color(0.078, 0.11, 0.106, 0.78)
+## The fern-paper green of the loading screen and the journal pages.
+const FOREST := Color("#1F2929")
+const PAPER := Color("#E6E0CE")
+const PAPER_DIM := Color(0.902, 0.878, 0.808, 0.66)
+const PAPER_FAINT := Color(0.902, 0.878, 0.808, 0.38)
+const BRASS := Color("#CFB481")
+const BRASS_DIM := Color(0.812, 0.706, 0.506, 0.55)
+const RULE := Color(0.902, 0.878, 0.808, 0.18)
 const DANGER := Color("#C8664B")
+## Polaroid print stock and its handwritten caption ink.
+const PRINT_STOCK := Color("#F1ECDF")
+const PRINT_INK := Color("#2A2722")
 
 const FONT_DISPLAY: String = "res://ui/fonts/Newsreader-Regular.ttf"
 const FONT_DISPLAY_MEDIUM: String = "res://ui/fonts/Newsreader-Medium.ttf"
@@ -26,6 +31,12 @@ const FONT_UI: String = "res://ui/fonts/Inter-Regular.ttf"
 const FONT_UI_MEDIUM: String = "res://ui/fonts/Inter-Medium.ttf"
 
 const ART_DIR: String = "res://ui/frontend/art/"
+const LOGO_LINE: String = "res://ui/frontend/art/logo/wild_frame_logo_line.png"
+const LOGO_COMPACT: String = "res://ui/frontend/art/logo/wild_frame_logo_compact.png"
+## Logo aspect (width / height) of the 240 x 280 vector source.
+const LOGO_ASPECT: float = 240.0 / 280.0
+## Below this height the compact mark replaces the full line-art logo.
+const LOGO_COMPACT_BELOW_PX: float = 72.0
 const SHADER_DIR: String = "res://ui/frontend/shaders/"
 const LOADING_PLATES: Array[Dictionary] = [
 	{"file": "loading/roe_deer.jpg", "species": "Roe deer", "latin": "Capreolus capreolus", "exif": "600 mm  ·  f/5.6  ·  1/800 s  ·  ISO 1600"},
@@ -55,6 +66,28 @@ static func shader_material(shader_file: String) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = load(SHADER_DIR + shader_file) as Shader
 	return mat
+
+
+## The shield logo at `height` px. Small sizes switch to the bolder compact mark.
+static func logo(height: float) -> TextureRect:
+	var tr := TextureRect.new()
+	tr.texture = load(LOGO_COMPACT if height < LOGO_COMPACT_BELOW_PX else LOGO_LINE) as Texture2D
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.custom_minimum_size = Vector2(roundf(height * LOGO_ASPECT), height)
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return tr
+
+
+## "WILD FRAME" set in the display serif, as on the custom screens.
+static func wordmark(size: int, tracking: int = 2, color: Color = PAPER) -> Label:
+	return label("WILD FRAME", FONT_DISPLAY_MEDIUM, size, color, tracking)
+
+
+## Live reserve facts for the screens (area of the playable square and species count).
+static func reserve_facts() -> Dictionary:
+	var side_km: float = ReserveLayout.WORLD_HALF_EXTENT_M * 2.0 / 1000.0
+	return {"area_km2": snappedf(side_km * side_km, 0.1), "species": SpeciesCatalog.ALL_SPECIES_IDS.size()}
 
 
 ## Plain styled label. `tracking` adds letter spacing (small caps-style UI eyebrows).

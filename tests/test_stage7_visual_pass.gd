@@ -62,10 +62,24 @@ func _test_photoreal_flora_slots(runner: SceneTree) -> void:
 			continue
 		var h: float = mesh.get_aabb().size.y
 		runner.assert_true(absf(h - float(spec["height"])) < float(spec["height"]) * 0.25, "%s mesh is real-scale (%.2f m vs %.2f m)" % [str(spec["name"]), h, float(spec["height"])])
+		if bool(spec.get("authored_lods", false)):
+			var lods: Array[Mesh] = ReserveVegetationDistributor.extract_authored_lod_meshes(glb)
+			runner.assert_eq(lods.size(), ReserveVegetationDistributor.AUTHORED_LOD_COUNT, "%s returns LOD0..LOD3" % str(spec["name"]))
+			runner.assert_eq(_triangle_count(lods[3]), 4, "%s LOD3 is the authored 4-triangle impostor" % str(spec["name"]))
+			runner.assert_true(_triangle_count(lods[0]) > _triangle_count(lods[1]) and _triangle_count(lods[1]) > _triangle_count(lods[2]), "%s LOD0 > LOD1 > LOD2 in detail" % str(spec["name"]))
 	var pine: Mesh = ReserveVegetationDistributor._extract_first_mesh(str(specs[0]["glb"]))
 	runner.assert_true(pine != null and pine.get_aabb().size.y > 12.0, "Baltic pine stands over 12 m at unit scale")
 	var shader: Shader = load("res://world/vegetation/foliage_wind.gdshader") as Shader
 	runner.assert_true(shader != null and shader.code.contains("normal_tex"), "Foliage wind shader samples photoreal normal maps")
+
+
+func _triangle_count(mesh: Mesh) -> int:
+	var tris: int = 0
+	for s: int in range(mesh.get_surface_count()):
+		var arrays: Array = mesh.surface_get_arrays(s)
+		var idx: Variant = arrays[Mesh.ARRAY_INDEX]
+		tris += ((idx as PackedInt32Array).size() if idx != null else (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()) / 3
+	return tris
 
 
 func _test_landmark_dressing(runner: SceneTree) -> void:

@@ -147,7 +147,9 @@ All 7 game terrain & structure surface types (`PLAN.md` §6, §21.5) are now `1-
 | `footsteps_gravel_trail_mono_48k.wav` | `11.87s` | `-3.0 / -34.0 dBFS` | `1,112.4 KiB` | Converted Batch 1 `Gravel footsteps.wav` (`44.1k` Stereo -> `48k` `16-bit PCM` Mono, `-3.0 dBFS`). |
 | `footsteps_dry_leaves_litter_mono_48k.wav` | `24.00s` | `-3.0 / -33.1 dBFS` | `2,250.0 KiB` | Converted Batch 1 `footsteps-dry-leaves.wav` (`44.1k` Stereo -> `48k` `16-bit PCM` Mono, `-3.0 dBFS`). |
 
-### 4.3 First-Person Camera, Equipment & Presence Foley (`11` Mono `48000 Hz` `16-bit PCM WAV` Files in `Freesound - Sound and audio/equipment sounds/`)
+### 4.3 First-Person Camera, Equipment & Presence Foley (Stage 9: `3` of the original `11` Mono `48000 Hz` `16-bit PCM WAV` Files remain in `Freesound - Sound and audio/equipment sounds/`)
+
+> **Stage 9 update:** the author's own recordings replaced the other 8 files (see `CREDITS.md` §4.3); only `camera_command_dial_clicks_mono_48k.wav`, `paper_map_unfold_and_fold_mono_48k.wav` and `player_breath_hold_and_release_mono_48k.wav` remain on disk. The rows for removed files are kept below as history.
 
 | Godot-Ready File (`48 kHz` Mono `16-bit PCM WAV`) | Duration | Peak / RMS | Size | Adjustment / Synthesis Performed |
 | :--- | :--- | :--- | :--- | :--- |
