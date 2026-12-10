@@ -22,6 +22,8 @@ const OPTIONS: Array[Dictionary] = [
 ]
 
 var values: Dictionary = {}
+var _applied_window_mode: int = -1
+var _applied_vsync: int = -1
 
 
 func _ready() -> void:
@@ -103,10 +105,20 @@ func apply_all() -> void:
 	AppConfig.reduced_motion = bool(get_value("reduced_motion"))
 	AppConfig.set_quality_preset(int(get_value("quality")) as AppConfig.QualityPreset)
 	if not AppConfig.headless_mode:
-		var fullscreen: bool = int(get_value("window_mode")) == 1
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
-		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if bool(get_value("vsync")) else DisplayServer.VSYNC_DISABLED)
+		_apply_display()
 	Signals.settings_changed.emit(values.duplicate())
+
+
+## Window mode / V-Sync only touch the display server when they actually change.
+func _apply_display() -> void:
+	var wm: int = int(get_value("window_mode"))
+	if wm != _applied_window_mode:
+		_applied_window_mode = wm
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if wm == 1 else DisplayServer.WINDOW_MODE_WINDOWED)
+	var vs: int = 1 if bool(get_value("vsync")) else 0
+	if vs != _applied_vsync:
+		_applied_vsync = vs
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vs == 1 else DisplayServer.VSYNC_DISABLED)
 
 
 static func _set_bus_linear(bus_name: StringName, linear: float) -> void:
