@@ -260,7 +260,9 @@ func apply_full_save_payload(payload: Dictionary) -> void:
 	var vd: Dictionary = migrated.get("vehicle", {}) as Dictionary
 	var pos_a: Array = vd.get("position", []) as Array
 	var was_driving: bool = bool(vd.get("driving", false))
-	if safari_cruiser != null and pos_a.size() == 3 and (was_driving or str(vd.get("stop_id", "")) == ""):
+	# Restore exactly where the jeep was left (Stage 7 saves have no position and keep
+	# the stop-based parking applied by the parent).
+	if safari_cruiser != null and pos_a.size() == 3:
 		safari_cruiser.place_free(Vector3(float(pos_a[0]), float(pos_a[1]), float(pos_a[2])), float(vd.get("yaw_rad", 0.0)))
 	if content_director != null:
 		content_director.apply_save_dict(migrated.get("content", {}) as Dictionary)

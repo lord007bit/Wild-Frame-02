@@ -88,7 +88,7 @@ func _begin_loading(path: String) -> void:
 	_loading.gallery_records = read_gallery_records()
 	_layer.add_child(_loading)
 	_loading.fade_in(0.5)
-	var err: Error = ResourceLoader.load_threaded_request(path, "PackedScene", true)
+	var err: Error = ResourceLoader.load_threaded_request(path, "PackedScene", false)
 	if err != OK:
 		# Never strand the player behind the loading screen: fall back to a blocking load.
 		push_error("SceneDirector: threaded load request failed for %s (%d); loading synchronously." % [path, err])

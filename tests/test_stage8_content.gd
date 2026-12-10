@@ -58,8 +58,8 @@ func _test_catalogs(runner: SceneTree) -> void:
 			runner.assert_true(phases.has(p_v), "%s phase %s matches GameClock" % [String(eid), str(p_v)])
 		for w_v: Variant in def["weathers"] as Array:
 			runner.assert_true(weathers.has(w_v), "%s weather %s matches the weather director" % [String(eid), str(w_v)])
-	runner.assert_true(RareEncounterCatalog.conditions_met(&"monarch_stag", &"dawn", &"rain"), "Monarch stag appears at dawn in any weather")
-	runner.assert_true(not RareEncounterCatalog.conditions_met(&"monarch_stag", &"day", &"clear"), "Monarch stag never appears at midday")
+	runner.assert_true(RareEncounterCatalog.conditions_met(&"rare_monarch_stag", &"dawn", &"rain"), "Monarch stag appears at dawn in any weather")
+	runner.assert_true(not RareEncounterCatalog.conditions_met(&"rare_monarch_stag", &"day", &"clear"), "Monarch stag never appears at midday")
 
 	runner.assert_eq(SecretCatalog.ORDERED_IDS.size(), 7, "7 secret sites")
 	var none: Array[StringName] = []
