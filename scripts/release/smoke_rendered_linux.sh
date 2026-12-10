@@ -28,4 +28,5 @@ tail -n 60 "$LOG"
 echo "exit code: $rc"
 mkdir -p "$PWD/smoke_logs_${METHOD}"
 cp -r "$XDG_DATA_HOME"/godot/app_userdata/*/logs/. "$PWD/smoke_logs_${METHOD}/" 2>/dev/null || true
-python3 "$HERE/analyze_smoke_log.py" "$LOG" --label "linux rendered ${METHOD}" --max-errors 40
+python3 "$HERE/analyze_smoke_log.py" "$LOG" --label "linux rendered ${METHOD}" --max-errors 40 \
+  --trace "$PWD/smoke_logs_${METHOD}/wildframe_trace.log"

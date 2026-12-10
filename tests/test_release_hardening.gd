@@ -106,6 +106,9 @@ func _test_foliage_tangents(runner: SceneTree) -> void:
 	runner.assert_true((card.surface_get_format(0) & Mesh.ARRAY_FORMAT_TANGENT) != 0, "Wind impostor card has tangents")
 	runner.assert_true((card.surface_get_format(0) & Mesh.ARRAY_FORMAT_TEX_UV) != 0, "Wind impostor card has UVs")
 	runner.assert_true(card.surface_get_material(0) is ShaderMaterial, "Wind impostor card uses the wind shader")
+	# Forward+ skips the missing-tangent check (one warning per instance) only when the
+	# shader writes its own tangent basis.
+	runner.assert_true(shader.code.contains("TANGENT = normalize(") and shader.code.contains("BINORMAL = cross("), "Foliage shader writes its own tangent basis")
 
 	# Raw arrays with normals and no ARRAY_TANGENT (Godot may still flag the surface as
 	# tangent-capable; either way the guard must return a mesh with tangents).

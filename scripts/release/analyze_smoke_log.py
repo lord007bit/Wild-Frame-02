@@ -42,6 +42,7 @@ def main() -> int:
     ap.add_argument("log", type=Path)
     ap.add_argument("--label", default="smoke")
     ap.add_argument("--max-errors", type=int, default=40)
+    ap.add_argument("--trace", type=Path, default=None, help="wildframe_trace.log to quote on failure")
     args = ap.parse_args()
     text = args.log.read_text(encoding="utf-8", errors="replace")
     lines = text.splitlines()
@@ -69,10 +70,37 @@ def main() -> int:
         print(f"::error title={args.label}::{p}")
     clean = next((ln for ln in lines if CLEAN_BOOT in ln), "")
     if problems:
+        _print_tail(f"{args.label} log tail", lines)
+        if args.trace is not None and args.trace.is_file():
+            trace = args.trace.read_text(encoding="utf-8", errors="replace").splitlines()
+            _print_tail(f"{args.label} trace tail", trace)
         print(f"FAILED ({args.label}): {len(problems)} problem(s), {total_errors} ERROR lines")
         return 1
     print(f"::notice title={args.label}::{clean.strip()} ({total_errors} ERROR lines, {sum(warnings.values())} warnings)")
     return 0
+
+
+def _escape(text: str) -> str:
+    return text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+
+
+def _print_tail(title: str, lines: list[str], count: int = 70) -> None:
+    """Quote the end of a log as one annotation: Actions log downloads are not always
+    reachable, but annotations are, so the failure context travels with them."""
+    kept: list[str] = []
+    skip_at = False
+    for ln in lines:
+        if "requires tangents with a mesh" in ln:
+            skip_at = True
+            continue
+        if skip_at and ln.lstrip().startswith("at:"):
+            skip_at = False
+            continue
+        skip_at = False
+        if ln.strip():
+            kept.append(ln.rstrip()[:220])
+    tail = kept[-count:]
+    print(f"::notice title={title}::{_escape(chr(10).join(tail))}")
 
 
 if __name__ == "__main__":
