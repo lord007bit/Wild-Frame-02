@@ -111,7 +111,7 @@ func _process(delta: float) -> void:
 		_world_ready_timeout -= delta
 		if _world_ready_timeout <= 0.0:
 			if not _world_reported_ready:
-				GraphicsSafety.mark_map_load_finished("world-ready timeout after %.0f s" % WORLD_READY_TIMEOUT_SEC)
+				GraphicsSafety.trace("world-ready timeout after %.0f s; lifting the loading screen" % WORLD_READY_TIMEOUT_SEC)
 			_finish_loading()
 		return
 	if not is_loading or _load_path.is_empty():
@@ -157,7 +157,7 @@ func _swap_to_loaded_scene(packed: PackedScene) -> void:
 func _on_game_world_ready(_scene_name: StringName) -> void:
 	if _awaiting_world:
 		_world_reported_ready = true
-		GraphicsSafety.mark_map_load_finished("world ready")
+		GraphicsSafety.mark_map_load_finished("world ready", GraphicsSafety.SENTINEL_SETTLE_SEC)
 		if _loading != null:
 			_loading.set_progress(1.0)
 		_world_ready_timeout = 0.35

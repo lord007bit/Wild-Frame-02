@@ -29,6 +29,8 @@ const RENDERER_SAFE: int = 1
 const NO_FALLBACK_ARG: String = "--no-graphics-fallback"
 ## Driver failures tolerated before switching (one transient failure is not a broken driver).
 const FAILURE_THRESHOLD: int = 3
+## Seconds the reserve must render after "world ready" before a load counts as survived.
+const SENTINEL_SETTLE_SEC: float = 6.0
 
 ## Renderer the game is drawing with right now (`forward_plus`, `gl_compatibility`, ...).
 var current_method: String = ""
@@ -246,10 +248,20 @@ func mark_map_load_started(scene_path: String) -> void:
 	cfg.save(SENTINEL_PATH)
 
 
-func mark_map_load_finished(outcome: String) -> void:
+## Clears the crash sentinel. `settle_sec` keeps it a little longer so a crash in the
+## first rendered frames of the reserve still counts as a failed load.
+func mark_map_load_finished(outcome: String, settle_sec: float = 0.0) -> void:
 	trace("map load finished: %s (%d rendering-device failures so far)" % [outcome, rd_failure_count])
+	if settle_sec > 0.0 and is_inside_tree():
+		get_tree().create_timer(settle_sec, true).timeout.connect(_clear_sentinel)
+	else:
+		_clear_sentinel()
+
+
+func _clear_sentinel() -> void:
 	if FileAccess.file_exists(SENTINEL_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SENTINEL_PATH))
+		trace("reserve running; crash sentinel cleared")
 
 
 ## Logs threaded-load progress in 10 % steps.
