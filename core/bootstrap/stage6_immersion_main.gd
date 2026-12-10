@@ -39,6 +39,9 @@ func _ready() -> void:
 	add_child(perf_monitor)
 
 	var world_scene: PackedScene = load("res://world/reserve_world.tscn") as PackedScene
+	if world_scene == null:
+		SceneDirector.abort_game_load("res://world/reserve_world.tscn could not be loaded")
+		return
 	reserve_world = world_scene.instantiate() as ReserveWorld
 	add_child(reserve_world)
 
@@ -55,6 +58,10 @@ func _ready() -> void:
 	var spawn_y: float = reserve_world.sample_ground_height(spawn_xz.x, spawn_xz.y) + 0.12
 
 	var player_scene: PackedScene = load("res://player/player.tscn") as PackedScene
+	if player_scene == null:
+		SceneDirector.abort_game_load("res://player/player.tscn could not be loaded")
+		return
+	GraphicsSafety.trace("game: player, camera, wildlife, audio and HUD")
 	player = player_scene.instantiate() as PlayerController
 	player.position = Vector3(spawn_xz.x, spawn_y, spawn_xz.y)
 	add_child(player)
@@ -85,9 +92,25 @@ func _ready() -> void:
 	_build_stage_extensions()
 
 	if OS.get_cmdline_user_args().has("--smoke-boot"):
+		await _render_smoke_frames()
 		print(_smoke_boot_message() % Engine.get_version_info().get("string", "unknown"))
 		shutdown_cleanly()
 		get_tree().quit(0)
+
+
+## `-- --smoke-boot --smoke-frames=N` keeps the assembled reserve on screen for N
+## rendered frames before the clean-boot line (rendered CI smoke runs). Default 0.
+func _render_smoke_frames() -> void:
+	var frames: int = 0
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--smoke-frames="):
+			frames = clampi(arg.trim_prefix("--smoke-frames=").to_int(), 0, 2000)
+	if frames <= 0:
+		return
+	GraphicsSafety.trace("smoke: rendering %d frames of the reserve" % frames)
+	for _i: int in range(frames):
+		await get_tree().process_frame
+	GraphicsSafety.trace("smoke: %d frames rendered, %d rendering-device failures" % [frames, GraphicsSafety.rd_failure_count])
 
 
 ## Hook for later-stage bootstrappers (e.g. `Stage7VisualMain`) to add systems after

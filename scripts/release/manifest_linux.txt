@@ -1,0 +1,9 @@
+# Files that must sit at the root of WildFrame-<tag>-linux-x86_64.tar.gz.
+# path                                              min_bytes
+WildFrame.x86_64                                    30000000
+WildFrame.pck                                       50000000
+libterrain.linux.release.x86_64.so                  1000000
+liblimboai.linux.template_release.x86_64.so         1000000
+WildFrame-safe-mode.sh                              100
+README.md                                           200
+CREDITS.md                                          200

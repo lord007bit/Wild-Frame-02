@@ -1,0 +1,12 @@
+# Files that must sit at the root of WildFrame-<tag>-windows-x86_64.zip.
+# Godot looks for <exe-name>.pck and the GDExtension DLLs next to the executable, so the
+# names and the flat layout matter. "min_bytes" guards against empty/stub files.
+# path                                              min_bytes
+WildFrame.exe                                       30000000
+WildFrame.console.exe                               50000
+WildFrame.pck                                       50000000
+libterrain.windows.release.x86_64.dll               1000000
+liblimboai.windows.template_release.x86_64.dll      1000000
+WildFrame (Safe Mode).cmd                           100
+README.md                                           200
+CREDITS.md                                          200

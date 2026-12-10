@@ -35,6 +35,7 @@ var _load_path: String = ""
 var _load_progress: Array = []
 var _awaiting_world: bool = false
 var _world_ready_timeout: float = 0.0
+var _world_reported_ready: bool = false
 var _save_manager: SaveManager = SaveManager.new()
 
 
@@ -53,6 +54,9 @@ func _ready() -> void:
 ## Begin a game: `mode` is &"new", &"continue" or &"load" (with `slot_id`).
 func start_game(mode: StringName, slot_id: StringName = &"") -> void:
 	if is_loading:
+		return
+	# A failing GPU driver would crash inside the load; restart on the safe renderer.
+	if GraphicsSafety.intercept_map_load():
 		return
 	var slot: StringName = slot_id
 	if mode == &"continue":
@@ -92,10 +96,12 @@ func _begin_loading(path: String) -> void:
 	_loading.gallery_records = read_gallery_records()
 	_layer.add_child(_loading)
 	_loading.fade_in(0.5)
+	GraphicsSafety.mark_map_load_started(path)
 	var err: Error = ResourceLoader.load_threaded_request(path, "PackedScene", false)
 	if err != OK:
 		# Never strand the player behind the loading screen: fall back to a blocking load.
 		push_error("SceneDirector: threaded load request failed for %s (%d); loading synchronously." % [path, err])
+		GraphicsSafety.trace("threaded load request failed (%d); loading synchronously" % err)
 		_load_path = ""
 		_swap_to_loaded_scene(load(path) as PackedScene)
 
@@ -104,6 +110,8 @@ func _process(delta: float) -> void:
 	if _awaiting_world:
 		_world_ready_timeout -= delta
 		if _world_ready_timeout <= 0.0:
+			if not _world_reported_ready:
+				GraphicsSafety.mark_map_load_finished("world-ready timeout after %.0f s" % WORLD_READY_TIMEOUT_SEC)
 			_finish_loading()
 		return
 	if not is_loading or _load_path.is_empty():
@@ -111,16 +119,20 @@ func _process(delta: float) -> void:
 	var status: ResourceLoader.ThreadLoadStatus = ResourceLoader.load_threaded_get_status(_load_path, _load_progress)
 	match status:
 		ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-			if _loading != null and not _load_progress.is_empty():
-				_loading.set_progress(float(_load_progress[0]) * 0.86)
+			if not _load_progress.is_empty():
+				GraphicsSafety.trace_load_progress(float(_load_progress[0]))
+				if _loading != null:
+					_loading.set_progress(float(_load_progress[0]) * 0.86)
 		ResourceLoader.THREAD_LOAD_LOADED:
 			var packed: PackedScene = ResourceLoader.load_threaded_get(_load_path) as PackedScene
+			GraphicsSafety.trace("game scene resources loaded (%s)" % ("ok" if packed != null else "null scene"))
 			_load_path = ""
 			if _loading != null:
 				_loading.set_progress(0.9)
 			_swap_to_loaded_scene(packed)
 		_:
 			push_error("SceneDirector: threaded load failed (%d); loading synchronously." % status)
+			GraphicsSafety.trace("threaded load failed (status %d); loading synchronously" % status)
 			var path: String = _load_path
 			_load_path = ""
 			_swap_to_loaded_scene(load(path) as PackedScene)
@@ -131,19 +143,34 @@ func _swap_to_loaded_scene(packed: PackedScene) -> void:
 	if packed == null:
 		# Unloadable scene: lift the loading screen so the menu underneath is usable again.
 		push_error("SceneDirector: game scene could not be loaded; staying on the front-end.")
+		GraphicsSafety.mark_map_load_finished("game scene could not be loaded")
 		_launch_request = {}
 		_finish_loading()
 		return
 	_awaiting_world = true
+	_world_reported_ready = false
 	_world_ready_timeout = WORLD_READY_TIMEOUT_SEC
+	GraphicsSafety.trace("building the reserve")
 	get_tree().change_scene_to_packed(packed)
 
 
 func _on_game_world_ready(_scene_name: StringName) -> void:
 	if _awaiting_world:
+		_world_reported_ready = true
+		GraphicsSafety.mark_map_load_finished("world ready")
 		if _loading != null:
 			_loading.set_progress(1.0)
 		_world_ready_timeout = 0.35
+
+
+## The game scene calls this when it cannot be built: lift the loading screen and go
+## back to the menu instead of leaving the player on a half-built scene.
+func abort_game_load(reason: String) -> void:
+	push_error("SceneDirector: game load aborted: %s" % reason)
+	GraphicsSafety.mark_map_load_finished("aborted: %s" % reason)
+	_launch_request = {}
+	_finish_loading()
+	return_to_menu.call_deferred()
 
 
 func _finish_loading() -> void:
