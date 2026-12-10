@@ -69,6 +69,24 @@ func reset_progression_state() -> void:
 	is_portable_blind_deployed = false
 	portable_blind_world_pos = Vector3.ZERO
 	_has_prev_pos = false
+	Signals.field_modifiers_changed.emit(get_field_modifiers())
+
+
+## Stage 8: one-off rewards (secrets, rare individuals). Toast only when `reason` is set.
+func award_bonus(bonus_credits: int, bonus_reputation: int, reason: String = "") -> void:
+	var prev_rank: String = get_rank_title()
+	credits += maxi(0, bonus_credits)
+	reputation += maxi(0, bonus_reputation)
+	Signals.economy_changed.emit(credits, reputation, get_rank_title())
+	if not reason.is_empty():
+		Signals.hud_toast_requested.emit("%s  ·  +%d CR  +%d REP" % [reason, bonus_credits, bonus_reputation])
+	if get_rank_title() != prev_rank:
+		Signals.hud_toast_requested.emit("New rank: %s" % get_rank_title())
+
+
+## Stage 8: passive fieldcraft / guide-tier modifiers from owned gear.
+func get_field_modifiers() -> Dictionary:
+	return UpgradeCatalog.compute_field_modifiers(unlocked_items, active_guide_tier)
 
 
 func get_rank_title() -> String:
@@ -145,6 +163,8 @@ func equip_item(item_id: StringName) -> bool:
 			pass
 	Signals.gear_equipped.emit(item_id, cat)
 	Signals.ui_feedback_requested.emit(&"dial")
+	if cat == UpgradeCatalog.CATEGORY_FIELDCRAFT or cat == &"guide_tier":
+		Signals.field_modifiers_changed.emit(get_field_modifiers())
 	return true
 
 
@@ -310,6 +330,8 @@ func apply_save_dict(d: Dictionary) -> void:
 	if equipped_call_id != &"" and not is_item_unlocked(equipped_call_id):
 		equipped_call_id = &""
 	active_guide_tier = StringName(str(d.get("active_guide_tier", "guide_tier_1")))
+	if not is_item_unlocked(active_guide_tier):
+		active_guide_tier = &"guide_tier_1"
 
 	completed_assignments.clear()
 	var saved_comp: Dictionary = d.get("completed_assignments", {}) as Dictionary
@@ -330,6 +352,7 @@ func apply_save_dict(d: Dictionary) -> void:
 	Signals.gear_equipped.emit(equipped_body_id, &"body")
 	Signals.gear_equipped.emit(equipped_lens_id, &"lens")
 	Signals.economy_changed.emit(credits, reputation, get_rank_title())
+	Signals.field_modifiers_changed.emit(get_field_modifiers())
 
 
 func _connect_signals() -> void:

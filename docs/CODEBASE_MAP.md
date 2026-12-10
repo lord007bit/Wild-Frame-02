@@ -1,6 +1,6 @@
 # WILD FRAME — Living Codebase Map
 
-**Stage Status:** Stage 7 — Visual & Art Pass (`0.8.0-stage7`)  
+**Stage Status:** Stage 8 — Content Expansion & Front-End (`0.9.0-stage8`)  
 **Pinned Engine:** Godot `4.7.2-stable` (`Forward+`, GDScript-first)  
 **Primary Export Target:** Windows Desktop (`x86_64`) + Linux (`x86_64` dev/CI)
 
@@ -36,6 +36,8 @@ Wild-Frame-02/
 │   ├── deterministic_rng.gd          # `DeterministicRng` autoload — seeded named RNG streams
 │   ├── game_clock.gd                 # `GameClock` autoload — 24h clock, dawn/day/dusk/night phases, wind & weather state
 │   ├── perf_monitor.gd               # `PerfMonitor` — FPS, frame-ms, draw-call, node-count & static-RAM sampler
+│   ├── game_settings.gd              # `GameSettings` autoload — volumes, look, FOV, head bob, reduced motion, window/V-Sync, quality → `user://settings.cfg`
+│   ├── scene_director.gd             # `SceneDirector` autoload — launch requests (new/continue/load), threaded loading screen, intermission card, save-slot listing
 │   └── bootstrap/
 │       ├── main.tscn / main.gd       # Stage 0 empty lit scene (`MainBootstrap`)
 │       ├── stage1_test_arena.tscn/.gd# Stage 1 80m×80m FP proving ground (7 surfaces, slopes, overhang, mantle, props)
@@ -44,15 +46,18 @@ Wild-Frame-02/
 │       ├── stage4_photography_main.tscn/.gd # Stage 4 playable 4×4 km reserve + wildlife AI + Harrier M1 optics (`Stage4PhotographyMain`)
 │       ├── stage5_progression_main.tscn/.gd # Stage 5 playable sanctuary + Field Guide + contracts + gear unlocks + save/v1 (`Stage5ProgressionMain`)
 │       ├── stage6_immersion_main.tscn/.gd   # Stage 6 full sanctuary + day-night/weather/LUTs + 3D audio (`Stage6ImmersionMain`, `_build_stage_extensions()` hook)
-│       └── stage7_visual_main.tscn/.gd      # Stage 7 main scene: 18 species, photoreal flora/landmarks, Safari Cruiser travel/hide (`Stage7VisualMain`)
+│       ├── stage7_visual_main.tscn/.gd      # Stage 7: 18 species, photoreal flora/landmarks, Safari Cruiser travel/hide (`Stage7VisualMain`)
+│       ├── frontend_main.tscn/.gd           # **Main scene** (Stage 8): splash → title → main menu (`FrontendMain`); `--smoke-boot` starts a new game
+│       └── stage8_content_main.tscn/.gd     # Stage 8 game scene: pause menu, free driving, rare encounters, secrets, autosave (`Stage8ContentMain`)
 │
 ├── world/                            # Stage 2–7 4.096×4.096 km Terrain3D Reserve, Atmosphere, Weather, Water, Foliage & POIs
 │   ├── reserve_world.tscn / .gd      # `ReserveWorld` — orchestrates Terrain3D, foliage, water, horizon, streaming & `DayNightWeatherDirector`
 │   ├── atmosphere/
 │   │   ├── color_grading_lut_library.gd     # `ColorGradingLutLibrary` — slices & cross-blends 4 `256×16` LUT strips into `ImageTexture3D`
-│   │   └── day_night_weather_director.gd    # `DayNightWeatherDirector` — 24h sun/moon ephemeris, 8 `4K` HDRIs, 6 weathers, lightning/thunder & rain/mist `GPUParticles3D`
+│   │   ├── day_night_weather_director.gd    # `DayNightWeatherDirector` — 24h sun/moon ephemeris, 8 HDRI skies, 6 weathers, lightning/thunder & rain/mist `GPUParticles3D`
+│   │   └── hdri/                     # 8 `2048×1024` EXR skies (imported as RGBE9995, ~8 MB each) downsampled from the Poly Haven 4K sources so exports ship them
 │   ├── grading/                      # 4 calibrated `256×16` (`16×16×16`) sRGB LUT PNGs (`neutral_daylight`, `crisp_morning_mist`, `warm_golden_hour`, `cool_twilight`)
-│   ├── terrain/reserve_terrain_generator.gd # `ReserveTerrainGenerator` — 16-region heightmap, 5-layer PBR splat & collision
+│   ├── terrain/reserve_terrain_generator.gd # `ReserveTerrainGenerator` — 16-region heightmap, 6-layer PBR splat (Stage 8 forest moss) & collision
 │   ├── vegetation/
 │   │   ├── foliage_wind.gdshader     # Global-uniform wind trunk bend + leaf flutter + rain wetness + photoreal normal-map spatial shader
 │   │   └── reserve_vegetation_distributor.gd # `ReserveVegetationDistributor` — 9 photoreal `Terrain3DMeshAsset` slots (pine/alder/willow/spindle, reeds/fern/grass, boulders/mossy rocks) + understory pass
@@ -66,12 +71,14 @@ Wild-Frame-02/
 │   │   ├── interactable_prop.gd      # `InteractableProp` (`LAYER_INTERACTABLE` trail boards, stations, blinds)
 │   │   ├── tracking_clue_prop.gd     # `TrackingClueProp` — interactive 3D wildlife tracks, scat, rooting & feathers (`[E]`)
 │   │   ├── tracking_clue_spawner.gd  # `TrackingClueSpawner` — 18 photoreal soil `Decal` trail clues + deployable `portable_popup_blind.glb` (`[P]`)
-│   │   ├── safari_cruiser_vehicle.gd # `SafariCruiserVehicle` — `[E] Drive` fast travel between discovered POIs (clock cost + engine noise) & `[E] Climb` spotting-deck hide
+│   │   ├── safari_cruiser_vehicle.gd # `SafariCruiserVehicle` — Stage 8 drivable kinematics (fence/water/grade/obstacle rules, speed-scaled engine noise), driver-door wheel, route-board fast travel & spotting-deck hide
+│   │   ├── secret_site_dressing.gd   # `SecretSiteDressing` — props & moss for the 7 secret sites
+│   │   ├── shaders/moss_cover.gdshader # World-up moss blend for secret-site props
 │   │   └── spotting_scope_prop.gd    # `SpottingScopeProp` — `[E]` long-range tower telescope sweep → `Signals.spotting_scope_used`
 │   ├── landmarks/                    # Game-ready `.glb` landmarks (cabins, tower, blinds, boardwalk, backpack) + Stage 7 `safari_cruiser`, `portable_popup_blind`, `camp_picnic_table_bench`, `tower_spotting_telescope`, `trailhead_signpost`, `wayfinding_cairn`, `wooden_footbridge`, `wooden_trail_fence`
 │   ├── foliage/                      # Photoreal `tree_baltic_pine_01`, `tree_black_alder_01`, `tree_goat_willow_01`, `shrub_european_spindle_01`, Megascans reeds/fern/grass/mossy rocks, Poly Haven boulders, `english_oak_set`, `nordic_cliff`
 │   ├── textures/clues/               # 4 tracking-clue soil decals + derived normal maps (hoof, paw, bird+feathers, scat/rub)
-│   ├── textures/                     # 5 packed `512×512` `RGBA8` `Terrain3D` `Albedo+Height` & `Normal+Roughness` pairs
+│   ├── textures/                     # 6 packed `512×512` `RGBA8` `Terrain3D` `Albedo+Height` & `Normal+Roughness` pairs
 │   └── blockout_meshes/              # CC0 Kenney Nature Kit `.glb` greybox props
 │
 ├── player/                           # Stage 1–2 First-Person Core & Terrain3D Splat Acoustics (`res://player/`)
@@ -94,7 +101,7 @@ Wild-Frame-02/
 │   │   ├── creature_bt_builder.gd    # `CreatureBtBuilder` — `LimboAI` `BTDynamicSelector` reactive preemption + ecological utility brain
 │   │   └── tasks/                    # `BTCondAlertState`, `BTActFleeThreat`, `BTActVigilanceScan`, `BTActInvestigate`, `BTActEcologicalUtility`
 │   ├── flocking/boids_steering.gd    # `BoidsSteering` — Reynolds separation, alignment & cohesion in XZ
-│   ├── visuals/creature_rig_builder.gd # `CreatureRigBuilder` — all 18 skeletal `.glb` `AnimationPlayer` rigs (incl. avian `Soar`/`flight` & duck `swim`)
+│   ├── visuals/creature_rig_builder.gd # `CreatureRigBuilder` — all 18 skeletal `.glb` `AnimationPlayer` rigs (incl. avian `Soar`/`flight`, duck `swim`, Stage 8 procedural frog hop & woodpecker drumming)
 │   └── spawning/wildlife_spawn_manager.gd # `WildlifeSpawnManager` — 18-species biome streamer, 3-tier AI LOD, blind/vehicle-hide concealment, call & spotting-scope routing
 │
 ├── photography/                      # Stage 4 Photography System (`res://photography/`)
@@ -109,7 +116,8 @@ Wild-Frame-02/
 │
 ├── progression/                      # Stage 5 Progression, Field Guide & Economy (`res://progression/`)
 │   ├── field_guide_state.gd          # `FieldGuideState` — 7-species compendium, sightings/tracks/photos, auto & manual pinned plates, log
-│   └── progression_manager.gd        # `ProgressionManager` — contract evaluator, credits/reputation/rank, gear unlocks, blind `[P]` & calls `[K]`
+│   ├── progression_manager.gd        # `ProgressionManager` — contract evaluator, credits/reputation/rank, gear unlocks, fieldcraft modifiers, blind `[P]` & calls `[K]`
+│   └── content_director.gd           # `ContentDirector` — rare encounters (phase/weather windows, spawn/despawn, photo bonus) & secret-site hints/discovery
 │
 ├── ui/                               # `unslop`-crafted quiet chrome HUD, Viewfinder, Gallery, Field Guide & GPS map (CC-BY-4.0: @heydamir)
 │   ├── theme/wf_theme.tres           # `Inter`, `JetBrainsMono` (`MonoLabel`), `Lora` & `Newsreader` editorial serif variations, `#D69A43` accent
@@ -121,18 +129,20 @@ Wild-Frame-02/
 │   ├── camera/camera_viewfinder_hud.tscn/.gd # `CameraViewfinderHud` — rule-of-thirds, AF reticle, live histogram, EV bar & tabular EXIF strip
 │   ├── gallery/photo_gallery_panel.tscn/.gd  # `PhotoGalleryPanel` (`[G]`) — filmstrip, lightbox, badge/stars, EXIF, tips, favorite, pin-to-guide & delete
 │   ├── field_guide/field_guide_panel.tscn/.gd # `FieldGuidePanel` (`[J]`) — editorial `Species`, `Assignments` (with stamp), and `Field gear & log` tabs
-│   └── map/gps_map_panel.tscn / .gd  # `GpsMapPanel` (`[M]`) — 64×64 fog-of-war topographic map, POI pins & `save/v1` hex serialization
+│   ├── map/gps_map_panel.tscn / .gd  # `GpsMapPanel` (`[M]`) — 64×64 fog-of-war topographic map, POI pins & `save/v1` hex serialization
+│   └── frontend/                     # Stage 8 front-end: `FrontendStyle` kit, `JournalEntryButton`, splash/title/main-menu/loading/intermission screens, `PauseMenu`, settings & saves panels, 3 shaders, `art/` plates
 │
 ├── audio/                            # Bus hierarchy, multi-stem ambient soundscape & 3D spatial wildlife/Foley controllers
 │   ├── default_bus_layout.tres       # `Master` (limiter), `Music`, `Ambient`, `SFX` (`Wildlife`, `Equipment`), `Voice`
 │   ├── ambient_soundscape_controller.gd # `AmbientSoundscapeController` — 4 crossfading `Ambient` stems (13 `.ogg` loops + thunder one-shot)
+│   ├── ambience/                     # The 14 mastered ambience `.ogg`s (moved in Stage 8 from a `.gdignore` folder so exports ship them)
 │   ├── wildlife_audio_controller.gd  # `WildlifeAudioController` — 10-voice 3D `Wildlife` pool, 51 curated `.wav`s, 5 bird landmarks & graceful missing-cue skip
 │   ├── player_foley_controller.gd    # `PlayerFoleyController` — 7 surface `.wav` slice voices + gear/breath + 5 camera mechanical voices
-│   ├── ui_audio_controller.gd        # `UiAudioController` — 6 subtle `48 kHz` journal/map/discovery `.wav` cues on `&"SFX"`
+│   ├── ui_audio_controller.gd        # `UiAudioController` — 10 `48 kHz` journal/map/discovery + front-end tick/shutter/focus/strap cues on `&"SFX"`
 │   └── sfx/{footsteps,equipment,ui,wildlife}/ # 73 imported Mono `48 kHz` `16-bit PCM` `.wav` files
 │
 ├── save/                             # Stage 5 Versioned `save/v1` Persistence (`res://save/`)
-│   ├── save_schema_migrator.gd       # `SaveSchemaMigrator` — `v0 → v1` forward schema migrator & non-crashing default filler (+ optional `vehicle` section)
+│   ├── save_schema_migrator.gd       # `SaveSchemaMigrator` — `v0 → v1` forward schema migrator & non-crashing default filler (+ optional `vehicle` and Stage 8 `content` sections)
 │   └── save_manager.gd               # `SaveManager` — atomic `.tmp` → `.bak` → `.json` writer with SHA-256 verification & backup recovery
 │
 ├── data/                             # Shared `Resource` & deterministic catalog definitions across domains
@@ -141,14 +151,15 @@ Wild-Frame-02/
 │   ├── world/                        # `ReserveLayout` (`4096m` relief, 9 biomes, trails) & `PoiCatalog` (9 POIs)
 │   ├── wildlife/                     # `SpeciesResource` & `SpeciesCatalog` + `SpeciesSpecsStage7` (all 18 hero species + weather activity curves, taxonomy & track signs)
 │   ├── photography/                  # `CameraSpec`, `CameraCatalog` (`M1` & `R5 Mk II` bodies, 3 lenses), `PhotoSubjectInfo`, `PhotoRecord`
-│   └── progression/                  # `AssignmentCatalog` (13 contracts) & `UpgradeCatalog` (12 gear/tool/guide items + 5 ranks)
+│   ├── progression/                  # `AssignmentCatalog` (25 contracts) & `UpgradeCatalog` (17 gear/tool/fieldcraft/guide items + 6 ranks)
+│   └── content/                      # `RareEncounterCatalog` (6 rare individuals) & `SecretCatalog` (7 secret sites)
 │
 ├── addons/                           # Pinned third-party Godot 4.7.2 addons (Win x64 / macOS / Linux x64 GDExtension binaries vendored from official releases — see `addons/VENDORED_BINARIES.md`)
 │   ├── terrain_3d/                   # TokisanGames/Terrain3D v1.1.0-stable (MIT)
 │   ├── limboai/                      # limbonaut/limboai v1.8.1 (MIT)
 │   └── phantom_camera/               # ramokz/phantom-camera v0.12.1.1 (MIT)
 │
-├── tests/                            # Headless GDScript test runner & per-stage suites (`1017` total assertions)
+├── tests/                            # Headless GDScript test runner & per-stage suites (~1,270 total assertions)
 │   ├── run_tests.gd                  # Async-capable `SceneTree` headless runner (exits non-zero on any failure)
 │   ├── test_stage0_foundations.gd    # Engine 4.7.2, autoloads, signals, RNG, clock, buses, lit scene & addons (`54` assertions)
 │   ├── test_stage1_fp_core.gd        # 8 FP states, stamina/breath, 7 surfaces + Foley, slopes, anti-clip & HUD (`78` assertions)
@@ -157,7 +168,8 @@ Wild-Frame-02/
 │   ├── test_stage4_photography.gd    # Thin-lens optics, pixel WB/EV/DoF/motion/ISO proofs, 0–100 evaluator + tips, gallery & 20 Stage 4 assets (`60` assertions)
 │   ├── test_stage5_progression.gd    # Rigged `.glb` species, Field Guide, contracts, gear/blind/calls, `v0→v1` & `.bak` recovery (`125` assertions)
 │   ├── test_stage6_immersion.gd      # All 18 rigged species + SVGs, 24h sky/8 HDRIs/4 LUTs, 6 weathers + thunder, Gerstner/rain water, foliage wind & 3D audio
-│   └── test_stage7_visual_pass.gd    # Stage 7 species GLBs, photoreal flora slots, POI dressing, clue decals, R5/24-105 viewmodel, Safari Cruiser travel/hide/scope & save
+│   ├── test_stage7_visual_pass.gd    # Stage 7 species GLBs, photoreal flora slots, POI dressing, clue decals, R5/24-105 viewmodel, Safari Cruiser travel/hide/scope & save
+│   └── test_stage8_content.gd        # Catalogs, secrets in world, driving rules, rig states, settings, save summaries, front-end screens, pause/Esc, fieldcraft → perception, save/restore
 │
 ├── scripts/                          # Deterministic build, test, hook & asset-hygiene tooling
 │   ├── ensure_godot.sh               # Resolves/verifies pinned Godot 4.7.2-stable binary in `.cache/godot/`

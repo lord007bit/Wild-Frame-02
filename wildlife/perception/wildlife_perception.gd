@@ -13,6 +13,15 @@ var last_scent_factor: float = 0.0
 
 var _pending_noise_impulse: float = 0.0
 
+## Stage 8: observer fieldcraft multipliers (ghillie suit / scent cover), shared by all animals.
+static var observer_sight_mult: float = 1.0
+static var observer_scent_mult: float = 1.0
+
+
+static func reset_observer_modifiers() -> void:
+	observer_sight_mult = 1.0
+	observer_scent_mult = 1.0
+
 
 static func stance_silhouette_multiplier(stance_id: StringName) -> float:
 	match stance_id:
@@ -149,7 +158,7 @@ func compute_sight_stimulus(
 	weather_intensity: float
 ) -> float:
 	var w_mult: Vector2 = weather_sensory_multipliers(weather_id, weather_intensity)
-	var eff_range: float = species.sight_range_m * phase_sight_multiplier(phase_id) * w_mult.x
+	var eff_range: float = species.sight_range_m * phase_sight_multiplier(phase_id) * w_mult.x * observer_sight_mult
 	var dist: float = animal_pos.distance_to(obs_pos)
 	if dist > eff_range or eff_range <= 0.1:
 		return 0.0
@@ -195,7 +204,7 @@ func compute_wind_scent_stimulus(
 		return 0.0
 	var obs_to_animal := Vector2(animal_pos.x - obs_pos.x, animal_pos.z - obs_pos.z)
 	var dist: float = obs_to_animal.length()
-	var max_scent_d: float = species.scent_range_m * clampf(0.75 + wind_speed_mps * 0.08, 0.75, 1.45)
+	var max_scent_d: float = species.scent_range_m * clampf(0.75 + wind_speed_mps * 0.08, 0.75, 1.45) * observer_scent_mult
 	if dist < 0.05 or dist > max_scent_d:
 		return 0.0
 

@@ -522,3 +522,12 @@ func _build_visuals_and_ai() -> void:
 	bt_player.update_mode = BTPlayer.MANUAL
 	bt_player.behavior_tree = CreatureBtBuilder.build_species_behavior_tree()
 	add_child(bt_player)
+
+
+## Stage 8: scale only the visual rig (rare individuals). The CharacterBody3D itself is
+## never scaled, so physics, perception and photo capsules stay well-formed.
+func set_visual_scale(factor: float) -> void:
+	var rig_root: Node3D = _visual_rig.get("root") as Node3D
+	if rig_root != null:
+		rig_root.scale = Vector3.ONE * clampf(factor, 0.5, 2.0)
+	set_meta(&"visual_scale", factor)

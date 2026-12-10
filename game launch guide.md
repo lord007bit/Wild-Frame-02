@@ -4,17 +4,22 @@ This guide takes you from **downloading the project from GitHub** to **playing W
 
 ## ⭐ Easiest way: download the ready-to-play release (no Godot needed)
 
-1. Open **https://github.com/lord007bit/Wild-Frame-02/releases** and click the latest release (e.g. **v0.8.0-stage7**).
+1. Open **https://github.com/lord007bit/Wild-Frame-02/releases** and click the latest release (e.g. **v0.9.0-stage8**).
 2. Under **Assets**, download:
-   - **Windows:** `WildFrame-v0.8.0-stage7-windows-x86_64.zip`
-   - **Linux:** `WildFrame-v0.8.0-stage7-linux-x86_64.tar.gz`
+   - **Windows:** `WildFrame-v0.9.0-stage8-windows-x86_64.zip`
+   - **Linux:** `WildFrame-v0.9.0-stage8-linux-x86_64.tar.gz`
 3. **Windows:**
    1. Right-click the zip, choose **Extract All…**, and extract to e.g. `C:\Games\WildFrame`.
    2. Double-click **`WildFrame.exe`**.
       - If SmartScreen appears, click **More info → Run anyway**. The exe is unsigned, which is normal for indie builds.
    3. Keep `WildFrame.exe`, `WildFrame.pck` and the two `.dll` files together in the same folder.
 4. **Linux:** extract it, then run `chmod +x WildFrame.x86_64 && ./WildFrame.x86_64`.
-5. Click in the window to capture the mouse, then play. The controls are listed further down this guide.
+5. The game opens on the splash and title screens (press any key), then the **main menu**:
+   - **Continue**: resumes your most recent journal (autosave, quicksave or a named journal).
+   - **New expedition**: dawn at the ranger camp with the starter kit.
+   - **Field journals**: open or delete any save. Delete asks you to confirm.
+   - **Settings**: volumes, look sensitivity, field of view, head bob, reduced motion, window mode, V-Sync and render quality. Changes apply immediately and are remembered.
+6. In the reserve, click in the window to capture the mouse. **Esc** opens the pause menu. The controls are listed further down this guide.
 
 Optional: check your download against `SHA256SUMS.txt` (also on the release page).
 
@@ -56,7 +61,7 @@ Every way needs **Part 1 → Part 5** below. Do those once, then pick A, B or C.
 
 Stage 7 (PR #10: photoreal trees, 18 species, safari cruiser) is **merged into `main`**, so just download **`main`**, the default branch.
 
-> The game launch guide and the bundled addon files arrive in `main` with **PR #11**. If PR #11 isn't merged yet when you read this, download the branch `arena/77fe31a4-wild-frame-02` instead. The commands below show how.
+> Stage 8 (front-end menus, the drivable jeep, rare encounters and secrets) arrives in `main` with the **Stage 8 pull request**. If it isn't merged yet when you read this, download the branch `arena/77fe31a4-wild-frame-02` instead. The commands below show how.
 
 ---
 
@@ -83,7 +88,7 @@ cd C:/Games
 git clone --depth 1 https://github.com/lord007bit/Wild-Frame-02.git WildFrame
 ```
 
-If PR #11 is **not merged yet**, clone the branch instead:
+If the Stage 8 pull request is **not merged yet**, clone the branch instead:
 
 ```bash
 git clone --depth 1 --branch arena/77fe31a4-wild-frame-02 https://github.com/lord007bit/Wild-Frame-02.git WildFrame
@@ -103,12 +108,12 @@ git pull
 1. Install **GitHub Desktop**: https://desktop.github.com and sign in.
 2. **File → Clone repository → URL**, then paste `https://github.com/lord007bit/Wild-Frame-02`.
 3. **Local path:** `C:\Games\WildFrame`, then click **Clone**. This downloads the full history, about 6 GB in total.
-4. Only if PR #11 isn't merged yet: click **Current branch** at the top and choose `arena/77fe31a4-wild-frame-02`.
+4. Only if the Stage 8 pull request isn't merged yet: click **Current branch** at the top and choose `arena/77fe31a4-wild-frame-02`.
 
 ### Method 2C: Download ZIP (simplest, but slow and no easy updates)
 
 1. Open https://github.com/lord007bit/Wild-Frame-02
-2. Only if PR #11 isn't merged yet: use the branch dropdown (shows `main`) and select `arena/77fe31a4-wild-frame-02`.
+2. Only if the Stage 8 pull request isn't merged yet: use the branch dropdown (shows `main`) and select `arena/77fe31a4-wild-frame-02`.
 3. Click the green **Code** button, then **Download ZIP**. It is about 3 GB and can take a while.
 4. Right-click the ZIP, choose **Extract All…**, and extract to `C:\Games\`.
 5. Rename the extracted folder (e.g. `Wild-Frame-02-main`) to `WildFrame`. Make sure `C:\Games\WildFrame\project.godot` exists, not `C:\Games\WildFrame\Wild-Frame-02-main\project.godot`.
@@ -193,9 +198,10 @@ This only applies if you somehow got an older copy without these files:
 ## Way A: Play inside the Godot editor (easiest from source)
 
 1. With the project open, press **F5**, or click the **▶ Run Project** button at the top-right.
-2. The main scene `res://core/bootstrap/stage7_visual_main.tscn` starts. The first launch takes a little longer because shaders compile.
+2. The main scene `res://core/bootstrap/frontend_main.tscn` starts: splash, title, then the main menu. Choose **New expedition** or **Continue**. The loading screen holds until the reserve is ready. The first launch takes a little longer because shaders compile.
+   - To skip the menus while tinkering, open `res://core/bootstrap/stage8_content_main.tscn` and press **F6** (Run Current Scene). That starts the reserve directly.
 3. **Click inside the game window** to capture the mouse. Now you can look around.
-4. Press **Esc** to release the mouse. Close the game window (or press **F8** in the editor) to stop.
+4. Press **Esc** for the pause menu (resume, write a journal, settings, return to the menu, quit). Close the game window (or press **F8** in the editor) to stop.
 
 > Note: in the editor, F5 starts the game. *Inside* the running game, F5 is quicksave. Different windows, no conflict.
 
@@ -302,7 +308,20 @@ The repo also includes `./scripts/ensure_godot.sh` (fetches the pinned Godot) an
 | Jump / mantle | **Space** |
 | Lean left / right | **Q** / **Z** |
 | Interact (signs, stations, clues, jeep, telescopes) | **E** |
-| Release / recapture mouse | **Esc** / click |
+| Pause menu (also releases the mouse) / recapture mouse | **Esc** / click |
+
+### Driving the Safari Cruiser
+
+| Action | Key |
+| :--- | :--- |
+| Take the wheel | **E** at the jeep's **driver door** (left side) |
+| Throttle / brake & reverse | **W** / **S** |
+| Steer | **A** / **D** |
+| Handbrake | **Space** |
+| Step out (when slowed below ~5 km/h) | **E** |
+| Fast travel to the next discovered landmark | **E** at the **route board** (right side) |
+
+The jeep stops at the reserve fence, deep water (over ~45 cm), very steep slopes and solid obstacles, and the HUD tells you why. Its engine can be heard by wildlife: the faster you drive, the further it carries. Your speed shows at the bottom of the screen.
 
 ### Camera and optics
 
@@ -348,10 +367,11 @@ The repo also includes `./scripts/ensure_godot.sh` (fetches the pinned Godot) an
 3. Walk out slowly (**Alt** or **C**). Animals hear footsteps, see movement and smell you downwind.
 4. Look for **tracks on the ground** and press **E** on them to learn which species passed and in which direction.
 5. Raise the camera (**Right Mouse**), autofocus (**F**), hold your breath (**Ctrl**), and shoot (**Left Mouse**). Check your score and tips in the gallery (**G**).
-6. Discover a second landmark (watch the map **M**). Then walk to the jeep's **driver door** and press **E**. It drives you to the next discovered landmark, but the trip costs in-game time and the engine startles nearby animals.
+6. **Drive yourself:** press **E** at the jeep's **driver door**, drive with **W A S D** (Space is the handbrake), and press **E** to step out when stopped. Or discover a second landmark (watch the map **M**) and press **E** at the **route board** on the other side to fast-travel. An en-route card shows the trip, which costs in-game time, and the engine startles nearby animals.
 7. Press **E** at the jeep's **rear step** to climb onto the **spotting deck**. Animals ignore you while you stand there, so it works as a mobile hide.
 8. On towers and the eagle cliff, press **E** on the **spotting telescope** to scan the area and log every species within 320 m.
-9. Press **F5** often to save.
+9. Some meetings only happen in particular light and weather: a monarch stag at dawn, a lynx at twilight, an owl on a clear night. Others are places: **seven secret sites** hide off the trails, and your journal notes when you are close. Both pay bonuses.
+10. Press **F5** to quicksave. The game also autosaves every 5 minutes and whenever you return to the menu. **Esc → Write journal** saves to one of three named journals.
 
 **Where saves and photos are stored**
 - **Windows:** `%APPDATA%\Godot\app_userdata\WILD FRAME\` (`saves\` and `gallery\`)
@@ -369,7 +389,8 @@ The repo also includes `./scripts/ensure_godot.sh` (fetches the pinned Godot) an
 | ZIP extraction errors | Use 7-Zip and extract to `C:\Games\`. |
 | Import seems stuck for minutes | Normal on the first open (large models and HDRIs). Wait up to ~20 min. Don't close Godot. |
 | Black screen, crash on start, or "Vulkan not supported" | Update your GPU driver. Then try `--rendering-driver d3d12` (Way B). On laptops, force the **dedicated GPU** (NVIDIA Control Panel / Windows Graphics settings → High performance for `Godot...exe`). |
-| Mouse doesn't move the view | Click inside the game window. Esc releases the mouse. |
+| Mouse doesn't move the view | Click inside the game window. Esc opens the pause menu and releases the mouse; Resume (or Esc again) recaptures it. |
+| Want to change settings outside the game | Settings live in `settings.cfg` next to your saves (see below). Delete it to restore defaults. |
 | Low FPS | Close other apps, use a smaller window (`--resolution 1280x720`), plug in your laptop charger, and use an exported release build (Way C), which is faster than the editor. |
 | Project opens with "upgrade project" warning | You're using a different Godot version. Cancel and use **4.7.2-stable**. |
 | Exported `.exe` closes immediately | The `.pck` or the two DLLs aren't next to the `.exe`. Keep the whole export folder together, or re-export. |
@@ -381,7 +402,7 @@ The repo also includes `./scripts/ensure_godot.sh` (fetches the pinned Godot) an
 ## Summary checklist
 
 - [ ] **Just want to play?** Download the release zip → extract → `WildFrame.exe`. Done! (The steps below are for the source project.)
-- [ ] Downloaded `main` (or branch `arena/77fe31a4-wild-frame-02` if PR #11 isn't merged yet)
+- [ ] Downloaded `main` (or branch `arena/77fe31a4-wild-frame-02` if the Stage 8 pull request isn't merged yet)
 - [ ] Project in a short path, e.g. `C:\Games\WildFrame`
 - [ ] Godot **4.7.2-stable** (standard, not .NET) downloaded and extracted
 - [ ] Addon files present in `addons/terrain_3d/bin/` and `addons/limboai/bin/` (already included; just check)

@@ -22,6 +22,9 @@ const TEX_FOREST_LITTER: int = 1
 const TEX_ALPINE_ROCK: int = 2
 const TEX_WETLAND_MUD: int = 3
 const TEX_GRAVEL_TRAIL: int = 4
+## Stage 8: CC0 forest moss (cc0materials.com) on old-forest floors and cliff feet.
+const TEX_FOREST_MOSS: int = 5
+const TEXTURE_LAYER_COUNT: int = 6
 
 const BIOME_IDS: Array[StringName] = [
 	&"mountain_cliff",
@@ -212,11 +215,23 @@ static func sample_splat(x: float, z: float, height: float, slope_deg: float) ->
 
 	var biome: StringName = sample_biome(x, z)
 	if biome == &"dense_forest":
+		var moss: float = moss_patch_factor(x, z)
+		if moss > 0.52:
+			return Vector3(TEX_FOREST_LITTER, TEX_FOREST_MOSS, clampf((moss - 0.52) * 3.2, 0.35, 1.0))
 		return Vector3(TEX_FOREST_LITTER, TEX_MEADOW_GRASS, 0.18)
 	if biome == &"mixed_woodland":
 		return Vector3(TEX_MEADOW_GRASS, TEX_FOREST_LITTER, 0.52)
 	if biome == &"marsh_reedbeds":
 		return Vector3(TEX_WETLAND_MUD, TEX_MEADOW_GRASS, 0.38)
 	if biome == &"mountain_cliff" or biome == &"remote_cliff":
+		if slope_deg >= 14.0 and moss_patch_factor(x, z) > 0.6:
+			return Vector3(TEX_ALPINE_ROCK, TEX_FOREST_MOSS, 0.55)
 		return Vector3(TEX_FOREST_LITTER, TEX_ALPINE_ROCK, 0.65)
 	return Vector3(TEX_MEADOW_GRASS, TEX_FOREST_LITTER, 0.12)
+
+
+## Stage 8: deterministic 0..1 moss patchiness (cheap domain-warped sines, no noise object).
+static func moss_patch_factor(x: float, z: float) -> float:
+	var a: float = sin(x * 0.031 + sin(z * 0.017) * 2.3)
+	var b: float = cos(z * 0.027 + sin(x * 0.013) * 1.7)
+	return clampf(0.5 + 0.5 * a * b, 0.0, 1.0)

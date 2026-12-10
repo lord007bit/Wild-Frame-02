@@ -70,6 +70,15 @@ static func create_default_v1_payload() -> Dictionary:
 		},
 		"vehicle": {
 			"stop_id": "ranger_camp",
+			"driving": false,
+			"position": [],
+			"yaw_rad": 0.0,
+		},
+		"content": {
+			"expedition_day": 1,
+			"discovered_secrets": [],
+			"photographed_rare": [],
+			"rolled_phase_keys": [],
 		},
 		"gallery_records": [],
 	}
@@ -87,7 +96,7 @@ static func migrate_to_latest(raw_payload: Dictionary) -> Dictionary:
 		working = _migrate_v0_to_v1(working)
 
 	# Merge each section onto v1 defaults so missing keys never crash load
-	for section_key: String in ["world_clock", "player", "camera", "map_discovery", "progression", "vehicle"]:
+	for section_key: String in ["world_clock", "player", "camera", "map_discovery", "progression", "vehicle", "content"]:
 		if working.has(section_key) and working[section_key] is Dictionary:
 			var target_sec: Dictionary = base[section_key] as Dictionary
 			var src_sec: Dictionary = working[section_key] as Dictionary

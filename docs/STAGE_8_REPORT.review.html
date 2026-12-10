@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review — STAGE_8_REPORT.md</title>
+<style>
+:root {
+  --bg:#fdfcfa; --surface:#fff; --border:#e4e2db; --text:#1b1a16; --muted:#6b6862;
+  --accent:#295fcc; --blocker:#b3261e; --major:#a45c00; --minor:#3d6b2e; --nit:#6b6862;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#16151a; --surface:#1e1d24; --border:#33313c; --text:#eceaf2;
+          --muted:#a5a1b0; --accent:#8ab0ff; --blocker:#ff8a80; --major:#f0b357;
+          --minor:#8fd07a; --nit:#a5a1b0; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.65 -apple-system,
+  BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; }
+header { position:sticky; top:0; z-index:20; display:flex; gap:12px; align-items:center;
+  flex-wrap:wrap; padding:10px 16px; background:var(--surface);
+  border-bottom:1px solid var(--border); }
+header h1 { font-size:15px; margin:0; font-weight:600; }
+header .sp { flex:1; }
+input, select, textarea, button { font:inherit; color:inherit; background:var(--surface);
+  border:1px solid var(--border); border-radius:6px; padding:5px 8px; }
+button { cursor:pointer; }
+button.primary { background:var(--accent); border-color:var(--accent); color:#fff;
+  font-weight:600; }
+#counts { font-size:13px; color:var(--muted); }
+main { display:grid; grid-template-columns:minmax(0,1fr) 380px; gap:0; align-items:start; }
+#doc { padding:32px 28px 120px; max-width:78ch; }
+#doc [data-hg] { position:relative; border-radius:6px; transition:background .12s; }
+#doc [data-hg]:hover { background:color-mix(in srgb, var(--accent) 7%, transparent); }
+#doc [data-hg].tagged { box-shadow:inset 3px 0 0 var(--accent); padding-left:10px; }
+#doc [data-hg].active { background:color-mix(in srgb, var(--accent) 14%, transparent); }
+#doc h1,#doc h2,#doc h3 { line-height:1.25; margin:1.5em 0 .5em; }
+#doc h2 { border-bottom:1px solid var(--border); padding-bottom:.2em; }
+#doc pre { background:color-mix(in srgb, var(--text) 6%, transparent); padding:12px 14px;
+  border-radius:8px; overflow-x:auto; }
+#doc code { font:.88em/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+#doc table { border-collapse:collapse; width:100%; }
+#doc th,#doc td { border:1px solid var(--border); padding:6px 10px; text-align:left; }
+#doc blockquote { margin:1em 0; padding:.1em 1em; border-left:3px solid var(--border);
+  color:var(--muted); }
+#doc img { max-width:100%; height:auto; }
+aside { position:sticky; top:53px; height:calc(100vh - 53px); overflow-y:auto;
+  border-left:1px solid var(--border); background:var(--surface); padding:14px; }
+.item { border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:10px; }
+.item .row { display:flex; gap:6px; align-items:center; margin-bottom:6px; }
+.item .row select { flex:0 0 auto; }
+.item .blk { font:12px ui-monospace,monospace; color:var(--muted); flex:1; }
+.item textarea { width:100%; min-height:64px; resize:vertical; }
+.item blockquote { margin:0 0 6px; padding:4px 8px; border-left:2px solid var(--accent);
+  font-size:13px; color:var(--muted); max-height:4.5em; overflow:hidden; }
+.sev-BLOCKER { color:var(--blocker); font-weight:700; }
+.sev-MAJOR { color:var(--major); font-weight:600; }
+.sev-MINOR { color:var(--minor); }
+.sev-NIT, .sev-EDIT, .sev-NOTE { color:var(--nit); }
+.empty { color:var(--muted); font-size:14px; padding:8px 4px; }
+#toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%);
+  background:var(--text); color:var(--bg); padding:9px 16px; border-radius:8px;
+  font-size:14px; opacity:0; pointer-events:none; transition:opacity .2s; }
+#toast.on { opacity:1; }
+@media (max-width:900px) {
+  main { grid-template-columns:1fr; }
+  aside { position:static; height:auto; border-left:0; border-top:1px solid var(--border); }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Review: STAGE_8_REPORT.md</h1>
+  <span id="counts">no feedback yet</span>
+  <span class="sp"></span>
+  <label>Reviewer <input id="reviewer" placeholder="your name" size="14"></label>
+  <button id="add-note">Overall note</button>
+  <button id="copy">Copy</button>
+  <button id="export" class="primary">Export feedback</button>
+</header>
+<main>
+  <div id="doc"><h1 data-hg="b1">WILD FRAME — Stage 8 Completion Report (<code>0.9.0-stage8</code>)</h1>
+<p data-hg="b2"><strong>Stage:</strong> Stage 8 — Content Expansion (plus the front-end and drivable jeep we agreed to fold in) <strong>Branch:</strong> <code>arena/77fe31a4-wild-frame-02</code> (from <code>origin/main</code> @ <code>e257dba</code>) <strong>Engine:</strong> Godot <code>4.7.2-stable</code> (<code>Forward+</code>, verified headless on Linux <code>x86_64</code>) <strong>Verification Gate:</strong> <code>107</code> <code>.gd</code> files with <code>0</code> lint violations · <code>1281 / 1281</code> headless assertions passed across <code>9</code> suites · clean smoke boot through the real front-end · <code>0</code> leaked objects at exit <strong>Main scene:</strong> <code>res://core/bootstrap/frontend_main.tscn</code> (<code>FrontendMain</code>) → <code>res://core/bootstrap/stage8_content_main.tscn</code> (<code>Stage8ContentMain extends Stage7VisualMain</code>)</p>
+<hr data-hg="b3">
+<h2 data-hg="b4">1. What Stage 8 adds</h2>
+<h3 data-hg="b5">1.1 Front-end and game flow</h3>
+<ul data-hg="b6"><li><strong><code>FrontendMain</code></strong> runs splash → title → main menu. The splash can be skipped after 0.6 s.</li><li><strong>Main menu</strong> offers <em>Continue</em>, <em>New expedition</em>, <em>Field journals</em>, <em>Settings</em>, <em>Credits</em> and <em>Quit</em>. Continue picks the newest save, which is any of the autosave, the quicksave or the three named journals.</li><li><strong>Field journals panel:</strong> each journal shows its place, day, time of day, rank and "05 Dec 2026 · 08:41" style timestamp. These details come from <code>SaveManager.peek_payload</code> (reading a save no longer fires <code>load_completed</code>). Deleting a journal asks for confirmation first.</li><li><strong><code>SceneDirector</code></strong> autoload:</li><li>Carries the launch request (new, continue or load-slot) into the game scene.</li><li>Loads that scene in the background behind a loading screen of photographic plates and field tips.</li><li>Holds the loading screen until <code>Signals.game_world_ready</code> fires (after two rendered frames).</li><li>Plays the fast-travel <strong>intermission card</strong>.</li><li><strong>Settings:</strong> <code>GameSettings</code> autoload covers volumes, look sensitivity, FOV, head bob, reduced motion, window mode, V-Sync and quality. Settings are stored in <code>user://settings.cfg</code> and applied live. Quality (<code>ReserveWorld.apply_quality_flags</code>) sets SSAO, SSIL, glow, sun shadows and shadow distance (140–420 m), and MSAA (off/2×/4×).</li><li><strong><code>PauseMenu</code></strong> on Esc:</li><li>Pauses the tree and shows the place, day and time.</li><li>Offers Resume, Write journal (to one of three slots), Settings, Return to menu and Quit.</li><li>Autosaves before Return to menu or Quit.</li><li>When the map, guide or gallery is open, Esc closes that panel first.</li><li><strong>Autosave</strong> runs every 300 s of play.</li><li><strong>Art:</strong> the front-end photographic plates in <code>ui/frontend/art/</code> are the options you picked. The paper, film-grain and aperture-iris shaders are in <code>ui/frontend/shaders/</code>.</li><li><strong>UI sound:</strong> four new cues (tick, shutter, focus, strap) bring the UI to 10 cues, all routed through <code>Signals.ui_feedback_requested</code>.</li></ul>
+<h3 data-hg="b7">1.2 Drivable Safari Cruiser</h3>
+<ul data-hg="b8"><li><strong>Getting in and out:</strong> press E at the driver door to sit in the driver's seat (the eye height is lowered to the seat). Press E again to step out; this only works at ≤1.5 m/s.</li><li><strong>Handling:</strong> W/S for throttle and brake/reverse, A/D to steer, Space for the handbrake. Top speed is 15 m/s forward and 4.5 m/s in reverse.</li><li><strong>World rules</strong> block the jeep at the reserve fence, in water deeper than the wading limit, on grades over the limit and at static obstacles. <strong>A HUD toast now explains each block once.</strong></li><li><strong>Engine noise</strong> goes to wildlife perception once per second, louder at speed. A km/h and D/R readout appears on the HUD.</li><li><strong>Fast travel</strong> now uses the route board on the other side of the jeep, with the intermission card. The spotting-deck hide is unchanged.</li><li><strong>Saves:</strong> a free-parked jeep's position and heading are saved. If you saved while driving, you are put back at the wheel on load.</li></ul>
+<h3 data-hg="b9">1.3 Content</h3>
+<table data-hg="b10"><thead><tr><th>Area</th><th>Before</th><th>Now</th></tr></thead><tbody><tr><td>Photo assignments</td><td>13</td><td><strong>25</strong>: dusk/night windows, focal-length minimums, behaviour-specific shots and cross-species chronicle goals</td></tr><tr><td>Gear</td><td>12 items, 5 ranks</td><td><strong>17 items, 6 ranks</strong>: songbird whistle, scent cover (×0.55 scent range), ghillie suit (×0.8 sight range), thermal monocular (290 m binocular ID), ranger radio network (rare-sighting tips)</td></tr><tr><td>Rare individuals</td><td>none</td><td><strong>6</strong> (<code>RareEncounterCatalog</code>): Monarch Stag, Twilight Lynx, River Ford otters, Crag Owl, Mist Moose, Lakeshore Kingfishers</td></tr><tr><td>Secret sites</td><td>none</td><td><strong>7</strong> (<code>SecretCatalog</code>): Glade Spring, Ancient Sett, Thousand-Year Oak, Heron Rookery, Old Ranger's Cache, Feather Ledge, Moss Boulder Field</td></tr><tr><td>Terrain layers</td><td>5</td><td><strong>6</strong> (forest moss)</td></tr><tr><td>Procedural behaviours</td><td>—</td><td>frog hop cycle, woodpecker drumming / pecking head pitch</td></tr></tbody></table>
+<p data-hg="b11"><strong>How rare individuals and secrets work:</strong></p>
+<ul data-hg="b12"><li><strong><code>ContentDirector</code></strong> checks the rare-encounter windows every 18 s, against the GameClock phase and weather. When one opens, it spawns the individual at its anchor point, scaled up via <code>Creature.set_visual_scale</code>.</li><li><strong>Photo bonus:</strong> a photo within 240 m with a score of at least 40 pays the bonus once and despawns the animal.</li><li><strong>Secrets</strong> give a journal hint at 85 m. At 16 m they are discovered, pay out and get dressed with props and moss (<code>SecretSiteDressing</code>, moss shader).</li><li><strong>Fieldcraft modifiers</strong> travel over <code>Signals.field_modifiers_changed</code> to <code>WildlifeSpawnManager</code>, which updates <code>WildlifePerception</code>. They are re-emitted after a load and cleared on a new expedition.</li></ul>
+<h3 data-hg="b13">1.4 Fixes found while finishing the stage</h3>
+<ul data-hg="b14"><li><strong>Sky panoramas never shipped.</strong> The 8 HDRIs lived in <code>.gdignore</code> acquisition folders, which exports don't pack, so release builds fell back to the procedural sky.</li><li>They are now 2048×1024 EXRs in <code>world/atmosphere/hdri/</code>, imported as RGBE9995 (~8 MB each).</li><li>I chose RGBE over BC6H on purpose: headless BC6H compression took ~3 min per sky, which would have added ~25 min to every CI and release import.</li><li>The 14 ambience loops were moved for the same reason (<code>audio/ambience/</code>).</li><li><strong>Free-parked jeep didn't restore.</strong> Loading re-parked it at its last route stop. The saved position and heading now take priority.</li><li><strong>Object leaked at exit.</strong> Threaded loading with sub-threads leaked one load token at exit, so loading now runs on a single background thread.</li><li><strong>Release packaging:</strong> both release archives now include <code>CREDITS.md</code>. The in-game credits also name Xeno-canto, matching <code>CREDITS.md</code>.</li></ul>
+<hr data-hg="b15">
+<h2 data-hg="b16">2. Headless Verification Evidence (<code>./scripts/run_tests.sh</code>)</h2>
+<pre data-hg="b17"><code>[1/4] Checking GDScript conventions...
+[OK] GDScript conventions verified (107 project .gd file(s), 0 violations).
+[3/4] Running headless main scene smoke test...
+[FrontendMain] splash/title/menu built; launching game through SceneDirector.
+[Stage8ContentMain] 4x4 km reserve + 18 species + rare encounters/secrets + drivable cruiser + front-end flow booted cleanly under Godot 4.7.2-stable (custom_build).
+[4/4] Running headless unit &amp; addon verification suite...
+  [Perf] WildlifeSpawnManager (96 active agents): 0.765 ms / physics frame (median)
+  [Perf] CameraSystem capture + post-FX + evaluator + disk save: 347.60 ms / frame
+-- Running res://tests/test_stage8_content.gd
+
+[PASSED] All 1281 assertion(s) across 9 suite(s) succeeded.</code></pre>
+<p data-hg="b18">The smoke boot now goes through the real flow: front-end → <code>SceneDirector.start_game(&amp;"new")</code> → threaded load → game scene.</p>
+<p data-hg="b19"><strong>New <code>test_stage8_content.gd</code> checks (248 assertions):</strong></p>
+<ul data-hg="b20"><li><strong>Catalog integrity:</strong> catalog sizes; phases and weathers that match GameClock and the weather director; every rare individual anchored to a landmark; parking at any stop stays clear of every secret site.</li><li><strong>Pure helpers:</strong> <code>conditions_met</code>, <code>eligible_ids</code>, <code>nearest_undiscovered</code> and <code>compute_field_modifiers</code>.</li><li><strong>Cruiser kinematics:</strong> acceleration, top speed, reverse cap, handbrake, steering sign and the yaw/forward convention.</li><li><strong>Cruiser world rules</strong> against injected terrain: flat ground and shallow water are drivable; the fence, deep water and an over-limit uphill grade block; the same slope downhill is fine.</li><li><strong>Creature rigs:</strong> frog hop and woodpecker pitch curves.</li><li><strong>Settings and saves:</strong> look sensitivity, FOV and effects volume apply live; save cards show place, clock, phase, day and rank; timestamp formatting; <code>peek_payload</code> never fires <code>load_completed</code>.</li><li><strong>Front-end screens:</strong> splash, title (reticle placement), main menu (six entries), settings sheet, loading progress (monotonic, reaches 100%) and the intermission card all build and behave headless.</li><li><strong>Full <code>Stage8ContentMain</code> boot:</strong></li><li>A new-expedition launch resets the day.</li><li>The pause menu pauses and resumes. <strong>A real Esc routed through the viewport opens it and a second Esc resumes</strong>, which proves the pause layer consumes Esc before the player does.</li><li>Driving: drive, refuse to exit at speed, exit when stopped, and block reasons toast once.</li><li>Fast travel works.</li><li><strong>Buying the ghillie suit, scent cover and thermal monocular changes live wildlife perception and binocular range, and a new expedition clears it.</strong></li><li>A secret pays exactly once.</li><li>The free-parked position and heading survive save → re-park → load.</li></ul>
+<p data-hg="b21"><strong>Updated older tests:</strong></p>
+<ul data-hg="b22"><li>Stage 2: the texture count follows <code>ReserveLayout.TEXTURE_LAYER_COUNT</code> (6).</li><li>Stage 5: the UI cue count follows <code>UI_WAV_PATHS</code>.</li><li>Stage 6: each sky must be an imported resource that exports pack, and must load as a 2K texture.</li><li>Stage 7: asserts the new main scene.</li></ul>
+<p data-hg="b23">Totals drift by a few assertions between runs because some older suites assert inside loops over live creatures. I confirmed this by running the Stage 8 suite on its own with per-check counters: every Stage 8 check executes.</p>
+<hr data-hg="b24">
+<h2 data-hg="b25">3. Balance (numbers check, not a playtest)</h2>
+<table data-hg="b26"><thead><tr><th></th><th>Credits</th><th>Reputation</th></tr></thead><tbody><tr><td>All 17 gear items</td><td>3,930 to buy</td><td>gates up to 300</td></tr><tr><td>25 assignments</td><td>8,780</td><td>1,885</td></tr><tr><td>6 rare individuals</td><td>1,760</td><td>420</td></tr><tr><td>7 secrets</td><td>1,080</td><td>210</td></tr><tr><td><strong>Total one-off rewards</strong></td><td><strong>11,620</strong></td><td><strong>2,515</strong></td></tr></tbody></table>
+<p data-hg="b27">Everything is affordable, but only about a third of the credits ever go to gear, and both reputation gates come early: the top rank needs 800 reputation and the most demanding gear 300, out of 2,515 available. Credits will pile up late in the game. Possible Stage 9 levers are higher late-gear prices or a credit sink. Your feel from a real session should decide that.</p>
+<hr data-hg="b28">
+<h2 data-hg="b29">4. Known Limitations (honest)</h2>
+<ol data-hg="b30"><li><strong>No GPU review.</strong> The sandbox has no GPU or display. Menu layout, the shaders, driving feel, the moss blend and the 2K skies were all verified headless only (they build, load and behave), and none of them has been seen on screen. Please give them a look in the editor.</li><li><strong>Arcade jeep.</strong> It uses kinematic handling that follows the terrain, with no suspension or physics body. Obstacles stop it rather than bouncing it.</li><li><strong>No new species.</strong> Stage 8 deepened the 18 species instead: rare individuals, two new procedural behaviours, and new assignments.</li><li><strong>Sky resolution.</strong> At 2K (from 4K) the panoramas can look slightly soft at telephoto focal lengths pointed at the sky.</li><li><strong>Megascans licence caveat</strong> (unchanged since Stage 7): confirm it at release sign-off.</li></ol>
+<hr data-hg="b31">
+<h2 data-hg="b32">5. Pre-Stage 9 Asset Reminder</h2>
+<p data-hg="b33">Stage 9 per <code>ASSET_AUDIT_REPORT.md</code> §7:</p>
+<ul data-hg="b34"><li><strong>4A.1 attribution audit (required):</strong> every retained asset's exact source URL, author, licence and verbatim credit line in <code>MANIFEST.csv</code> / <code>CREDITS.md</code>, including the per-recording Freesound/Xeno-canto authors still marked "scheduled for Stage 9".</li><li><strong>Music (still missing; the <code>Music</code> bus is silent):</strong> a menu/cabin theme, a dawn cue and a rare-encounter stinger (<code>Stereo 48 kHz .ogg</code>, CC0 or CC-BY).</li><li><strong>Wildlife cue gaps:</strong> roe deer contact call, hare forage, boar wallow.</li><li><strong>Optional:</strong> a CC0 birch tree GLB and final colour-grading LUTs.</li></ul>
+<hr data-hg="b35">
+<h2 data-hg="b36">6. Stage Gate: Awaiting Your Review &amp; Authorization</h2>
+<p data-hg="b37">Stage 8 (<code>0.9.0-stage8</code>) is complete and verified (<code>1281 / 1281</code> headless assertions). It has been committed and pushed to <code>arena/77fe31a4-wild-frame-02</code>, with a PR opened. Under the stage-boundary human-gate workflow, work <strong>stops here</strong> until you review it and explicitly authorize Stage 9.</p></div>
+  <aside><div id="items"></div><div class="empty" id="hint">
+    Click any block in the document to leave feedback on it.</div></aside>
+</main>
+<div id="toast"></div>
+<script>
+const CFG = {"target": "STAGE_8_REPORT.md", "sidecar": "STAGE_8_REPORT.review.md", "round": 1, "blocks": [{"id": "b1", "text": "WILD FRAME \u2014 Stage 8 Completion Report (`0.9.0-stage8`)"}, {"id": "b2", "text": "**Stage:** Stage 8 \u2014 Content Expansion (plus the front-end and drivable jeep we agreed to fold in) **Branch:** `arena/77fe31a4-wild-frame-02` (from `origin/main` @ `e257dba`) **Engine:** Godot `4.7.2-stable` (`Forward+`, verified headless on Linux `x86_64`) **Verification Gate:** `107` `.gd` files with `0` lint violations \u00b7 `1281 / 1281` headless assertions passed across `9` suites \u00b7 clean smoke boot through the real front-end \u00b7 `0` leaked objects at exit **Main scene:** `res://core/bootstrap/frontend_main.tscn` (`FrontendMain`) \u2192 `res://core/bootstrap/stage8_content_main.tscn` (`Stage8ContentMain extends Stage7VisualMain`)"}, {"id": "b3", "text": ""}, {"id": "b4", "text": "1. What Stage 8 adds"}, {"id": "b5", "text": "1.1 Front-end and game flow"}, {"id": "b6", "text": "**`FrontendMain`** runs splash \u2192 title \u2192 main menu. The splash can be skipped after 0.6 s. **Main menu** offers *Continue*, *New expedition*, *Field journals*, *Settings*, *Credits* and *Quit*. Continue picks the newest save, which is any of the autosave, the quicksave or the three named journals. **Field journals panel:** each journal shows its place, day, time of day, rank and \"05 Dec 2026 \u00b7 08:41\" style timestamp. These details come from `SaveManager.peek_payload` (reading a save no longer fires `load_completed`). Deleting a journal asks for confirmation first. **`SceneDirector`** autoload: Carries the launch request (new, continue or load-slot) into the game scene. Loads that scene in the background behind a loading screen of photographic plates and field tips. Holds the loading screen until `Signals.game_world_ready` fires (after two rendered frames). Plays the fast-travel **intermission card**. **Settings:** `GameSettings` autoload covers volumes, look sensitivity, FOV, head bob, reduced motion, window mode, V-Sync and quality. Settings are stored in `user://settings.cfg` and applied live. Quality (`ReserveWorld.apply_quality_flags`) sets SSAO, SSIL, glow, sun shadows and shadow distance (140\u2013420 m), and MSAA (off/2\u00d7/4\u00d7). **`PauseMenu`** on Esc: Pauses the tree and shows the place, day and time. Offers Resume, Write journal (to one of three slots), Settings, Return to menu and Quit. Autosaves before Return to menu or Quit. When the map, guide or gallery is open, Esc closes that panel first. **Autosave** runs every 300 s of play. **Art:** the front-end photographic plates in `ui/frontend/art/` are the options you picked. The paper, film-grain and aperture-iris shaders are in `ui/frontend/shaders/`. **UI sound:** four new cues (tick, shutter, focus, strap) bring the UI to 10 cues, all routed through `Signals.ui_feedback_requested`."}, {"id": "b7", "text": "1.2 Drivable Safari Cruiser"}, {"id": "b8", "text": "**Getting in and out:** press E at the driver door to sit in the driver's seat (the eye height is lowered to the seat). Press E again to step out; this only works at \u22641.5 m/s. **Handling:** W/S for throttle and brake/reverse, A/D to steer, Space for the handbrake. Top speed is 15 m/s forward and 4.5 m/s in reverse. **World rules** block the jeep at the reserve fence, in water deeper than the wading limit, on grades over the limit and at static obstacles. **A HUD toast now explains each block once.** **Engine noise** goes to wildlife perception once per second, louder at speed. A km/h and D/R readout appears on the HUD. **Fast travel** now uses the route board on the other side of the jeep, with the intermission card. The spotting-deck hide is unchanged. **Saves:** a free-parked jeep's position and heading are saved. If you saved while driving, you are put back at the wheel on load."}, {"id": "b9", "text": "1.3 Content"}, {"id": "b10", "text": "| Area | Before | Now | | :--- | :--- | :--- | | Photo assignments | 13 | **25**: dusk/night windows, focal-length minimums, behaviour-specific shots and cross-species chronicle goals | | Gear | 12 items, 5 ranks | **17 items, 6 ranks**: songbird whistle, scent cover (\u00d70.55 scent range), ghillie suit (\u00d70.8 sight range), thermal monocular (290 m binocular ID), ranger radio network (rare-sighting tips) | | Rare individuals | none | **6** (`RareEncounterCatalog`): Monarch Stag, Twilight Lynx, River Ford otters, Crag Owl, Mist Moose, Lakeshore Kingfishers | | Secret sites | none | **7** (`SecretCatalog`): Glade Spring, Ancient Sett, Thousand-Year Oak, Heron Rookery, Old Ranger's Cache, Feather Ledge, Moss Boulder Field | | Terrain layers | 5 | **6** (forest moss) | | Procedural behaviours | \u2014 | frog hop cycle, woodpecker drumming / pecking head pitch |"}, {"id": "b11", "text": "**How rare individuals and secrets work:**"}, {"id": "b12", "text": "**`ContentDirector`** checks the rare-encounter windows every 18 s, against the GameClock phase and weather. When one opens, it spawns the individual at its anchor point, scaled up via `Creature.set_visual_scale`. **Photo bonus:** a photo within 240 m with a score of at least 40 pays the bonus once and despawns the animal. **Secrets** give a journal hint at 85 m. At 16 m they are discovered, pay out and get dressed with props and moss (`SecretSiteDressing`, moss shader). **Fieldcraft modifiers** travel over `Signals.field_modifiers_changed` to `WildlifeSpawnManager`, which updates `WildlifePerception`. They are re-emitted after a load and cleared on a new expedition."}, {"id": "b13", "text": "1.4 Fixes found while finishing the stage"}, {"id": "b14", "text": "**Sky panoramas never shipped.** The 8 HDRIs lived in `.gdignore` acquisition folders, which exports don't pack, so release builds fell back to the procedural sky. They are now 2048\u00d71024 EXRs in `world/atmosphere/hdri/`, imported as RGBE9995 (~8 MB each). I chose RGBE over BC6H on purpose: headless BC6H compression took ~3 min per sky, which would have added ~25 min to every CI and release import. The 14 ambience loops were moved for the same reason (`audio/ambience/`). **Free-parked jeep didn't restore.** Loading re-parked it at its last route stop. The saved position and heading now take priority. **Object leaked at exit.** Threaded loading with sub-threads leaked one load token at exit, so loading now runs on a single background thread. **Release packaging:** both release archives now include `CREDITS.md`. The in-game credits also name Xeno-canto, matching `CREDITS.md`."}, {"id": "b15", "text": ""}, {"id": "b16", "text": "2. Headless Verification Evidence (`./scripts/run_tests.sh`)"}, {"id": "b17", "text": "[1/4] Checking GDScript conventions... [OK] GDScript conventions verified (107 project .gd file(s), 0 violations). [3/4] Running headless main scene smoke test... [FrontendMain] splash/title/menu built; launching game through SceneDirector. [Stage8ContentMain] 4x4 km reserve + 18 species + rare encounters/secrets + drivable cruiser + front-end flow booted cleanly under Godot 4.7.2-stable (custom_build). [4/4] Running headless unit & addon verification suite... [Perf] WildlifeSpawnManager (96 active agents): 0.765 ms / physics frame (median) [Perf] CameraSystem capture + post-FX + evaluator + disk save: 347.60 ms / frame -- Running res://tests/test_stage8_content.gd [PASSED] All 1281 assertion(s) across 9 suite(s) succeeded."}, {"id": "b18", "text": "The smoke boot now goes through the real flow: front-end \u2192 `SceneDirector.start_game(&\"new\")` \u2192 threaded load \u2192 game scene."}, {"id": "b19", "text": "**New `test_stage8_content.gd` checks (248 assertions):**"}, {"id": "b20", "text": "**Catalog integrity:** catalog sizes; phases and weathers that match GameClock and the weather director; every rare individual anchored to a landmark; parking at any stop stays clear of every secret site. **Pure helpers:** `conditions_met`, `eligible_ids`, `nearest_undiscovered` and `compute_field_modifiers`. **Cruiser kinematics:** acceleration, top speed, reverse cap, handbrake, steering sign and the yaw/forward convention. **Cruiser world rules** against injected terrain: flat ground and shallow water are drivable; the fence, deep water and an over-limit uphill grade block; the same slope downhill is fine. **Creature rigs:** frog hop and woodpecker pitch curves. **Settings and saves:** look sensitivity, FOV and effects volume apply live; save cards show place, clock, phase, day and rank; timestamp formatting; `peek_payload` never fires `load_completed`. **Front-end screens:** splash, title (reticle placement), main menu (six entries), settings sheet, loading progress (monotonic, reaches 100%) and the intermission card all build and behave headless. **Full `Stage8ContentMain` boot:** A new-expedition launch resets the day. The pause menu pauses and resumes. **A real Esc routed through the viewport opens it and a second Esc resumes**, which proves the pause layer consumes Esc before the player does. Driving: drive, refuse to exit at speed, exit when stopped, and block reasons toast once. Fast travel works. **Buying the ghillie suit, scent cover and thermal monocular changes live wildlife perception and binocular range, and a new expedition clears it.** A secret pays exactly once. The free-parked position and heading survive save \u2192 re-park \u2192 load."}, {"id": "b21", "text": "**Updated older tests:**"}, {"id": "b22", "text": "Stage 2: the texture count follows `ReserveLayout.TEXTURE_LAYER_COUNT` (6). Stage 5: the UI cue count follows `UI_WAV_PATHS`. Stage 6: each sky must be an imported resource that exports pack, and must load as a 2K texture. Stage 7: asserts the new main scene."}, {"id": "b23", "text": "Totals drift by a few assertions between runs because some older suites assert inside loops over live creatures. I confirmed this by running the Stage 8 suite on its own with per-check counters: every Stage 8 check executes."}, {"id": "b24", "text": ""}, {"id": "b25", "text": "3. Balance (numbers check, not a playtest)"}, {"id": "b26", "text": "| | Credits | Reputation | | :--- | ---: | ---: | | All 17 gear items | 3,930 to buy | gates up to 300 | | 25 assignments | 8,780 | 1,885 | | 6 rare individuals | 1,760 | 420 | | 7 secrets | 1,080 | 210 | | **Total one-off rewards** | **11,620** | **2,515** |"}, {"id": "b27", "text": "Everything is affordable, but only about a third of the credits ever go to gear, and both reputation gates come early: the top rank needs 800 reputation and the most demanding gear 300, out of 2,515 available. Credits will pile up late in the game. Possible Stage 9 levers are higher late-gear prices or a credit sink. Your feel from a real session should decide that."}, {"id": "b28", "text": ""}, {"id": "b29", "text": "4. Known Limitations (honest)"}, {"id": "b30", "text": "**No GPU review.** The sandbox has no GPU or display. Menu layout, the shaders, driving feel, the moss blend and the 2K skies were all verified headless only (they build, load and behave), and none of them has been seen on screen. Please give them a look in the editor. **Arcade jeep.** It uses kinematic handling that follows the terrain, with no suspension or physics body. Obstacles stop it rather than bouncing it. **No new species.** Stage 8 deepened the 18 species instead: rare individuals, two new procedural behaviours, and new assignments. **Sky resolution.** At 2K (from 4K) the panoramas can look slightly soft at telephoto focal lengths pointed at the sky. **Megascans licence caveat** (unchanged since Stage 7): confirm it at release sign-off."}, {"id": "b31", "text": ""}, {"id": "b32", "text": "5. Pre-Stage 9 Asset Reminder"}, {"id": "b33", "text": "Stage 9 per `ASSET_AUDIT_REPORT.md` \u00a77:"}, {"id": "b34", "text": "**4A.1 attribution audit (required):** every retained asset's exact source URL, author, licence and verbatim credit line in `MANIFEST.csv` / `CREDITS.md`, including the per-recording Freesound/Xeno-canto authors still marked \"scheduled for Stage 9\". **Music (still missing; the `Music` bus is silent):** a menu/cabin theme, a dawn cue and a rare-encounter stinger (`Stereo 48 kHz .ogg`, CC0 or CC-BY). **Wildlife cue gaps:** roe deer contact call, hare forage, boar wallow. **Optional:** a CC0 birch tree GLB and final colour-grading LUTs."}, {"id": "b35", "text": ""}, {"id": "b36", "text": "6. Stage Gate: Awaiting Your Review & Authorization"}, {"id": "b37", "text": "Stage 8 (`0.9.0-stage8`) is complete and verified (`1281 / 1281` headless assertions). It has been committed and pushed to `arena/77fe31a4-wild-frame-02`, with a PR opened. Under the stage-boundary human-gate workflow, work **stops here** until you review it and explicitly authorize Stage 9."}]};
+const KEY = "human-gate:" + CFG.target;
+const SEV = ["BLOCKER","MAJOR","MINOR","NIT","EDIT"];
+let state = { reviewer:"", items:[], note:"" };
+
+try { const saved = localStorage.getItem(KEY); if (saved) state = JSON.parse(saved); }
+catch (e) { /* private mode or corrupt entry — start clean */ }
+
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} };
+const blockText = id => (CFG.blocks.find(b => b.id === id) || {}).text || "";
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("on");
+  setTimeout(() => el.classList.remove("on"), 1600);
+}
+
+function render() {
+  const wrap = document.getElementById("items");
+  wrap.innerHTML = "";
+  document.querySelectorAll("#doc [data-hg]").forEach(el => el.classList.remove("tagged"));
+
+  state.items.forEach((item, i) => {
+    const node = document.getElementById("doc").querySelector('[data-hg="'+item.block+'"]');
+    if (node) node.classList.add("tagged");
+
+    const box = document.createElement("div");
+    box.className = "item";
+
+    const row = document.createElement("div");
+    row.className = "row";
+    const sel = document.createElement("select");
+    SEV.forEach(s => {
+      const opt = document.createElement("option");
+      opt.value = s; opt.textContent = s;
+      if (s === item.severity) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    sel.className = "sev-" + item.severity;
+    sel.onchange = () => { item.severity = sel.value; save(); render(); };
+    const blk = document.createElement("span");
+    blk.className = "blk"; blk.textContent = item.block;
+    blk.onclick = () => node && node.scrollIntoView({behavior:"smooth", block:"center"});
+    const del = document.createElement("button");
+    del.textContent = "×"; del.title = "remove";
+    del.onclick = () => { state.items.splice(i,1); save(); render(); };
+    row.append(sel, blk, del);
+    box.appendChild(row);
+
+    if (item.quote) {
+      const q = document.createElement("blockquote");
+      q.textContent = item.quote;
+      box.appendChild(q);
+    }
+
+    if (item.severity === "EDIT") {
+      const before = document.createElement("textarea");
+      before.placeholder = "before (exact current text)";
+      before.value = item.before || "";
+      before.oninput = () => { item.before = before.value; save(); };
+      const after = document.createElement("textarea");
+      after.placeholder = "after (your exact replacement — carried across verbatim)";
+      after.value = item.after || "";
+      after.oninput = () => { item.after = after.value; save(); };
+      box.append(before, after);
+    } else {
+      const body = document.createElement("textarea");
+      body.placeholder = "what needs to change, and why";
+      body.value = item.feedback || "";
+      body.oninput = () => { item.feedback = body.value; save(); update(); };
+      box.appendChild(body);
+    }
+    wrap.appendChild(box);
+  });
+
+  const noteBox = document.createElement("div");
+  noteBox.className = "item";
+  const noteLabel = document.createElement("div");
+  noteLabel.className = "row"; noteLabel.innerHTML = "<span class='blk'>OVERALL NOTE</span>";
+  const note = document.createElement("textarea");
+  note.placeholder = "unanchored commentary (optional)";
+  note.value = state.note || "";
+  note.oninput = () => { state.note = note.value; save(); };
+  noteBox.append(noteLabel, note);
+  wrap.appendChild(noteBox);
+
+  document.getElementById("hint").style.display = state.items.length ? "none" : "block";
+  update();
+}
+
+function update() {
+  const tally = {};
+  state.items.forEach(i => { tally[i.severity] = (tally[i.severity]||0) + 1; });
+  const parts = SEV.filter(s => tally[s]).map(s => tally[s] + " " + s);
+  document.getElementById("counts").textContent =
+    parts.length ? parts.join(" · ") : "no feedback yet";
+}
+
+function addItem(blockId, quote) {
+  state.items.push({ block:blockId, severity:"MINOR", quote:quote||"", feedback:"",
+                     before:"", after:"" });
+  save(); render();
+  const boxes = document.querySelectorAll("#items .item textarea");
+  if (boxes.length) boxes[boxes.length - 2] && boxes[boxes.length - 2].focus();
+}
+
+document.getElementById("doc").addEventListener("click", event => {
+  if (event.target.closest("a")) return;
+  const node = event.target.closest("[data-hg]");
+  if (!node) return;
+  const picked = String(window.getSelection());
+  addItem(node.getAttribute("data-hg"), picked.trim() || "");
+});
+
+document.getElementById("reviewer").oninput = e => { state.reviewer = e.target.value; save(); };
+document.getElementById("add-note").onclick = () => {
+  document.querySelector("#items .item:last-child textarea").focus();
+};
+
+function sidecar() {
+  const lines = [];
+  lines.push("# Review feedback: " + CFG.target);
+  lines.push("<!-- human-gate:v1 target=" + CFG.target + " round=" + CFG.round + " -->");
+  lines.push("");
+  lines.push("reviewer: " + (state.reviewer || ""));
+  lines.push("");
+  state.items.forEach(item => {
+    lines.push("## " + item.severity + " " + item.block);
+    if (item.quote) {
+      String(item.quote).split("\n").forEach(l => lines.push("> " + l));
+    }
+    if (item.severity === "EDIT") {
+      lines.push("- before: " + (item.before || ""));
+      lines.push("+ after: " + (item.after || ""));
+      if (item.feedback) lines.push(item.feedback);
+    } else if (item.feedback) {
+      lines.push(item.feedback);
+    }
+    lines.push("");
+  });
+  if (state.note && state.note.trim()) {
+    lines.push("## NOTE");
+    lines.push(state.note.trim());
+    lines.push("");
+  }
+  return lines.join("\n");
+}
+
+document.getElementById("copy").onclick = async () => {
+  const text = sidecar();
+  try { await navigator.clipboard.writeText(text); toast("Copied — paste into " + CFG.sidecar); }
+  catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove();
+    toast("Copied — paste into " + CFG.sidecar);
+  }
+};
+
+document.getElementById("export").onclick = () => {
+  const blob = new Blob([sidecar()], {type:"text/markdown"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = CFG.sidecar.split("/").pop();
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("Saved — move it next to the artifact as " + CFG.sidecar);
+};
+
+document.getElementById("reviewer").value = state.reviewer || "";
+render();
+</script>
+</body>
+</html>

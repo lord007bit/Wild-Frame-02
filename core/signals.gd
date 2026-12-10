@@ -95,3 +95,13 @@ signal vehicle_travel_completed(
 )
 signal vehicle_hide_changed(is_occupied: bool, world_position: Vector3)
 signal spotting_scope_used(scope_id: StringName, world_position: Vector3, scan_radius_m: float)
+
+# --- Stage 8: front-end, drivable cruiser, content expansion ---
+signal settings_changed(settings_snapshot: Dictionary)
+signal game_world_ready(scene_name: StringName)
+signal pause_menu_toggled(is_open: bool)
+signal vehicle_drive_state_changed(is_driving: bool, speed_mps: float)
+signal rare_encounter_started(encounter_id: StringName, display_name: String, world_position: Vector3)
+signal rare_encounter_photographed(encounter_id: StringName, photo_id: StringName)
+signal secret_discovered(secret_id: StringName, display_name: String, world_position: Vector3)
+signal field_modifiers_changed(modifiers: Dictionary)

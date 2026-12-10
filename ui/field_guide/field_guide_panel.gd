@@ -548,6 +548,10 @@ func _rebuild_gear_and_log_tab(snap: Dictionary, obs_log: Array) -> void:
 		if owned:
 			btn.text = "Deploy [P]" if def["category"] == &"blind" else ("Equipped" if equipped else "Equip")
 			btn.disabled = equipped and def["category"] != &"blind"
+			if def["category"] == &"fieldcraft":
+				# Stage 8 fieldcraft is passive: always worn once owned, nothing to equip.
+				btn.text = "Worn · Passive"
+				btn.disabled = true
 			btn.pressed.connect(func() -> void:
 				if equip_item_callback.is_valid():
 					equip_item_callback.call(cap_id)

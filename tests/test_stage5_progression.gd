@@ -213,7 +213,7 @@ func _test_stage5_full_sanctuary_ui_and_save_roundtrip(runner: SceneTree) -> voi
 	await runner.process_frame
 
 	runner.assert_true(main.tracking_spawner.spawned_clues.size() >= 7, "TrackingClueSpawner places >= 7 biome trail clues")
-	runner.assert_eq(main.ui_audio.streams.size(), 6, "UiAudioController loads all 6 48 kHz UI SFX cues")
+	runner.assert_eq(main.ui_audio.streams.size(), UiAudioController.UI_WAV_PATHS.size(), "UiAudioController loads every 48 kHz UI SFX cue (6 journal + 4 Stage 8 front-end)")
 
 	# Configure rich session state, open Field Guide UI across all 3 tabs, and save
 	GameClock.set_time_hours(17.75)

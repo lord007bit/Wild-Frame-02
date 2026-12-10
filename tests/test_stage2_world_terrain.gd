@@ -95,7 +95,7 @@ func _verify_terrain_and_biomes(runner: SceneTree, world: ReserveWorld) -> void:
 	var t3d: Terrain3D = world.terrain
 	runner.call("assert_true", t3d != null, "Terrain3D node is instantiated")
 	runner.call("assert_eq", int(t3d.data.get_region_count()), 16, "Terrain3D populates 4x4 = 16 active regions across 4x4 km")
-	runner.call("assert_eq", int(t3d.assets.get_texture_count()), 5, "Terrain3D registers all 5 PBR ground splat textures")
+	runner.call("assert_eq", int(t3d.assets.get_texture_count()), ReserveLayout.TEXTURE_LAYER_COUNT, "Terrain3D registers all 6 PBR ground splat textures (Stage 8 adds forest moss)")
 
 	var h_camp: float = world.sample_ground_height(0.0, 0.0)
 	var h_nw_peak: float = world.sample_ground_height(-1550.0, -1550.0)

@@ -186,6 +186,9 @@ func _map_terrain_texture_to_surface(tex_id: int) -> StringName:
 			return SurfaceCatalog.SURFACE_MUD
 		ReserveLayout.TEX_GRAVEL_TRAIL:
 			return SurfaceCatalog.SURFACE_GRAVEL
+		ReserveLayout.TEX_FOREST_MOSS:
+			# Deep moss is soft and quiet underfoot, like grass.
+			return SurfaceCatalog.SURFACE_GRASS
 		_:
 			return SurfaceCatalog.SURFACE_GRASS
 

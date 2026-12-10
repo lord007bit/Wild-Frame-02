@@ -127,3 +127,18 @@ static func get_definition(poi_id: StringName) -> Dictionary:
 
 static func has_poi(poi_id: StringName) -> bool:
 	return DEFINITIONS.has(poi_id)
+
+
+## Stage 8: "Near <landmark>" label for save cards / pause status (pure).
+static func nearest_display_name(world_xz: Vector2) -> String:
+	var best_name: String = "The Reserve"
+	var best_d: float = INF
+	for pid: StringName in ALL_IDS:
+		var def: Dictionary = DEFINITIONS[pid]
+		var d: float = world_xz.distance_to(def["xz"] as Vector2)
+		if d < best_d:
+			best_d = d
+			best_name = str(def["display_name"])
+	if best_d > 450.0:
+		return "Near %s" % best_name
+	return best_name
