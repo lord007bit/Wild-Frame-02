@@ -130,7 +130,7 @@ jobs:
           mkdir -p /tmp/out/windows /tmp/out/linux
           "$GODOT" --headless --path . --export-release "Windows Desktop" /tmp/out/windows/WildFrame.exe 2>&1 | tee /tmp/export_win.log
           "$GODOT" --headless --path . --export-release "Linux" /tmp/out/linux/WildFrame.x86_64 2>&1 | tee /tmp/export_linux.log
-          grep -hE 'ERROR|error:|WARNING' /tmp/export_win.log /tmp/export_linux.log | grep -v 'Node.js' | head -n 25 | while IFS= read -r l; do echo "::warning title=export log::$l"; done
+          grep -hE 'ERROR|error:|WARNING' /tmp/export_win.log /tmp/export_linux.log | grep -v 'Node.js' | head -n 25 | while IFS= read -r l; do echo "::warning title=export log::$l"; done || true
           if grep -hE 'SCRIPT ERROR|Parse Error|Failed to export|Cannot export|Project export failed' /tmp/export_win.log /tmp/export_linux.log | head -n 10 > /tmp/export_errors.txt && [ -s /tmp/export_errors.txt ]; then
             while IFS= read -r l; do echo "::error title=export::$l"; done < /tmp/export_errors.txt
             exit 1
@@ -143,8 +143,10 @@ jobs:
           set -uo pipefail
           chmod +x /tmp/out/linux/WildFrame.x86_64
           # Menu -> SceneDirector threaded load -> reserve build, all from the exported .pck.
-          (cd /tmp/out/linux && timeout 600 ./WildFrame.x86_64 --headless -- --smoke-boot) > /tmp/smoke_headless.log 2>&1
-          echo "exit code: $?"
+          # Steps run under bash -e: keep a crash or timeout from skipping the log analysis.
+          rc=0
+          (cd /tmp/out/linux && timeout 600 ./WildFrame.x86_64 --headless -- --smoke-boot) > /tmp/smoke_headless.log 2>&1 || rc=$?
+          echo "exit code: $rc"
           tail -n 40 /tmp/smoke_headless.log
           python3 scripts/release/analyze_smoke_log.py /tmp/smoke_headless.log --label "linux headless smoke" --max-errors 40
 
