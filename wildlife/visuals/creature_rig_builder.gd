@@ -28,6 +28,15 @@ const MODEL_PATHS: Dictionary = {
 	&"great_spotted_woodpecker": "res://wildlife/models/great_spotted_woodpecker.glb",
 }
 
+## Stage 8 (A3): the frog and woodpecker GLBs ship one clip each (frog: breathing
+## idle; woodpecker: continuous wingbeat). Used for every behaviour, the frog slid while
+## moving and the woodpecker flapped while perched, so both get procedural states.
+const PROC_CLIP_PERCH: StringName = &"procedural_perch"
+const PROC_CLIP_HOP: StringName = &"procedural_hop"
+const WOODPECKER_HEAD_BONE: String = "Bone.003_6"
+const FROG_THIGH_BONES: Array[String] = ["back leg up-l_7", "back leg up-r_10"]
+const FROG_AIR_FRACTION: float = 0.55
+
 const CLIP_MAPS: Dictionary = {
 	&"roe_deer": {
 		&"idle": "Standing idle",
@@ -289,6 +298,8 @@ static func _animate_glb_rig(
 	if anim_player == null:
 		return
 	var sp_id: StringName = rig.get("species_id", &"roe_deer") as StringName
+	if _apply_single_clip_override(rig, _delta, speed_mps, behavior_tag, is_airborne_bird):
+		return
 	var cmap: Dictionary = CLIP_MAPS.get(sp_id, {}) as Dictionary
 	var desired_slot: StringName = _select_clip_slot(speed_mps, behavior_tag, is_airborne_bird, is_swimming, cmap)
 	var clip_str: String = str(cmap.get(desired_slot, cmap.get(&"idle", "")))
@@ -578,3 +589,133 @@ static func _make_box(node_name: String, extents: Vector3, mat: Material) -> Mes
 	inst.mesh = bm
 	inst.material_override = mat
 	return inst
+
+
+
+# --- Stage 8 (A3): procedural states for single-clip species --------------------------
+
+## Returns true when a procedural state handled this frame (the clip must not play).
+static func _apply_single_clip_override(
+	rig: Dictionary, delta: float, speed_mps: float, behavior_tag: StringName, is_airborne_bird: bool
+) -> bool:
+	var sp_id: StringName = rig.get("species_id", &"") as StringName
+	var active: StringName = rig.get("active_clip", &"") as StringName
+	if sp_id == &"great_spotted_woodpecker":
+		if not is_airborne_bird:
+			_animate_woodpecker_perch(rig, delta, speed_mps, behavior_tag)
+			return true
+		if active == PROC_CLIP_PERCH:
+			_restore_procedural_pose(rig)
+	elif sp_id == &"common_frog":
+		if speed_mps >= 0.45 or behavior_tag == &"flee":
+			_animate_frog_hop(rig, delta, speed_mps)
+			return true
+		if active == PROC_CLIP_HOP:
+			_restore_procedural_pose(rig)
+	return false
+
+
+## Head pitch (rad, + = bill down) for a perched woodpecker at time `t` (pure).
+static func woodpecker_head_pitch(t: float, behavior_tag: StringName) -> float:
+	match behavior_tag:
+		&"stalk_forage", &"graze":
+			var cycle: float = fposmod(t, 2.4)
+			if cycle < 0.9:
+				return 0.18 + 0.32 * absf(sin(cycle * TAU * 11.0 * 0.5))
+			return 0.12
+		&"vigilance", &"investigate", &"flee":
+			return -0.28
+		_:
+			var c2: float = fposmod(t, 3.1)
+			return 0.3 * maxf(0.0, sin(c2 * PI / 0.35)) if c2 < 0.35 else 0.0
+
+
+## Frog hop pose for cycle position `p` in [0, 1) and hop length (pure).
+static func frog_hop_pose(p: float, hop_len_m: float) -> Dictionary:
+	var u: float = fposmod(p, 1.0)
+	if u >= FROG_AIR_FRACTION:
+		return {"height": 0.0, "pitch": 0.0, "kick": 0.0, "airborne": false}
+	var a: float = u / FROG_AIR_FRACTION
+	return {
+		"height": sin(a * PI) * hop_len_m * 0.35,
+		"pitch": lerpf(-0.35, 0.3, a),
+		"kick": sin(a * PI) * 0.9,
+		"airborne": true,
+	}
+
+
+static func _animate_woodpecker_perch(rig: Dictionary, delta: float, speed_mps: float, behavior_tag: StringName) -> void:
+	var anim_player: AnimationPlayer = rig.get("anim_player") as AnimationPlayer
+	var skel: Skeleton3D = rig.get("skeleton") as Skeleton3D
+	if rig.get("active_clip", &"") != PROC_CLIP_PERCH:
+		if anim_player != null:
+			anim_player.stop()
+		if skel != null:
+			skel.reset_bone_poses()
+		_remember_model_rest(rig)
+		rig["active_clip"] = PROC_CLIP_PERCH
+	var t: float = float(rig.get("phase", 0.0)) + delta
+	rig["phase"] = t
+	if skel != null:
+		var idx: int = find_bone_flexible(skel, WOODPECKER_HEAD_BONE)
+		if idx >= 0:
+			var rest_q: Quaternion = skel.get_bone_rest(idx).basis.get_rotation_quaternion()
+			skel.set_bone_pose_rotation(idx, rest_q * Quaternion(Vector3.RIGHT, woodpecker_head_pitch(t, behavior_tag)))
+	var model: Node3D = rig.get("model_instance") as Node3D
+	if model != null:
+		var rest: Transform3D = rig.get("model_rest", model.transform) as Transform3D
+		var bob: float = absf(sin(t * 9.0)) * 0.03 if speed_mps > 0.1 else 0.0
+		model.position = rest.origin + Vector3(0.0, bob, 0.0)
+
+
+static func _animate_frog_hop(rig: Dictionary, delta: float, speed_mps: float) -> void:
+	var anim_player: AnimationPlayer = rig.get("anim_player") as AnimationPlayer
+	if rig.get("active_clip", &"") != PROC_CLIP_HOP:
+		if anim_player != null and anim_player.is_playing():
+			anim_player.pause()
+		_remember_model_rest(rig)
+		rig["active_clip"] = PROC_CLIP_HOP
+	var hop_len: float = 0.36
+	var freq: float = clampf(maxf(speed_mps, 0.6) / hop_len, 1.0, 5.0)
+	var p: float = float(rig.get("phase", 0.0)) + delta * freq
+	rig["phase"] = p
+	var pose: Dictionary = frog_hop_pose(p, hop_len)
+	var model: Node3D = rig.get("model_instance") as Node3D
+	if model != null:
+		var rest: Transform3D = rig.get("model_rest", model.transform) as Transform3D
+		model.transform = Transform3D(
+			rest.basis * Basis(Vector3.RIGHT, float(pose["pitch"])), rest.origin + Vector3(0.0, float(pose["height"]), 0.0)
+		)
+	var skel: Skeleton3D = rig.get("skeleton") as Skeleton3D
+	if skel != null:
+		for bone_name: String in FROG_THIGH_BONES:
+			var idx: int = find_bone_flexible(skel, bone_name)
+			if idx >= 0:
+				var rest_q: Quaternion = skel.get_bone_rest(idx).basis.get_rotation_quaternion()
+				skel.set_bone_pose_rotation(idx, rest_q * Quaternion(Vector3.RIGHT, -float(pose["kick"])))
+
+
+static func _remember_model_rest(rig: Dictionary) -> void:
+	var model: Node3D = rig.get("model_instance") as Node3D
+	if model != null and not rig.has("model_rest"):
+		rig["model_rest"] = model.transform
+
+
+static func _restore_procedural_pose(rig: Dictionary) -> void:
+	var model: Node3D = rig.get("model_instance") as Node3D
+	if model != null and rig.has("model_rest"):
+		model.transform = rig["model_rest"] as Transform3D
+	var skel: Skeleton3D = rig.get("skeleton") as Skeleton3D
+	if skel != null:
+		skel.reset_bone_poses()
+	rig["active_clip"] = &""
+
+
+## Bone lookup tolerant of importer name sanitising ("." / " " → "_").
+static func find_bone_flexible(skel: Skeleton3D, bone_name: String) -> int:
+	var idx: int = skel.find_bone(bone_name)
+	if idx < 0:
+		idx = skel.find_bone(bone_name.replace(".", "_"))
+	if idx < 0:
+		idx = skel.find_bone(bone_name.replace(".", "_").replace(" ", "_"))
+	return idx
