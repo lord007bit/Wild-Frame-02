@@ -215,11 +215,25 @@ func _test_frontend_screens(runner: SceneTree) -> void:
 		host.add_child(c)
 	await runner.process_frame
 	runner.assert_true(splash.get_child_count() > 3, "Splash screen builds its iris plate and wordmark")
-	runner.assert_true(title.plate_to_screen(TitleScreen.SUBJECT_RECT.get_center()).x > 960.0, "Title reticle tracks the heron on the right")
-	runner.assert_true(menu._entries.size() == 6, "Main menu has six journal entries")
+	runner.assert_true(title.plate_to_screen(TitleScreen.SUBJECT_RECT.get_center()).x > 960.0, "Title reticle tracks the moose on the right")
+	runner.assert_eq(menu._entries.size(), 9, "Main menu has the eight custom sections plus Controls")
+	runner.assert_true(not menu.section_ids().has(&"credits") and not menu.section_ids().has(&"notes"), "Field notes & credits section is gone from the menu")
+	runner.assert_eq(menu.section_ids()[0], &"continue", "Continue is the first journal entry")
+	runner.assert_eq(menu.section_ids()[menu.section_ids().size() - 1], &"quit", "Exit is the last journal entry")
 	runner.assert_eq(MainMenuScreen.print_caption_lines({}).size(), 1, "Last-frame print has an empty-state caption")
 	var cap: Array[Dictionary] = MainMenuScreen.print_caption_lines({"subject": {"species_id": "red_fox"}, "star_rating": 4, "total_score": 81})
-	runner.assert_eq(str(cap[0]["text"]), "Red Fox", "Last-frame print names the species")
+	runner.assert_true(str(cap[0]["text"]).begins_with("Red Fox"), "Last-frame print names the species")
+	runner.assert_true(str(cap[0]["text"]).contains("★★★★☆"), "Last-frame print shows its star rating")
+	await _test_frontend_journal(runner, host, menu)
+	var fov_before: Variant = GameSettings.get_value("field_of_view")
+	GameSettings.set_value("field_of_view", 80.0)
+	runner.assert_true(GameSettings.is_save_pending(), "Settings writes are debounced while a slider moves")
+	GameSettings.set_value("field_of_view", fov_before)
+	GameSettings.flush_pending_save()
+	runner.assert_true(not GameSettings.is_save_pending(), "Closing Settings flushes the pending write")
+	runner.assert_eq(GameSettings.master_bus_linear(0.8, true), 0.0, "Mute in background silences the master bus")
+	runner.assert_eq(GameSettings.master_bus_linear(0.8, false), 0.8, "Focused window keeps the master volume")
+	runner.assert_approx(CameraSystem.capture_exposure_compensation(1.25) * 1.25, 1.0, 0.0001, "Capture camera cancels the display Brightness setting")
 	loading.set_progress(0.5)
 	loading.set_progress(0.2)
 	var shown: float = 0.0
@@ -234,6 +248,15 @@ func _test_frontend_screens(runner: SceneTree) -> void:
 	runner.assert_approx(crop.size.x / crop.size.y, 2.0, 0.001, "Film-strip frames centre-crop without stretching")
 	var route: PackedVector2Array = IntermissionScreen.route_polyline(0.3)
 	runner.assert_true(route.size() > 10 and route[0].x < route[route.size() - 1].x, "Intermission route runs left to right")
+	runner.assert_eq(loading._strip_textures.size(), LoadingScreen.STRIP_FRAMES, "Loading film strip fills all twelve frames")
+	var inter := IntermissionScreen.new()
+	host.add_child(inter)
+	inter.start({"from_name": "Central Ranger Camp", "to_name": "Heron Marsh", "distance_km": 2.4, "minutes": 18, "start_hour": 6.5})
+	await runner.process_frame
+	runner.assert_true(inter._footer.text.begins_with("EN ROUTE TO HERON MARSH"), "Intermission footer names the real destination")
+	runner.assert_true(not inter._footer.text.contains("NEXT RESERVE"), "Intermission never claims a reserve change")
+	runner.assert_true(inter._trip_label.text.contains("CENTRAL RANGER CAMP"), "Intermission trip line shows the route")
+	inter.queue_free()
 	var covered: Array[bool] = [false]
 	SceneDirector.play_intermission({"to_name": "Test"}, func() -> void: covered[0] = true)
 	runner.assert_true(covered[0], "Headless intermission swaps the world immediately")
@@ -242,9 +265,54 @@ func _test_frontend_screens(runner: SceneTree) -> void:
 	host.add_child(settings)
 	host.add_child(saves)
 	await runner.process_frame
-	runner.assert_true(settings._rows.size() == GameSettings.OPTIONS.size(), "Settings sheet renders every option")
+	runner.assert_true(settings._rows.size() == GameSettings.OPTIONS.size(), "Settings page renders every option")
+	runner.assert_eq(settings._cat_buttons.size(), GameSettings.CATEGORIES.size(), "Settings page has one tab per category")
+	settings.show_category("graphics")
+	runner.assert_eq(settings.current_category(), "graphics", "Settings page switches category")
+	for cat: Array in GameSettings.CATEGORIES:
+		var cat_id: String = str(cat[0])
+		runner.assert_true(not GameSettings.options_in(cat_id).is_empty(), "Settings category %s is not empty" % cat_id)
 	runner.root.remove_child(host)
 	host.free()
+	await runner.process_frame
+
+
+## Stage 9 front-end: live journal values, section pages and the overlays.
+func _test_frontend_journal(runner: SceneTree, host: Control, menu: MainMenuScreen) -> void:
+	var now: int = int(Time.get_unix_time_from_datetime_string("2026-12-05T12:00:00"))
+	runner.assert_eq(FrontendJournalData.time_ago("2026-12-05T11:59:30", now), "just now", "time_ago: seconds read as just now")
+	runner.assert_eq(FrontendJournalData.time_ago("2026-12-05T11:15:00", now), "45 min ago", "time_ago: minutes")
+	runner.assert_eq(FrontendJournalData.time_ago("2026-12-05T09:00:00", now), "3h ago", "time_ago: hours")
+	runner.assert_eq(FrontendJournalData.time_ago("2026-12-04T09:00:00", now), "yesterday", "time_ago: yesterday")
+	runner.assert_eq(FrontendJournalData.time_ago("2026-12-01T12:00:00", now), "4 days ago", "time_ago: days")
+	var exif: String = FrontendJournalData.polaroid_exif({"focal_mm": 400.0, "aperture_f": 5.6, "shutter_label": "1/1000", "iso": 800})
+	runner.assert_eq(exif, "400mm  ·  f/5.6  ·  1/1000s  ·  ISO 800", "Polaroid EXIF line reads like a contact sheet")
+	runner.assert_eq(FrontendJournalData.field_guide_note({}), "0 / %d species logged" % SpeciesCatalog.ALL_SPECIES_IDS.size(), "Field guide note counts from the catalogue")
+	var payload: Dictionary = {"progression": {"credits": 500, "reputation": 60, "field_guide": {"entries": {"red_fox": {"discovered": true, "best_stars": 3, "photo_count": 2}}}, "completed_assignments": {}}}
+	runner.assert_eq(FrontendJournalData.field_guide_logged(payload), 1, "Field guide counts discovered species")
+	runner.assert_eq(FrontendJournalData.species_rows(payload).size(), SpeciesCatalog.ALL_SPECIES_IDS.size(), "Field guide page lists every species")
+	runner.assert_eq(FrontendJournalData.gear_rows(payload).size(), UpgradeCatalog.ORDERED_ITEM_IDS.size(), "Equipment page lists every catalogue item")
+	runner.assert_true(FrontendJournalData.owned_gear_count(payload) >= UpgradeCatalog.STARTER_UNLOCKED_IDS.size(), "Starter kit always counts as owned")
+	runner.assert_eq(FrontendJournalData.assignment_rows(payload).size(), AssignmentCatalog.ORDERED_IDS.size(), "Photography page lists every assignment")
+	var noop := func() -> void: pass
+	var no_records: Array[Dictionary] = []
+	for page: Control in [FrontendPages.photography(payload, noop), FrontendPages.field_guide(payload, noop), FrontendPages.photo_album(no_records, noop), FrontendPages.equipment(payload, noop)]:
+		runner.assert_true(page.has_meta(&"focus_target"), "Section page %s exposes a focus target" % page.get_class())
+		page.free()
+	runner.assert_true(ControlsGuideCard.binding_count() >= 40, "Controls card lists the whole input map (%d)" % ControlsGuideCard.binding_count())
+	var card := ControlsGuideCard.new()
+	host.add_child(card)
+	await runner.process_frame
+	card.show_tab(2)
+	runner.assert_eq(card.current_tab(), 2, "Controls card switches tabs")
+	card.queue_free()
+	menu._on_entry(&"controls")
+	runner.assert_true(menu.is_overlay_open(), "Menu opens the Controls card as an overlay")
+	menu.close_overlay()
+	menu._on_entry(&"settings")
+	runner.assert_true(menu.is_overlay_open(), "Menu opens Settings as a full-screen overlay")
+	menu.close_overlay()
+	runner.assert_true(not menu.is_overlay_open(), "Overlay closes back to the menu")
 	await runner.process_frame
 
 

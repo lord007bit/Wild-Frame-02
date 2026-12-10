@@ -3,8 +3,9 @@ extends Control
 ## In-game pause ("field clock stopped"). Esc opens it unless a journal panel is open
 ## (that panel's own Esc closes it first) and closes it again; the tree pauses, the
 ## mouse is released and `Signals.pause_menu_toggled` fires. Entries: Resume, Write
-## journal (choose a save slot), Settings (shared sheet), Return to the front-end and
-## Leave the reserve — both autosave first and ask for confirmation.
+## journal (choose a save slot), Controls (the field card), Settings (the full-screen
+## journal page shared with the main menu), Return to the front-end and Leave the
+## reserve — both autosave first and ask for confirmation.
 
 ## Callable() -> Dictionary {location, day, clock, phase, weather, frames, rank}.
 var status_provider: Callable
@@ -23,6 +24,7 @@ var _entries: Array[JournalEntryButton] = []
 var _sheet: PanelContainer
 var _sheet_body: MarginContainer
 var _sheet_open: bool = false
+var _overlay: Control
 var _tween: Tween
 
 const SHEET_W: float = 600.0
@@ -51,9 +53,19 @@ func _build_column() -> void:
 	_column.anchor_top = 0.5
 	_column.anchor_bottom = 0.5
 	_column.offset_right = 460
-	_column.offset_top = -280
+	_column.offset_top = -380
 	add_child(_column)
-	_column.add_child(FrontendStyle.eyebrow("Paused  ·  field clock stopped", FrontendStyle.BRASS))
+	var brand := HBoxContainer.new()
+	brand.add_theme_constant_override(&"separation", 12)
+	brand.add_child(FrontendStyle.logo(44.0))
+	var wm: Label = FrontendStyle.wordmark(24, 1)
+	wm.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	brand.add_child(wm)
+	_column.add_child(brand)
+	var gap0 := Control.new()
+	gap0.custom_minimum_size = Vector2(0, 18)
+	_column.add_child(gap0)
+	_column.add_child(FrontendStyle.label("PAUSED  ·  FIELD CLOCK STOPPED", FrontendStyle.FONT_UI_MEDIUM, 13, FrontendStyle.BRASS, 3))
 	_title = FrontendStyle.label("", FrontendStyle.FONT_DISPLAY, 44, FrontendStyle.PAPER)
 	_column.add_child(_title)
 	_status = FrontendStyle.label("", FrontendStyle.FONT_MONO, 11, FrontendStyle.PAPER_DIM, 1)
@@ -64,9 +76,10 @@ func _build_column() -> void:
 	var defs: Array[Array] = [
 		[&"resume", "01", "Resume", "Back to the field"],
 		[&"write", "02", "Write journal", "Save to one of three journals"],
-		[&"settings", "03", "Settings", "Sound, handling, display"],
-		[&"menu", "04", "Return to the front-end", "Autosaves first"],
-		[&"quit", "05", "Leave the reserve", "Autosaves, then quits to desktop"],
+		[&"controls", "03", "Controls", "Field card of every key"],
+		[&"settings", "04", "Settings", "Audio, optics & display"],
+		[&"menu", "05", "Main menu", "Autosaves first"],
+		[&"quit", "06", "Exit", "Autosaves, then leaves the reserve"],
 	]
 	for d: Array in defs:
 		var b: JournalEntryButton = JournalEntryButton.create(str(d[1]), str(d[2]), str(d[3]), 26)
@@ -81,7 +94,7 @@ func _build_column() -> void:
 
 func _build_sheet() -> void:
 	_sheet = PanelContainer.new()
-	var sb: StyleBoxFlat = FrontendStyle.flat_box(Color(0.043, 0.059, 0.052, 0.96), Color.TRANSPARENT, 0, 0)
+	var sb: StyleBoxFlat = FrontendStyle.flat_box(Color(FrontendStyle.FOREST, 0.97), Color.TRANSPARENT, 0, 0)
 	sb.border_width_left = 1
 	sb.border_color = FrontendStyle.RULE
 	_sheet.add_theme_stylebox_override(&"panel", sb)
@@ -110,7 +123,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if is_open:
 		get_viewport().set_input_as_handled()
-		if _sheet_open:
+		if _overlay != null:
+			close_overlay()
+		elif _sheet_open:
 			close_sheet()
 		else:
 			close_menu()
@@ -144,6 +159,9 @@ func close_menu() -> void:
 	is_open = false
 	_sheet_open = false
 	_sheet.visible = false
+	if _overlay != null:
+		_overlay.queue_free()
+		_overlay = null
 	_sheet.offset_left = 0.0
 	_sheet.offset_right = SHEET_W
 	_column.modulate.a = 1.0
@@ -178,15 +196,21 @@ func _refresh_status() -> void:
 # --- Entries ------------------------------------------------------------------------
 
 func _on_entry(id: StringName) -> void:
+	if _overlay != null:
+		return
 	match id:
 		&"resume":
 			close_menu()
 		&"write":
 			_open_sheet(_build_write_sheet())
+		&"controls":
+			var card := ControlsGuideCard.new()
+			card.closed.connect(close_overlay)
+			_open_overlay(card)
 		&"settings":
-			var st := FrontendSettingsPanel.new()
-			st.closed.connect(close_sheet)
-			_open_sheet(st)
+			var page := FrontendSettingsPanel.new()
+			page.closed.connect(close_overlay)
+			_open_overlay(page)
 		&"menu":
 			_open_sheet(_build_confirm("Return to the front-end?",
 				"Your expedition is written to the autosave first, so Continue picks up right here.",
@@ -288,6 +312,30 @@ func _open_sheet(content: Control) -> void:
 	FrontendStyle.cue(&"page")
 	if content.has_method(&"focus_first"):
 		content.call_deferred(&"focus_first")
+
+
+## The Controls card and the full-screen Settings page sit above the pause column.
+func _open_overlay(node: Control) -> void:
+	if _sheet_open:
+		close_sheet()
+	_overlay = node
+	for b: JournalEntryButton in _entries:
+		b.focus_mode = Control.FOCUS_NONE
+	add_child(node)
+	FrontendStyle.cue(&"page")
+	if node.has_method(&"focus_first"):
+		node.call_deferred(&"focus_first")
+
+
+func close_overlay() -> void:
+	if _overlay == null:
+		return
+	_overlay.queue_free()
+	_overlay = null
+	for b: JournalEntryButton in _entries:
+		b.focus_mode = Control.FOCUS_ALL
+	_refresh_status()
+	_entries[0].grab_focus()
 
 
 func close_sheet() -> void:

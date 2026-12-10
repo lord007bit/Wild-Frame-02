@@ -21,6 +21,7 @@ var foley: PlayerFoleyController
 var ui_audio: UiAudioController
 var ambient_soundscape: AmbientSoundscapeController
 var wildlife_audio: WildlifeAudioController
+var music: MusicController
 var hud_layer: CanvasLayer
 var hud: PlayerHud
 var viewfinder_hud: CameraViewfinderHud
@@ -233,6 +234,8 @@ func shutdown_cleanly() -> void:
 		foley.call(&"_stop_and_release_voices")
 	if ui_audio != null and ui_audio.has_method(&"_stop_and_release_voices"):
 		ui_audio.call(&"_stop_and_release_voices")
+	if music != null:
+		music.stop_and_release()
 	if wildlife_manager != null:
 		wildlife_manager.clear_all_creatures()
 
@@ -253,6 +256,10 @@ func _build_audio_controllers() -> void:
 	wildlife_audio = WildlifeAudioController.new()
 	wildlife_audio.name = "WildlifeAudioController"
 	add_child(wildlife_audio)
+
+	music = MusicController.new(MusicController.MODE_GAME)
+	music.name = "MusicController"
+	add_child(music)
 
 
 func _build_ui_layer() -> void:

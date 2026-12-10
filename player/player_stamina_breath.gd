@@ -54,7 +54,7 @@ func compute_sway_angles_deg(
 	var fatigue_mult: float = lerpf(config.exhausted_sway_multiplier, 1.0, stamina_ratio)
 	var breath_mult: float = config.breath_hold_sway_multiplier if is_holding_breath else 1.0
 	var lens_mult: float = clampf(focal_equiv_mm / 50.0, 0.65, 4.5)
-	var amp: float = config.base_sway_deg * fatigue_mult * breath_mult * lens_mult
+	var amp: float = config.base_sway_deg * fatigue_mult * breath_mult * lens_mult * AppConfig.handheld_sway_scale
 
 	# Organic two-harmonic Lissajous breathing curve
 	var pitch_sway: float = sin(time_sec * 1.45) * amp + sin(time_sec * 2.95) * (amp * 0.25)

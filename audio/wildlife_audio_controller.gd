@@ -18,12 +18,14 @@ const CLIP_FILES: Dictionary = {
 	&"red_deer_brush_rustle": WILDLIFE_SFX_DIR + "red_deer_brush_rustle.wav",
 	&"roe_deer_bark": WILDLIFE_SFX_DIR + "roe_deer_bark.wav",
 	&"roe_deer_hoofsteps": WILDLIFE_SFX_DIR + "roe_deer_hoofsteps.wav",
+	&"roe_deer_contact_call": WILDLIFE_SFX_DIR + "roe_deer_contact_call.wav",
 	&"eurasian_moose_grunt": WILDLIFE_SFX_DIR + "eurasian_moose_grunt.wav",
 	&"eurasian_moose_footsteps": WILDLIFE_SFX_DIR + "eurasian_moose_footsteps.wav",
 	&"eurasian_moose_shallow_water_wading": WILDLIFE_SFX_DIR + "eurasian_moose_shallow_water_wading.wav",
 	&"wild_boar_grunt": WILDLIFE_SFX_DIR + "wild_boar_grunt.wav",
 	&"wild_boar_snort": WILDLIFE_SFX_DIR + "wild_boar_snort.wav",
 	&"wild_boar_footsteps_forest": WILDLIFE_SFX_DIR + "wild_boar_footsteps_forest.wav",
+	&"wild_boar_wallow": WILDLIFE_SFX_DIR + "wild_boar_wallow.wav",
 	&"red_fox_bark": WILDLIFE_SFX_DIR + "red_fox_bark.wav",
 	&"red_fox_yip": WILDLIFE_SFX_DIR + "red_fox_yip.wav",
 	&"red_fox_footsteps": WILDLIFE_SFX_DIR + "red_fox_footsteps.wav",
@@ -33,6 +35,7 @@ const CLIP_FILES: Dictionary = {
 	&"eurasian_lynx_footsteps": WILDLIFE_SFX_DIR + "eurasian_lynx_footsteps.wav",
 	&"european_hare_distress_call": WILDLIFE_SFX_DIR + "european_hare_distress_call.wav",
 	&"european_hare_hop_movement": WILDLIFE_SFX_DIR + "european_hare_hop_movement.wav",
+	&"european_hare_forage": WILDLIFE_SFX_DIR + "european_hare_forage.wav",
 	&"grey_heron_call": WILDLIFE_SFX_DIR + "grey_heron_call.wav",
 	&"grey_heron_wingbeats": WILDLIFE_SFX_DIR + "grey_heron_wingbeats.wav",
 	&"grey_heron_wading_splash": WILDLIFE_SFX_DIR + "grey_heron_wading_splash.wav",
@@ -73,6 +76,7 @@ const SPECIES_CLIP_TABLE: Dictionary = {
 		&"brush": &"red_deer_brush_rustle",
 	},
 	&"roe_deer": {
+		&"call": &"roe_deer_contact_call",
 		&"alarm": &"roe_deer_bark",
 		&"footsteps": &"roe_deer_hoofsteps",
 	},
@@ -86,6 +90,7 @@ const SPECIES_CLIP_TABLE: Dictionary = {
 		&"call": &"wild_boar_grunt",
 		&"alarm": &"wild_boar_snort",
 		&"footsteps": &"wild_boar_footsteps_forest",
+		&"forage": &"wild_boar_wallow",
 	},
 	&"red_fox": {
 		&"call": &"red_fox_yip",
@@ -98,7 +103,9 @@ const SPECIES_CLIP_TABLE: Dictionary = {
 		&"alarm": &"eurasian_lynx_growl",
 		&"footsteps": &"eurasian_lynx_footsteps",
 	},
+	# Hares are near-silent; their calm cue is the Stage 9 foraging foley.
 	&"european_hare": {
+		&"call": &"european_hare_forage",
 		&"alarm": &"european_hare_distress_call",
 		&"footsteps": &"european_hare_hop_movement",
 	},
@@ -243,6 +250,8 @@ func _process(delta: float) -> void:
 
 static func resolve_species_clip_key(species_id: StringName, cue_kind: StringName) -> StringName:
 	var smap: Dictionary = SPECIES_CLIP_TABLE.get(species_id, {}) as Dictionary
+	if cue_kind == &"forage" and not smap.has(&"forage"):
+		cue_kind = &"call"
 	if smap.is_empty() or not smap.has(cue_kind):
 		return &""
 	return smap[cue_kind] as StringName

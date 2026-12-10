@@ -26,6 +26,9 @@ const SHUTTER_BURST_PATH: String = "res://audio/sfx/equipment/camera_shutter_bur
 const AF_MOTOR_PATH: String = "res://audio/sfx/equipment/camera_autofocus_motor_normalized_mono_48k.wav"
 const DIAL_CLICK_PATH: String = "res://audio/sfx/equipment/camera_command_dial_clicks_mono_48k.wav"
 const ZOOM_SERVO_PATH: String = "res://audio/sfx/equipment/camera_zoom_lens_servo_mono_48k.wav"
+const CAMERA_HANDLING_PATH: String = "res://audio/sfx/equipment/camera_handling_raise_mono_48k.wav"
+const FOCUS_RING_PATH: String = "res://audio/sfx/equipment/camera_manual_focus_ring_mono_48k.wav"
+const BACKPACK_ZIP_PATH: String = "res://audio/sfx/equipment/backpack_zip_mono_48k.wav"
 
 var footstep_streams: Dictionary = {}
 var last_played_surface_id: StringName = &""
@@ -48,6 +51,9 @@ var _shutter_burst_stream: AudioStream
 var _af_motor_stream: AudioStream
 var _dial_click_stream: AudioStream
 var _zoom_servo_stream: AudioStream
+var _handling_stream: AudioStream
+var _focus_ring_stream: AudioStream
+var _backpack_zip_stream: AudioStream
 var _was_holding_breath: bool = false
 var shutter_play_count: int = 0
 
@@ -121,6 +127,8 @@ func _on_equipment_changed(equipment_id: StringName, is_raised: bool) -> void:
 	var chosen: AudioStream = _rustle_stream
 	if equipment_id == &"binoculars" and is_raised and _bino_stream != null:
 		chosen = _bino_stream
+	elif equipment_id == &"camera" and is_raised and _handling_stream != null:
+		chosen = _handling_stream
 	if chosen == null:
 		return
 	_equip_voice.stream = chosen
@@ -173,6 +181,9 @@ func _load_streams() -> void:
 	_af_motor_stream = load(AF_MOTOR_PATH) as AudioStream
 	_dial_click_stream = load(DIAL_CLICK_PATH) as AudioStream
 	_zoom_servo_stream = load(ZOOM_SERVO_PATH) as AudioStream
+	_handling_stream = load(CAMERA_HANDLING_PATH) as AudioStream
+	_focus_ring_stream = load(FOCUS_RING_PATH) as AudioStream
+	_backpack_zip_stream = load(BACKPACK_ZIP_PATH) as AudioStream
 
 
 func _create_voices() -> void:
@@ -222,12 +233,30 @@ func _on_camera_af_updated(_locked: bool, _dist_m: float, _pt: Vector2, _sp: Str
 	equipment_play_count += 1
 
 
-func _on_camera_dial_adjusted(_control_name: StringName) -> void:
-	if _equip_voice == null or _dial_click_stream == null:
+func _on_camera_dial_adjusted(control_name: StringName) -> void:
+	if _equip_voice == null:
+		return
+	# Lens swaps come out of the pack; manual focus turns the ring (no restart mid-turn).
+	if control_name == &"lens" and _backpack_zip_stream != null:
+		_play_equip_once(_backpack_zip_stream, -8.0)
+		return
+	if control_name == &"focus_ring" and _focus_ring_stream != null:
+		if not (_equip_voice.playing and _equip_voice.stream == _focus_ring_stream):
+			_play_equip_once(_focus_ring_stream, -12.0)
+		return
+	if _dial_click_stream == null:
 		return
 	_equip_voice.stream = _dial_click_stream
 	_equip_voice.volume_db = -9.5
 	_equip_voice.pitch_scale = DeterministicRng.randf_range_stream(&"audio", 0.95, 1.05)
+	_equip_voice.play(0.0)
+	equipment_play_count += 1
+
+
+func _play_equip_once(stream: AudioStream, volume_db: float) -> void:
+	_equip_voice.stream = stream
+	_equip_voice.volume_db = volume_db
+	_equip_voice.pitch_scale = 1.0
 	_equip_voice.play(0.0)
 	equipment_play_count += 1
 

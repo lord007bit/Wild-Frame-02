@@ -51,13 +51,22 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var mm: InputEventMouseMotion = event as InputEventMouseMotion
-		camera_rig.apply_look_delta(-mm.relative.x * AppConfig.mouse_sensitivity, -mm.relative.y * AppConfig.mouse_sensitivity)
+		var look: Vector2 = scaled_look_delta(mm.relative, camera_rig.equipment_rig.active_equipment != PlayerEquipmentRig.EQUIP_NONE)
+		camera_rig.apply_look_delta(look.x, look.y)
 	elif event is InputEventMouseButton and event.is_pressed():
 		var mb: InputEventMouseButton = event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT and not AppConfig.headless_mode and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event.is_action_pressed("ui_cancel") and not AppConfig.headless_mode:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+## Mouse motion -> (yaw, pitch) radians: look sensitivity, the viewfinder multiplier
+## while a camera or binoculars are raised, and the invert-Y setting.
+static func scaled_look_delta(relative: Vector2, optics_raised: bool) -> Vector2:
+	var sens: float = AppConfig.mouse_sensitivity * (AppConfig.viewfinder_sensitivity if optics_raised else 1.0)
+	var y_sign: float = 1.0 if AppConfig.invert_look_y else -1.0
+	return Vector2(-relative.x * sens, relative.y * sens * y_sign)
 
 
 func _physics_process(delta: float) -> void:

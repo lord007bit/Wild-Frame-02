@@ -1,10 +1,11 @@
 class_name AmbientSoundscapeController
 extends Node
-## Multi-stem environmental soundscape mixer routing all 14 DSP-audited `48 kHz`
-## Stereo `.ogg` loops + distant thunder onto the `Ambient` bus
+## Multi-stem environmental soundscape mixer routing the 48 kHz `.ogg` loops
+## + distant thunder onto the `Ambient` bus
 ## (`res://audio/ambient_soundscape_controller.gd`, PLAN.md §10, §13 Stage 6, §23).
 ## Smoothly crossfades 4 simultaneous stems (`circadian`, `wind`, `water`, `rain`)
 ## from player biome, proximity to lake/river/marsh, time-of-day, and weather.
+## A fifth `hearth` stem fades the cabin fireplace in near the Central Ranger Camp.
 
 ## Imported (packed into exports) — the old `.gdignore` source folder was never exported.
 const AMBIENT_DIR: String = "res://audio/ambience/"
@@ -23,10 +24,16 @@ const LOOP_FILES: Dictionary = {
 	&"river_stream": AMBIENT_DIR + "stream_river_ambience_loop_48k.ogg",
 	&"open_rain": AMBIENT_DIR + "open_area_rain_stereo_loop_48k.ogg",
 	&"canopy_rain": AMBIENT_DIR + "rain_forest_canopy_drip_loop_48k.ogg",
+	&"camp_hearth": AMBIENT_DIR + "cabin_fireplace_loop_48k.ogg",
 }
 const THUNDER_FILE: String = AMBIENT_DIR + "distant_thunder_rumble_48k.ogg"
 
-const CHANNELS: Array[StringName] = [&"circadian", &"wind", &"water", &"rain"]
+const CHANNELS: Array[StringName] = [&"circadian", &"wind", &"water", &"rain", &"hearth"]
+## Fireplace is audible from the camp cabin's porch and fades out by the pad edge.
+const HEARTH_XZ: Vector2 = Vector2(0.0, 0.0)
+const HEARTH_FULL_RADIUS_M: float = 9.0
+const HEARTH_SILENT_RADIUS_M: float = 34.0
+const HEARTH_MAX_GAIN: float = 0.55
 
 var current_biome_id: StringName = &"mixed_woodland"
 var observer_pos: Vector3 = Vector3.ZERO
@@ -35,18 +42,21 @@ var active_stems: Dictionary = {
 	&"wind": &"",
 	&"water": &"",
 	&"rain": &"",
+	&"hearth": &"",
 }
 var current_gains: Dictionary = {
 	&"circadian": 0.0,
 	&"wind": 0.0,
 	&"water": 0.0,
 	&"rain": 0.0,
+	&"hearth": 0.0,
 }
 var target_gains: Dictionary = {
 	&"circadian": 0.0,
 	&"wind": 0.0,
 	&"water": 0.0,
 	&"rain": 0.0,
+	&"hearth": 0.0,
 }
 var thunder_play_count: int = 0
 
@@ -102,6 +112,15 @@ func evaluate_mix_targets(instant: bool = false) -> void:
 	_assign_stem_target(&"wind", wnd[0] as StringName, float(wnd[1]), instant)
 	_assign_stem_target(&"water", wat[0] as StringName, float(wat[1]), instant)
 	_assign_stem_target(&"rain", prc[0] as StringName, float(prc[1]), instant)
+	var hearth_gain: float = hearth_gain_at(observer_pos)
+	_assign_stem_target(&"hearth", &"camp_hearth", hearth_gain, instant)
+
+
+## Linear fireplace gain from the observer's distance to the camp cabin.
+static func hearth_gain_at(pos: Vector3) -> float:
+	var d: float = Vector2(pos.x, pos.z).distance_to(HEARTH_XZ)
+	var t: float = clampf((HEARTH_SILENT_RADIUS_M - d) / (HEARTH_SILENT_RADIUS_M - HEARTH_FULL_RADIUS_M), 0.0, 1.0)
+	return t * HEARTH_MAX_GAIN
 
 
 func get_mix_snapshot() -> Dictionary:

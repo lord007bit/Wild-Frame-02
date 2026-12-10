@@ -1,8 +1,8 @@
 class_name UiAudioController
 extends Node
 ## Non-spatial subtle journal, Field Guide, map, and UI feedback SFX controller
-## (`res://audio/`, PLAN.md §9, §13 Stage 5, §23). Routes all 6 imported 16-bit
-## 48 kHz Mono `.wav` slices onto the `&"SFX"` bus and releases voices cleanly on exit.
+## (`res://audio/`, PLAN.md §9, §13 Stage 5, §23). Routes the 16-bit 48 kHz mono
+## `.wav` cues onto the `&"SFX"` bus and releases voices cleanly on exit.
 
 const SFX_BUS: StringName = &"SFX"
 
@@ -18,7 +18,15 @@ const UI_WAV_PATHS: Dictionary = {
 	&"shutter": "res://audio/sfx/equipment/camera_shutter_single_mono_48k.wav",
 	&"focus": "res://audio/sfx/equipment/camera_autofocus_motor_normalized_mono_48k.wav",
 	&"strap": "res://audio/sfx/equipment/camera_strap_cloth_rustle_mono_48k.wav",
+	# Stage 9 custom cues.
+	&"species_unlock": "res://audio/sfx/ui/ui_species_unlock.wav",
+	&"album_entry": "res://audio/sfx/ui/ui_photo_album_entry.wav",
+	&"photo_saved": "res://audio/sfx/ui/ui_photo_captured.wav",
+	&"rare_discovery": "res://audio/sfx/ui/ui_rare_animal_discovered.wav",
 }
+
+## Burst shots evaluate several frames in a row; the saved-photo chime plays once per burst.
+const PHOTO_SAVED_MIN_GAP_MSEC: int = 900
 
 ## Per-cue trims for `Signals.ui_feedback_requested` (front-end hover ticks sit low).
 const CUE_VOLUME_DB: Dictionary = {
@@ -27,6 +35,10 @@ const CUE_VOLUME_DB: Dictionary = {
 	&"shutter": -9.0,
 	&"focus": -15.0,
 	&"strap": -12.0,
+	&"species_unlock": -6.0,
+	&"album_entry": -8.0,
+	&"photo_saved": -13.0,
+	&"rare_discovery": -5.0,
 }
 
 var streams: Dictionary = {}
@@ -35,6 +47,7 @@ var last_cue_id: StringName = &""
 
 var _voices: Array[AudioStreamPlayer] = []
 var _next_idx: int = 0
+var _last_photo_saved_msec: int = -100000
 
 
 func _ready() -> void:
@@ -88,6 +101,7 @@ func _connect_signals() -> void:
 	Signals.map_toggled.connect(_on_map_toggled)
 	Signals.gallery_toggled.connect(_on_gallery_toggled)
 	Signals.ui_feedback_requested.connect(_on_ui_feedback_requested)
+	Signals.photo_evaluated.connect(_on_photo_evaluated)
 
 
 func _disconnect_signals() -> void:
@@ -101,6 +115,8 @@ func _disconnect_signals() -> void:
 		Signals.gallery_toggled.disconnect(_on_gallery_toggled)
 	if Signals.ui_feedback_requested.is_connected(_on_ui_feedback_requested):
 		Signals.ui_feedback_requested.disconnect(_on_ui_feedback_requested)
+	if Signals.photo_evaluated.is_connected(_on_photo_evaluated):
+		Signals.photo_evaluated.disconnect(_on_photo_evaluated)
 
 
 func _on_field_guide_toggled(_is_open: bool) -> void:
@@ -115,8 +131,19 @@ func _on_map_toggled(_is_open: bool) -> void:
 	play_cue(&"map", -7.0)
 
 
-func _on_gallery_toggled(_is_open: bool) -> void:
-	play_cue(&"tab", -8.5)
+func _on_gallery_toggled(is_open: bool) -> void:
+	if is_open:
+		play_cue(&"album_entry", float(CUE_VOLUME_DB[&"album_entry"]))
+	else:
+		play_cue(&"tab", -8.5)
+
+
+func _on_photo_evaluated(_record: Resource) -> void:
+	var now: int = Time.get_ticks_msec()
+	if now - _last_photo_saved_msec < PHOTO_SAVED_MIN_GAP_MSEC:
+		return
+	_last_photo_saved_msec = now
+	play_cue(&"photo_saved", float(CUE_VOLUME_DB[&"photo_saved"]), 0.0)
 
 
 func _on_ui_feedback_requested(cue_id: StringName) -> void:

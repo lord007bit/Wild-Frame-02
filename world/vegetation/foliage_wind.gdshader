@@ -14,7 +14,7 @@ uniform bool use_normal_tex = false;
 uniform float normal_strength : hint_range(0.0, 2.0) = 1.0;
 uniform float alpha_scissor : hint_range(0.0, 0.95) = 0.0;
 uniform float base_roughness : hint_range(0.1, 1.0) = 0.86;
-uniform float canopy_height_m : hint_range(0.5, 16.0) = 4.2;
+uniform float canopy_height_m : hint_range(0.5, 32.0) = 4.2;
 uniform float sway_flexibility : hint_range(0.0, 0.6) = 0.11;
 uniform float flutter_amp : hint_range(0.0, 0.25) = 0.045;
 

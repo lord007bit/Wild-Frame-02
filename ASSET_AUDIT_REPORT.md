@@ -147,7 +147,9 @@ All 7 game terrain & structure surface types (`PLAN.md` §6, §21.5) are now `1-
 | `footsteps_gravel_trail_mono_48k.wav` | `11.87s` | `-3.0 / -34.0 dBFS` | `1,112.4 KiB` | Converted Batch 1 `Gravel footsteps.wav` (`44.1k` Stereo -> `48k` `16-bit PCM` Mono, `-3.0 dBFS`). |
 | `footsteps_dry_leaves_litter_mono_48k.wav` | `24.00s` | `-3.0 / -33.1 dBFS` | `2,250.0 KiB` | Converted Batch 1 `footsteps-dry-leaves.wav` (`44.1k` Stereo -> `48k` `16-bit PCM` Mono, `-3.0 dBFS`). |
 
-### 4.3 First-Person Camera, Equipment & Presence Foley (`11` Mono `48000 Hz` `16-bit PCM WAV` Files in `Freesound - Sound and audio/equipment sounds/`)
+### 4.3 First-Person Camera, Equipment & Presence Foley (Stage 9: `3` of the original `11` Mono `48000 Hz` `16-bit PCM WAV` Files remain in `Freesound - Sound and audio/equipment sounds/`)
+
+> **Stage 9 update:** the author's own recordings replaced the other 8 files (see `CREDITS.md` §4.3); only `camera_command_dial_clicks_mono_48k.wav`, `paper_map_unfold_and_fold_mono_48k.wav` and `player_breath_hold_and_release_mono_48k.wav` remain on disk. The rows for removed files are kept below as history.
 
 | Godot-Ready File (`48 kHz` Mono `16-bit PCM WAV`) | Duration | Peak / RMS | Size | Adjustment / Synthesis Performed |
 | :--- | :--- | :--- | :--- | :--- |
@@ -182,7 +184,7 @@ For single-file reference, the valid Batch 1 baseline (`Fab - Quixel Megascans/`
 
 ## 6. Remaining Replacements Still Needed in Audited 4A Categories
 
-1. **4A.1 Licensing & Attribution Manifests (`attribution.csv` / `MANIFEST.csv`) — DEFERRED PER USER INSTRUCTION:**
+1. **4A.1 Licensing & Attribution Manifests (`attribution.csv` / `MANIFEST.csv`) — AUDIO COMPLETED IN STAGE 9 (see `CREDITS.md` §4); non-audio licences follow after Stage 9:**
    - Deferred ("We'll do this later - Manifests"). Not forgotten — scheduled as a mandatory pre-Stage 9 export gate in §7 below (including verifying the Sketchfab/Fab license of `3_english_oak_set_quercus_robur_updated.glb` and logging all Freesound author attributions).
 2. **4A.2 Photoreal 3D Conifers, Wetland Deciduous Trees & Extra Shrubs (Replacing the 4 Deleted Untextured `_usd.zip` Archives — Needed Before Stage 8):**
    - When re-downloading from **Poly Haven** (CC0) or **Fab / Megascans**, select the **`.gltf` (`2K`)** or **`.blend` (`2K`, with textures included)** download package — **NEVER** the Unreal Engine `_usd.zip` DynamicWind sidecar:
@@ -212,7 +214,7 @@ None of the **4B** categories below are forgotten or audited as missing errors �
 | **Stage 6** | Dynamic Weather, Time-of-Day, Fog & Acoustics | **4B — Color-Grading LUTs (`3D/2D Neutral + Film-Stock Lookup Tables`, PNG/EXR)** *(Optional in Stage 6, finalized in Stage 8)* | **LUTs (`256×16` or `1024×32` neutral strip PNGs, CC0):** Subtle natural filmic tonemap presets (Neutral Daylight, Crisp Morning Mist, Warm Golden Hour, Cool Twilight).<br>*(All **8/8 4K HDRIs** and all **14 Stereo `48 kHz` weather/time `.ogg` loops** are **100% complete**!)* | **REMIND BEFORE STAGE 6 STARTS** *(Optional LUT check only; sky & weather audio already 100% ready)* |
 | **Stage 7** | Tools, Hides, Landmarks, Quests & Exploration | **1. 4B — Architectural & Sanctuary Landmark 3D Props (`.glb`):**<br>• Ranger Outpost / Sanctuary Cabin exterior<br>• Wooden Observation Tower & Photography Hide / Blind<br>• Wetland Timber Boardwalk Modules & Footbridge<br>• Trailhead Signposts, Wayfinding Markers, Wooden Fence, Camp Bench/Table<br>**2. 4B — Equipment World-Prop Meshes (`.glb`, optional):** Tripod world mesh, Portable Pop-Up Hide tent mesh | **3D Models (`.glb` with 2K PBR maps, `1k–15k` tris + static collision shapes):** Poly Haven (`CC0`), Sketchfab (`CC0`/`CC-BY`), or Fab Standard modular wooden architecture.<br>*(Wooden plank footsteps, tripod deploy, binoculars, map unfold, and backpack zipper SFX are **100% ready**!)* | **REMIND BEFORE STAGE 7 STARTS** |
 | **Stage 8** | Photoreal Environment Art Replacement, Lighting & Optimization | **1. Remaining 4A.2 Replacements:** Textured `.glb`/`.gltf.zip` Photoreal **Conifers** (Pine/Spruce), **Wetland Deciduous Trees** (Willow/Birch/Alder), and **1–2 Extra Shrubs** (replacing the 4 deleted `_usd.zip` packs)<br>**2. Remaining 4A.3 Replacements:** CC0 2K seamless **Silver Birch Bark** (`Bark012`) & **Green Forest Moss** (`Moss001`) PBR zips<br>**3. 4B — Sparse Ambient Music & Stingers (`.ogg`) + Final Color-Grading LUTs** | **4A.2/4A.3:** Poly Haven `.gltf` (`2K`) & ambientCG `2K-PNG` (`CC0`).<br>**4B Music (`Stereo 48 kHz .ogg`, sparse piano/strings cues — dawn cue, sanctuary cabin theme, rare-species discovery stinger):** OpenGameArt / Freesound / Incompetech (`CC0` or `CC-BY`). | **REMIND BEFORE STAGE 8 STARTS** |
-| **Stage 9** | Polish, Accessibility, Save/Load, Attribution Verification & Export | **4A.1 (Deferred) — Complete `MANIFEST.csv` / `attribution.csv` & `CREDITS.md` Audit** | Every retained asset's exact source URL, author, license (`CC0`, `CC-BY 4.0`, `Fab Standard`, `MIT`, `OFL`), and verbatim credit line verified before release build (`PLAN.md` §16 Stage 9, §21.6). | **REMIND BEFORE STAGE 9 STARTS** |
+| **Stage 9** | Polish, Accessibility, Save/Load, Attribution Verification & Export | **4A.1 — `MANIFEST.csv` & `CREDITS.md` Audit** | Every retained asset's exact source URL, author, license (`CC0`, `CC-BY 4.0`, `Fab Standard`, `MIT`, `OFL`), and verbatim credit line verified before release build (`PLAN.md` §16 Stage 9, §21.6). | **Audio done in Stage 9:** five CC BY 4.0 recordings carry verbatim credit lines, all other Freesound audio is CC0, the rest is author-original, and there is no Xeno-canto material (`CREDITS.md` §4). Non-audio licences (Stage 9 trees and any outstanding models) are collected after Stage 9. |
 
 ---
 

@@ -1,227 +1,264 @@
 class_name FrontendSettingsPanel
-extends VBoxContainer
-## Settings sheet shared by the main menu and the pause menu. Every row is generated
-## from `GameSettings.OPTIONS` and writes through `GameSettings.set_value`, which
-## applies immediately (audio buses, look, FOV, display, quality) and persists to disk.
+extends Control
+## Settings: a full-screen field-journal page (Stage 9, option B), shared by the main
+## menu and the pause menu. Dark fern paper, a "Field kit preferences" heading, the five
+## categories down the left (the open one in gold with a gold bar), a vertical rule, and
+## the open category's rows on the right. Every row is generated from
+## `GameSettings.OPTIONS` and applies + persists immediately. A note under the rows
+## explains the focused option. Keys: ↑ ↓ select, ← → adjust, Q / E switch category,
+## Esc closes. Emits `closed`.
 
 signal closed
 
+## One-line field notes for the focused option (what it actually changes).
+const HINTS: Dictionary = {
+	"master_volume": "Overall loudness of the reserve, the menus and the score.",
+	"music_volume": "The cabin theme on the menus and the dawn and rare-sighting cues in the field.",
+	"ambient_volume": "Wind, water, rain, birdsong beds and the camp hearth.",
+	"wildlife_volume": "Calls, alarms, footsteps and wingbeats of the animals around you.",
+	"sfx_volume": "Footsteps, camera handling, shutter, field kit and interface sounds.",
+	"mute_in_background": "Silences the game while another window has focus.",
+	"window_mode": "Borderless covers the screen without changing its mode; Fullscreen takes it exclusively.",
+	"resolution_scale": "Renders the 3D world at a lower resolution for speed. Text and the HUD stay sharp.",
+	"vsync": "Locks frames to the display refresh to stop tearing.",
+	"frame_limit": "Caps the frame rate to save power and heat.",
+	"brightness": "Scales the exposure of the day-night light.",
+	"quality": "Shadow distance, ambient occlusion, indirect light, bloom and MSAA together.",
+	"anti_aliasing": "Smooths edges on top of the quality preset. TAA is softest and steadiest on foliage.",
+	"ambient_occlusion": "Contact shadows under trees, rocks and animals (Medium quality and up).",
+	"bloom": "Soft glow around the sun and bright highlights.",
+	"volumetric_fog": "Light shafts through dawn mist and rain.",
+	"color_grading": "The calibrated film looks for dawn, golden hour, mist and twilight.",
+	"look_sensitivity": "How far the view turns for each movement of the mouse.",
+	"viewfinder_sensitivity": "Look speed while the camera or binoculars are raised, for fine framing.",
+	"invert_y": "Moving the mouse forward looks down.",
+	"field_of_view": "Your natural view on foot. Lenses set their own angle of view.",
+	"head_bob": "The gentle rise and fall of walking.",
+	"stamina": "Sprinting tires you and breath holds run out. Turn off for an unhurried walk.",
+	"reduced_motion": "Removes head bob, landing dips, lens sway and menu animation.",
+	"handheld_sway": "How much the long lens drifts with your breathing. A tripod always holds it still.",
+	"shutter_flash": "The brief blackout of the mirror when the shutter fires.",
+	"film_grain": "The photographic grain over the menus and loading screens.",
+}
+
 var _rows: Dictionary = {}
+var _cat_buttons: Dictionary = {}
+var _cat_boxes: Dictionary = {}
+var _current_cat: String = ""
+var _cat_title: Label
+var _hint: Label
 
 
 func _ready() -> void:
-	add_theme_constant_override(&"separation", 4)
-	_build()
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	var bg := ColorRect.new()
+	bg.color = FrontendStyle.FOREST
+	add_child(FrontendStyle.full_rect(bg))
+	add_child(FrontendStyle.plate(FrontendStyle.art("loading_paper.jpg")))
+	add_child(FrontendStyle.grain_overlay(0.4, 0.035))
+	_build_header()
+	_build_categories()
+	_build_rows()
+	_build_footer()
+	show_category(str(GameSettings.CATEGORIES[0][0]))
 
 
-func _build() -> void:
-	add_child(FrontendStyle.eyebrow("Settings"))
-	var head: Label = FrontendStyle.label("Camera & field kit", FrontendStyle.FONT_DISPLAY, 34, FrontendStyle.PAPER)
+func _build_header() -> void:
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override(&"separation", 20)
+	head.anchor_left = 0.08
+	head.anchor_top = 0.08
+	head.anchor_right = 0.9
+	head.anchor_bottom = 0.08
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(head)
-	add_child(_spacer(12))
-	var groups: Array[Array] = [
-		["Sound", ["master_volume", "music_volume", "ambient_volume", "sfx_volume"]],
-		["Handling", ["look_sensitivity", "field_of_view", "head_bob", "reduced_motion"]],
-		["Display", ["window_mode", "vsync", "quality"]],
-	]
-	for group: Array in groups:
-		add_child(_group_header(str(group[0])))
-		for key_v: Variant in group[1] as Array:
-			add_child(_build_row(GameSettings.find_option(str(key_v))))
-		add_child(_spacer(8))
+	head.add_child(FrontendStyle.logo(64.0))
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override(&"separation", 2)
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(FrontendStyle.label("SETTINGS", FrontendStyle.FONT_UI_MEDIUM, 14, FrontendStyle.BRASS, 3))
+	col.add_child(FrontendStyle.label("Field kit preferences", FrontendStyle.FONT_DISPLAY, 46, FrontendStyle.PAPER))
+	head.add_child(col)
+
+
+func _build_categories() -> void:
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override(&"separation", 6)
+	col.anchor_left = 0.08
+	col.anchor_top = 0.27
+	col.anchor_right = 0.27
+	col.anchor_bottom = 0.85
+	add_child(col)
+	for cat: Array in GameSettings.CATEGORIES:
+		var id: String = str(cat[0])
+		var b := Button.new()
+		b.text = str(cat[1])
+		b.flat = true
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.focus_mode = Control.FOCUS_NONE
+		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		b.custom_minimum_size = Vector2(0, 52)
+		b.add_theme_font_override(&"font", FrontendStyle.font(FrontendStyle.FONT_DISPLAY))
+		b.add_theme_font_size_override(&"font_size", 26)
+		b.add_theme_color_override(&"font_hover_color", FrontendStyle.BRASS)
+		for st: StringName in [&"normal", &"hover", &"pressed", &"focus", &"hover_pressed"]:
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = Color.TRANSPARENT
+			sb.content_margin_left = 20
+			b.add_theme_stylebox_override(st, sb)
+		b.pressed.connect(func() -> void:
+			FrontendStyle.cue(&"tab")
+			show_category(id)
+			focus_first()
+		)
+		col.add_child(b)
+		_cat_buttons[id] = b
+	var rule := ColorRect.new()
+	rule.color = FrontendStyle.RULE
+	rule.anchor_left = 0.285
+	rule.anchor_right = 0.285
+	rule.anchor_top = 0.27
+	rule.anchor_bottom = 0.84
+	rule.offset_right = 1.0
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(rule)
+
+
+func _build_rows() -> void:
+	var area := VBoxContainer.new()
+	area.add_theme_constant_override(&"separation", 10)
+	area.anchor_left = 0.32
+	area.anchor_right = 0.9
+	area.anchor_top = 0.27
+	area.anchor_bottom = 0.84
+	add_child(area)
+	_cat_title = FrontendStyle.label("", FrontendStyle.FONT_UI_MEDIUM, 13, FrontendStyle.PAPER_DIM, 3)
+	area.add_child(_cat_title)
+	var stack := Control.new()
+	stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	area.add_child(stack)
+	for cat: Array in GameSettings.CATEGORIES:
+		var id: String = str(cat[0])
+		var box := VBoxContainer.new()
+		box.add_theme_constant_override(&"separation", 0)
+		box.visible = false
+		stack.add_child(FrontendStyle.full_rect(box))
+		_cat_boxes[id] = box
+		for opt: Dictionary in GameSettings.options_in(id):
+			var row: FrontendSettingsRow = FrontendSettingsRow.create(opt)
+			row.focused.connect(_on_row_focused)
+			box.add_child(row)
+			_rows[str(opt["key"])] = row
+	_hint = FrontendStyle.label("", FrontendStyle.FONT_BODY_ITALIC, 16, FrontendStyle.PAPER_DIM)
+	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hint.custom_minimum_size = Vector2(0, 48)
+	area.add_child(_hint)
+
+
+func _build_footer() -> void:
 	var foot := HBoxContainer.new()
-	foot.add_theme_constant_override(&"separation", 12)
+	foot.add_theme_constant_override(&"separation", 24)
+	foot.anchor_left = 0.08
+	foot.anchor_right = 0.9
+	foot.anchor_top = 1.0
+	foot.anchor_bottom = 1.0
+	foot.offset_top = -84
+	foot.offset_bottom = -44
+	add_child(foot)
+	for pair: Array in [["↑ ↓", "Select"], ["← →", "Adjust"], ["Q  E", "Category"], ["Esc", "Back"]]:
+		var kh: HBoxContainer = FrontendStyle.key_hint(str(pair[0]), str(pair[1]))
+		kh.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		foot.add_child(kh)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	foot.add_child(spacer)
 	var reset_btn: Button = FrontendStyle.action_button("Restore defaults")
+	reset_btn.focus_mode = Control.FOCUS_NONE
 	reset_btn.pressed.connect(_on_reset)
 	foot.add_child(reset_btn)
 	var done_btn: Button = FrontendStyle.action_button("Done", &"primary")
-	done_btn.pressed.connect(func() -> void: closed.emit())
+	done_btn.focus_mode = Control.FOCUS_NONE
+	done_btn.pressed.connect(close)
 	foot.add_child(done_btn)
-	add_child(_spacer(8))
-	add_child(foot)
+
+
+func show_category(id: String) -> void:
+	_current_cat = id
+	for cat: Array in GameSettings.CATEGORIES:
+		var cid: String = str(cat[0])
+		var on: bool = cid == id
+		(_cat_boxes[cid] as Control).visible = on
+		var b: Button = _cat_buttons[cid] as Button
+		b.add_theme_color_override(&"font_color", FrontendStyle.BRASS if on else FrontendStyle.PAPER_DIM)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color.TRANSPARENT
+		sb.content_margin_left = 20
+		sb.border_width_left = 3 if on else 0
+		sb.border_color = FrontendStyle.BRASS
+		b.add_theme_stylebox_override(&"normal", sb)
+		if on:
+			_cat_title.text = str(cat[1]).to_upper()
+	_hint.text = ""
+
+
+func current_category() -> String:
+	return _current_cat
 
 
 func focus_first() -> void:
-	for key_v: Variant in _rows.keys():
-		var ctrl: Control = (_rows[key_v] as Dictionary)["control"] as Control
-		ctrl.grab_focus()
+	var box: Control = _cat_boxes.get(_current_cat) as Control
+	if box != null and box.get_child_count() > 0:
+		(box.get_child(0) as Control).grab_focus()
+
+
+func _on_row_focused(key: String) -> void:
+	_hint.text = str(HINTS.get(key, ""))
+
+
+func _cycle_category(dir: int) -> void:
+	var ids: Array[String] = []
+	for cat: Array in GameSettings.CATEGORIES:
+		ids.append(str(cat[0]))
+	var i: int = maxi(ids.find(_current_cat), 0)
+	show_category(ids[posmod(i + dir, ids.size())])
+	FrontendStyle.cue(&"tab")
+	focus_first()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not is_visible_in_tree():
 		return
+	if event.is_action_pressed(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+		close()
+	elif event is InputEventKey and event.is_pressed() and not event.is_echo():
+		var k: Key = (event as InputEventKey).keycode
+		if k == KEY_Q or k == KEY_E:
+			get_viewport().set_input_as_handled()
+			_cycle_category(-1 if k == KEY_Q else 1)
 
 
-func _group_header(text: String) -> VBoxContainer:
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override(&"separation", 4)
-	vb.add_child(FrontendStyle.label(text, FrontendStyle.FONT_BODY_ITALIC, 15, FrontendStyle.BRASS))
-	vb.add_child(FrontendStyle.hrule())
-	return vb
-
-
-func _build_row(opt: Dictionary) -> HBoxContainer:
-	var key: String = str(opt["key"])
-	var row := HBoxContainer.new()
-	row.custom_minimum_size = Vector2(0, 36)
-	row.add_theme_constant_override(&"separation", 16)
-	var name_l: Label = FrontendStyle.label(str(opt["label"]), FrontendStyle.FONT_UI, 14, FrontendStyle.PAPER)
-	name_l.custom_minimum_size = Vector2(176, 0)
-	name_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(name_l)
-	var value_l: Label = FrontendStyle.label("", FrontendStyle.FONT_MONO, 12, FrontendStyle.PAPER_DIM)
-	value_l.custom_minimum_size = Vector2(72, 0)
-	value_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	value_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var ctrl: Control
-	match str(opt["type"]):
-		"slider":
-			ctrl = _make_slider(opt)
-		"toggle":
-			ctrl = _make_toggle(key)
-		_:
-			ctrl = _make_choice(opt)
-	ctrl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ctrl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(ctrl)
-	row.add_child(value_l)
-	_rows[key] = {"control": ctrl, "value": value_l, "opt": opt}
-	_refresh_row(key)
-	return row
-
-
-func _make_slider(opt: Dictionary) -> HSlider:
-	var key: String = str(opt["key"])
-	var s := HSlider.new()
-	s.min_value = float(opt["min"])
-	s.max_value = float(opt["max"])
-	s.step = float(opt["step"])
-	s.focus_mode = Control.FOCUS_ALL
-	s.custom_minimum_size = Vector2(160, 20)
-	var track: StyleBoxFlat = FrontendStyle.flat_box(Color(FrontendStyle.PAPER, 0.16), Color.TRANSPARENT, 0, 1)
-	track.content_margin_top = 1
-	track.content_margin_bottom = 1
-	s.add_theme_stylebox_override(&"slider", track)
-	var fill: StyleBoxFlat = FrontendStyle.flat_box(FrontendStyle.BRASS, Color.TRANSPARENT, 0, 1)
-	fill.content_margin_top = 1
-	fill.content_margin_bottom = 1
-	s.add_theme_stylebox_override(&"grabber_area", fill)
-	s.add_theme_stylebox_override(&"grabber_area_highlight", fill)
-	s.add_theme_icon_override(&"grabber", _dot_texture(12, FrontendStyle.PAPER))
-	s.add_theme_icon_override(&"grabber_highlight", _dot_texture(14, FrontendStyle.BRASS))
-	s.add_theme_stylebox_override(&"focus", FrontendStyle.empty_box())
-	s.value_changed.connect(func(v: float) -> void:
-		GameSettings.set_value(key, v)
-		_refresh_row(key)
-	)
-	s.drag_ended.connect(func(_changed: bool) -> void: FrontendStyle.cue(&"tick"))
-	return s
-
-
-func _make_toggle(key: String) -> Button:
-	var b := Button.new()
-	b.toggle_mode = true
-	b.focus_mode = Control.FOCUS_ALL
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	b.add_theme_font_override(&"font", FrontendStyle.font(FrontendStyle.FONT_UI_MEDIUM))
-	b.add_theme_font_size_override(&"font_size", 13)
-	for st: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]:
-		b.add_theme_stylebox_override(st, FrontendStyle.empty_box())
-	b.add_theme_stylebox_override(&"focus", FrontendStyle.flat_box(Color.TRANSPARENT, FrontendStyle.BRASS_DIM, 1, 2))
-	b.toggled.connect(func(on: bool) -> void:
-		GameSettings.set_value(key, on)
-		FrontendStyle.cue(&"tick")
-		_refresh_row(key)
-	)
-	return b
-
-
-func _make_choice(opt: Dictionary) -> HBoxContainer:
-	var key: String = str(opt["key"])
-	var hb := HBoxContainer.new()
-	hb.add_theme_constant_override(&"separation", 4)
-	var choices: Array = opt["choices"] as Array
-	for i: int in range(choices.size()):
-		var b := Button.new()
-		b.text = str(choices[i])
-		b.toggle_mode = true
-		b.focus_mode = Control.FOCUS_ALL
-		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		b.add_theme_font_override(&"font", FrontendStyle.font(FrontendStyle.FONT_UI))
-		b.add_theme_font_size_override(&"font_size", 12)
-		var off: StyleBoxFlat = FrontendStyle.flat_box(Color.TRANSPARENT, Color(FrontendStyle.PAPER, 0.16), 1, 2)
-		var on_sb: StyleBoxFlat = FrontendStyle.flat_box(Color(FrontendStyle.BRASS, 0.16), FrontendStyle.BRASS, 1, 2)
-		for sb: StyleBoxFlat in [off, on_sb]:
-			sb.content_margin_left = 12
-			sb.content_margin_right = 12
-			sb.content_margin_top = 4
-			sb.content_margin_bottom = 4
-		b.add_theme_stylebox_override(&"normal", off)
-		b.add_theme_stylebox_override(&"hover", FrontendStyle.flat_box(Color(FrontendStyle.PAPER, 0.06), Color(FrontendStyle.PAPER, 0.3), 1, 2))
-		b.add_theme_stylebox_override(&"pressed", on_sb)
-		b.add_theme_stylebox_override(&"hover_pressed", on_sb)
-		b.add_theme_stylebox_override(&"focus", FrontendStyle.flat_box(Color.TRANSPARENT, FrontendStyle.BRASS_DIM, 1, 2))
-		b.add_theme_color_override(&"font_color", FrontendStyle.PAPER_DIM)
-		b.add_theme_color_override(&"font_pressed_color", FrontendStyle.PAPER)
-		b.add_theme_color_override(&"font_hover_pressed_color", FrontendStyle.PAPER)
-		b.pressed.connect(func() -> void:
-			GameSettings.set_value(key, i)
-			FrontendStyle.cue(&"tick")
-			_refresh_row(key)
-		)
-		hb.add_child(b)
-	return hb
-
-
-func _refresh_row(key: String) -> void:
-	var row: Dictionary = _rows.get(key, {}) as Dictionary
-	if row.is_empty():
-		return
-	var v: Variant = GameSettings.get_value(key)
-	var opt: Dictionary = row["opt"] as Dictionary
-	var value_l: Label = row["value"] as Label
-	var ctrl: Control = row["control"] as Control
-	match str(opt["type"]):
-		"slider":
-			(ctrl as HSlider).set_value_no_signal(float(v))
-			value_l.text = format_value(key, float(v))
-		"toggle":
-			(ctrl as Button).set_pressed_no_signal(bool(v))
-			(ctrl as Button).text = "On" if bool(v) else "Off"
-			(ctrl as Button).add_theme_color_override(&"font_color", FrontendStyle.BRASS if bool(v) else FrontendStyle.PAPER_DIM)
-			(ctrl as Button).add_theme_color_override(&"font_pressed_color", FrontendStyle.BRASS)
-			(ctrl as Button).add_theme_color_override(&"font_hover_pressed_color", FrontendStyle.BRASS)
-			value_l.text = ""
-		_:
-			var idx: int = int(v)
-			for i: int in range(ctrl.get_child_count()):
-				(ctrl.get_child(i) as Button).set_pressed_no_signal(i == idx)
-			value_l.text = ""
-
-
-static func format_value(key: String, v: float) -> String:
-	if key == "field_of_view":
-		return "%d°" % roundi(v)
-	if key == "look_sensitivity":
-		return "%.2f×" % v
-	return "%d%%" % roundi(v * 100.0)
+func close() -> void:
+	GameSettings.flush_pending_save()
+	FrontendStyle.cue(&"page")
+	closed.emit()
 
 
 func _on_reset() -> void:
 	GameSettings.reset_to_defaults()
-	for key_v: Variant in _rows.keys():
-		_refresh_row(str(key_v))
+	for row_v: Variant in _rows.values():
+		(row_v as FrontendSettingsRow).refresh()
+	FrontendStyle.cue(&"tab")
 
 
-func _spacer(h: int) -> Control:
-	var c := Control.new()
-	c.custom_minimum_size = Vector2(0, h)
-	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return c
-
-
-static func _dot_texture(diameter: int, color: Color) -> ImageTexture:
-	var img := Image.create(diameter, diameter, false, Image.FORMAT_RGBA8)
-	var r: float = diameter * 0.5
-	for y: int in range(diameter):
-		for x: int in range(diameter):
-			var d: float = Vector2(x + 0.5 - r, y + 0.5 - r).length()
-			img.set_pixel(x, y, Color(color, clampf(r - d, 0.0, 1.0)))
-	return ImageTexture.create_from_image(img)
+static func format_value(key: String, v: float) -> String:
+	match key:
+		"field_of_view":
+			return "%d°" % roundi(v)
+		"look_sensitivity", "viewfinder_sensitivity":
+			return "%.2f×" % v
+	return "%d%%" % roundi(v * 100.0)
