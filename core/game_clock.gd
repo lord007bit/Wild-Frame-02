@@ -24,6 +24,8 @@ const ALL_WEATHERS: Array[StringName] = [
 ]
 
 var hour_24: float = 6.5
+## Stage 8: expedition day counter (increments each time the clock wraps past midnight).
+var day_index: int = 1
 var game_minutes_per_real_second: float = 1.0
 var paused: bool = false
 var wind_direction_xz: Vector2 = Vector2(0.948683, 0.316228)
@@ -50,8 +52,17 @@ func set_time_hours(new_hour_24: float) -> void:
 
 
 func advance_hours(delta_hours: float) -> void:
+	if delta_hours > 0.0:
+		day_index += int(floorf((hour_24 + delta_hours) / 24.0))
 	hour_24 = fposmod(hour_24 + delta_hours, 24.0)
 	_check_phase_transition()
+
+
+## Stage 8: start a fresh expedition (Day 1, 06:30, calm clear weather).
+func reset_for_new_expedition() -> void:
+	day_index = 1
+	set_time_hours(6.5)
+	set_weather(WEATHER_CLEAR, 0.0)
 
 
 func get_phase() -> StringName:

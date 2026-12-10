@@ -215,6 +215,12 @@ func _add_unique_string(arr: Array, value: String) -> void:
 		arr.append(value)
 
 
+## Stage 8: free-form journal entries (secrets found, rare individuals photographed).
+## `subject` fills the log's second column (species id or a place name).
+func record_journal_note(kind: String, subject: String, detail: String, hour_24: float) -> void:
+	_append_log_entry(kind, StringName(subject.to_lower().replace(" ", "_")), detail, hour_24)
+
+
 func _append_log_entry(kind: String, species_id: StringName, detail: String, hour_24: float) -> void:
 	var hh: int = clampi(int(floor(hour_24)), 0, 23)
 	var mm: int = clampi(int(floor((hour_24 - float(hh)) * 60.0)), 0, 59)

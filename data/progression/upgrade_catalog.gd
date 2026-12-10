@@ -21,10 +21,19 @@ const ORDERED_ITEM_IDS: Array[StringName] = [
 	&"stab_gimbal_head",
 	&"tool_roe_call",
 	&"tool_predator_squeaker",
+	&"tool_woodland_whistle",
 	&"tool_portable_blind",
+	&"fieldcraft_scent_cover",
+	&"fieldcraft_ghillie_suit",
+	&"fieldcraft_thermal_monocular",
 	&"guide_tier_1",
 	&"guide_tier_2",
+	&"guide_tier_3",
 ]
+
+## Stage 8 fieldcraft tier: passive gear, always worn once owned (no equip slot).
+const CATEGORY_FIELDCRAFT: StringName = &"fieldcraft"
+const DEFAULT_BINOCULAR_ID_RANGE_M: float = 180.0
 
 const ITEMS: Dictionary = {
 	&"body_harrier_m1": {
@@ -101,6 +110,39 @@ const ITEMS: Dictionary = {
 		"min_reputation": 50,
 		"description": "Deployable spring-steel hide [P] cutting visual silhouette by 90% when stationed inside.",
 	},
+	&"tool_woodland_whistle": {
+		"name": "Boxwood Songbird Whistle",
+		"category": &"call",
+		"target_group": &"woodland_small",
+		"radius_m": 46.0,
+		"cost_credits": 180,
+		"min_reputation": 60,
+		"description": "Soft contact trill [K] that draws Robins, Red Squirrels and Woodpeckers down to a nearby perch.",
+	},
+	&"fieldcraft_scent_cover": {
+		"name": "Earth & Pine Scent Cover",
+		"category": &"fieldcraft",
+		"scent_mult": 0.55,
+		"cost_credits": 190,
+		"min_reputation": 70,
+		"description": "Worn · Passive. Masks human scent: animals downwind detect you at 55% of their usual scent range.",
+	},
+	&"fieldcraft_ghillie_suit": {
+		"name": "Leaf-Cut Ghillie Suit",
+		"category": &"fieldcraft",
+		"sight_mult": 0.8,
+		"cost_credits": 340,
+		"min_reputation": 160,
+		"description": "Worn · Passive. Breaks up your outline: wildlife sight range against you drops to 80%.",
+	},
+	&"fieldcraft_thermal_monocular": {
+		"name": "Thermal Spotting Monocular",
+		"category": &"fieldcraft",
+		"binocular_id_range_m": 290.0,
+		"cost_credits": 420,
+		"min_reputation": 240,
+		"description": "Worn · Passive. Binocular species ID reaches 290 m (from 180 m), day or night.",
+	},
 	&"guide_tier_1": {
 		"name": "Naturalist Field Notebook",
 		"category": &"guide_tier",
@@ -115,6 +157,14 @@ const ITEMS: Dictionary = {
 		"min_reputation": 40,
 		"description": "Adds detailed track-aging bearing notes and circadian peak habitat annotations.",
 	},
+	&"guide_tier_3": {
+		"name": "Senior Ranger Radio Network",
+		"category": &"guide_tier",
+		"rare_hints": true,
+		"cost_credits": 380,
+		"min_reputation": 300,
+		"description": "Rangers radio in rare-individual sightings (while this tier is active), including the place to look.",
+	},
 }
 
 const RANK_THRESHOLDS: Array[Dictionary] = [
@@ -123,6 +173,7 @@ const RANK_THRESHOLDS: Array[Dictionary] = [
 	{"min_rep": 140, "title": "Sanctuary Tracker"},
 	{"min_rep": 280, "title": "Senior Wildlife Photographer"},
 	{"min_rep": 480, "title": "Master Conservationist"},
+	{"min_rep": 800, "title": "Fellow of the Reserve"},
 ]
 
 
@@ -140,3 +191,25 @@ static func compute_rank_title(reputation: int) -> String:
 		if reputation >= int(entry["min_rep"]):
 			best_title = str(entry["title"])
 	return best_title
+
+
+## Stage 8: passive modifiers from owned fieldcraft + the *active* guide tier (pure).
+## Multipliers stack multiplicatively; ranges take the best owned value.
+static func compute_field_modifiers(owned_ids: Array[StringName], active_guide: StringName) -> Dictionary:
+	var sight: float = 1.0
+	var scent: float = 1.0
+	var bino: float = DEFAULT_BINOCULAR_ID_RANGE_M
+	for item_id: StringName in owned_ids:
+		var def: Dictionary = get_item(item_id)
+		if def.get("category", &"") != CATEGORY_FIELDCRAFT:
+			continue
+		sight *= float(def.get("sight_mult", 1.0))
+		scent *= float(def.get("scent_mult", 1.0))
+		bino = maxf(bino, float(def.get("binocular_id_range_m", bino)))
+	var hints: bool = owned_ids.has(active_guide) and bool(get_item(active_guide).get("rare_hints", false))
+	return {
+		"sight_mult": sight,
+		"scent_mult": scent,
+		"binocular_id_range_m": bino,
+		"rare_hints": hints,
+	}

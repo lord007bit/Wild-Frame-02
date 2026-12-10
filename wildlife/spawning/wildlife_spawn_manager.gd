@@ -25,6 +25,8 @@ var _observer_speed_mps: float = 0.0
 var _observer_valid: bool = false
 var _binoculars_active: bool = false
 var _binoculars_hold_sec: float = 0.0
+## Stage 8: binocular species-ID reach (thermal monocular raises it to 290 m).
+var binocular_id_range_m: float = 180.0
 var _portable_blind_active: bool = false
 var _portable_blind_pos: Vector3 = Vector3.ZERO
 var _vehicle_hide_active: bool = false
@@ -281,7 +283,7 @@ func _evaluate_binocular_identification(delta: float) -> void:
 			continue
 		var to_c := Vector2(c.global_position.x - _observer_pos.x, c.global_position.z - _observer_pos.z)
 		var d: float = to_c.length()
-		if d > 4.0 and d < 180.0 and look_xz.dot(to_c / d) > 0.985:
+		if d > 4.0 and d < binocular_id_range_m and look_xz.dot(to_c / d) > 0.985:
 			_binoculars_hold_sec += delta
 			if _binoculars_hold_sec >= 0.45:
 				_binoculars_hold_sec = 0.0
@@ -299,6 +301,7 @@ func _connect_signals() -> void:
 	Signals.vehicle_hide_changed.connect(_on_vehicle_hide_changed)
 	Signals.spotting_scope_used.connect(_on_spotting_scope_used)
 	Signals.wildlife_call_used.connect(_on_wildlife_call_used)
+	Signals.field_modifiers_changed.connect(_on_field_modifiers_changed)
 
 
 func _disconnect_signals() -> void:
@@ -318,6 +321,9 @@ func _disconnect_signals() -> void:
 		Signals.spotting_scope_used.disconnect(_on_spotting_scope_used)
 	if Signals.wildlife_call_used.is_connected(_on_wildlife_call_used):
 		Signals.wildlife_call_used.disconnect(_on_wildlife_call_used)
+	if Signals.field_modifiers_changed.is_connected(_on_field_modifiers_changed):
+		Signals.field_modifiers_changed.disconnect(_on_field_modifiers_changed)
+	WildlifePerception.reset_observer_modifiers()
 
 
 func _on_player_heading_changed(yaw_deg: float, world_pos: Vector3) -> void:
@@ -398,7 +404,24 @@ func _on_wildlife_call_used(
 			matches = sp_id in [&"roe_deer", &"red_deer", &"eurasian_moose"]
 		elif target_group == &"predator":
 			matches = sp_id in [&"red_fox", &"eurasian_lynx"]
+		elif target_group == &"woodland_small":
+			matches = sp_id in [&"european_robin", &"red_squirrel", &"great_spotted_woodpecker"]
 		else:
 			matches = (sp_id == target_group)
 		if matches:
 			c.receive_lure_call(world_pos, is_overused)
+
+
+## Stage 8: passive fieldcraft (scent cover, ghillie suit, thermal monocular).
+func _on_field_modifiers_changed(modifiers: Dictionary) -> void:
+	binocular_id_range_m = float(modifiers.get("binocular_id_range_m", 180.0))
+	WildlifePerception.observer_sight_mult = clampf(float(modifiers.get("sight_mult", 1.0)), 0.2, 1.0)
+	WildlifePerception.observer_scent_mult = clampf(float(modifiers.get("scent_mult", 1.0)), 0.2, 1.0)
+
+
+## Stage 8: remove specific (non-streamed) creatures, e.g. a finished rare encounter.
+func despawn_creatures(creatures: Array[Creature]) -> void:
+	for c: Creature in creatures:
+		if is_instance_valid(c):
+			active_creatures.erase(c)
+			c.queue_free()
