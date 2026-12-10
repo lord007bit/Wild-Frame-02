@@ -23,6 +23,7 @@ var is_built: bool = false
 
 func _ready() -> void:
 	Signals.player_heading_changed.connect(_on_player_heading_changed)
+	Signals.settings_changed.connect(_on_settings_changed)
 	if auto_build_on_ready and not is_built:
 		build_world()
 
@@ -30,6 +31,8 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if Signals.player_heading_changed.is_connected(_on_player_heading_changed):
 		Signals.player_heading_changed.disconnect(_on_player_heading_changed)
+	if Signals.settings_changed.is_connected(_on_settings_changed):
+		Signals.settings_changed.disconnect(_on_settings_changed)
 
 
 func build_world() -> void:
@@ -126,6 +129,7 @@ func _setup_lighting_and_atmosphere() -> void:
 	world_env.name = "ReserveEnvironment"
 	world_env.environment = env
 	add_child(world_env)
+	apply_quality_flags(int(AppConfig.quality_preset))
 
 
 func _apply_stage7_post_stack(env: Environment) -> void:
@@ -147,6 +151,27 @@ func _apply_stage7_post_stack(env: Environment) -> void:
 	env.glow_bloom = 0.04
 	env.glow_hdr_threshold = 1.15
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
+
+
+## Stage 8: render-quality preset from Settings (Low trims the post stack and shadows).
+func apply_quality_flags(preset: int) -> void:
+	var env: Environment = world_env.environment if world_env != null else null
+	var rich: bool = not AppConfig.headless_mode
+	if env != null:
+		env.ssao_enabled = rich and preset >= 1
+		env.ssil_enabled = rich and preset >= 2
+		env.glow_enabled = rich and preset >= 1
+		env.sdfgi_enabled = false
+	if sun_light != null:
+		sun_light.shadow_enabled = preset >= 1 or AppConfig.headless_mode
+		var shadow_m: Array[float] = [140.0, 200.0, 260.0, 420.0]
+		sun_light.directional_shadow_max_distance = shadow_m[clampi(preset, 0, 3)]
+	if is_inside_tree():
+		get_viewport().msaa_3d = Viewport.MSAA_4X if preset >= 3 else (Viewport.MSAA_2X if preset == 2 else Viewport.MSAA_DISABLED)
+
+
+func _on_settings_changed(_snapshot: Dictionary) -> void:
+	apply_quality_flags(int(AppConfig.quality_preset))
 
 
 func _setup_distant_horizon_ring() -> void:
