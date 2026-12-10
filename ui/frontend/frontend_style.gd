@@ -39,12 +39,12 @@ const LOGO_ASPECT: float = 240.0 / 280.0
 const LOGO_COMPACT_BELOW_PX: float = 72.0
 const SHADER_DIR: String = "res://ui/frontend/shaders/"
 const LOADING_PLATES: Array[Dictionary] = [
-	{"file": "loading/roe_deer.jpg", "species": "Roe deer", "latin": "Capreolus capreolus", "exif": "600 mm  ·  f/5.6  ·  1/800 s  ·  ISO 1600"},
-	{"file": "loading/kingfisher.jpg", "species": "Common kingfisher", "latin": "Alcedo atthis", "exif": "500 mm  ·  f/4  ·  1/3200 s  ·  ISO 800"},
-	{"file": "loading/eagle_owl.jpg", "species": "Eurasian eagle-owl", "latin": "Bubo bubo", "exif": "400 mm  ·  f/2.8  ·  1/250 s  ·  ISO 6400"},
-	{"file": "loading/red_squirrel.jpg", "species": "Red squirrel", "latin": "Sciurus vulgaris", "exif": "300 mm  ·  f/4  ·  1/1000 s  ·  ISO 1250"},
-	{"file": "loading/lynx.jpg", "species": "Eurasian lynx", "latin": "Lynx lynx", "exif": "600 mm  ·  f/4  ·  1/500 s  ·  ISO 3200"},
-	{"file": "loading/otter.jpg", "species": "Eurasian otter", "latin": "Lutra lutra", "exif": "400 mm  ·  f/5.6  ·  1/1600 s  ·  ISO 1000"},
+	{"file": "loading/roe_deer.jpg", "species": "Roe deer", "latin": "Capreolus capreolus", "exif": "600mm  ·  f/5.6  ·  1/800s  ·  ISO 1600"},
+	{"file": "loading/kingfisher.jpg", "species": "Common kingfisher", "latin": "Alcedo atthis", "exif": "500mm  ·  f/4  ·  1/3200s  ·  ISO 800"},
+	{"file": "loading/eagle_owl.jpg", "species": "Eurasian eagle-owl", "latin": "Bubo bubo", "exif": "400mm  ·  f/2.8  ·  1/250s  ·  ISO 6400"},
+	{"file": "loading/red_squirrel.jpg", "species": "Red squirrel", "latin": "Sciurus vulgaris", "exif": "300mm  ·  f/4  ·  1/1000s  ·  ISO 1250"},
+	{"file": "loading/lynx.jpg", "species": "Eurasian lynx", "latin": "Lynx lynx", "exif": "600mm  ·  f/4  ·  1/500s  ·  ISO 3200"},
+	{"file": "loading/otter.jpg", "species": "Eurasian otter", "latin": "Lutra lutra", "exif": "400mm  ·  f/5.6  ·  1/1600s  ·  ISO 1000"},
 ]
 
 static var _font_cache: Dictionary = {}

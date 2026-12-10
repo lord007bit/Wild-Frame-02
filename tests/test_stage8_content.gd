@@ -239,6 +239,15 @@ func _test_frontend_screens(runner: SceneTree) -> void:
 	runner.assert_approx(crop.size.x / crop.size.y, 2.0, 0.001, "Film-strip frames centre-crop without stretching")
 	var route: PackedVector2Array = IntermissionScreen.route_polyline(0.3)
 	runner.assert_true(route.size() > 10 and route[0].x < route[route.size() - 1].x, "Intermission route runs left to right")
+	runner.assert_eq(loading._strip_textures.size(), LoadingScreen.STRIP_FRAMES, "Loading film strip fills all twelve frames")
+	var inter := IntermissionScreen.new()
+	host.add_child(inter)
+	inter.start({"from_name": "Central Ranger Camp", "to_name": "Heron Marsh", "distance_km": 2.4, "minutes": 18, "start_hour": 6.5})
+	await runner.process_frame
+	runner.assert_true(inter._footer.text.begins_with("EN ROUTE TO HERON MARSH"), "Intermission footer names the real destination")
+	runner.assert_true(not inter._footer.text.contains("NEXT RESERVE"), "Intermission never claims a reserve change")
+	runner.assert_true(inter._trip_label.text.contains("CENTRAL RANGER CAMP"), "Intermission trip line shows the route")
+	inter.queue_free()
 	var covered: Array[bool] = [false]
 	SceneDirector.play_intermission({"to_name": "Test"}, func() -> void: covered[0] = true)
 	runner.assert_true(covered[0], "Headless intermission swaps the world immediately")
