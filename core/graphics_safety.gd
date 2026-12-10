@@ -159,10 +159,18 @@ func intercept_map_load() -> bool:
 	return false
 
 
+## Starts the new instance before this one shuts down: tearing down a broken Vulkan
+## device can itself crash, which would skip an engine-side restart-on-exit.
 func restart_on_safe_renderer() -> void:
 	is_restart_pending = true
-	OS.set_restart_on_exit(true, build_restart_args(OS.get_cmdline_args(), OS.get_cmdline_user_args()))
-	trace("restarting")
+	var args: PackedStringArray = build_restart_args(OS.get_cmdline_args(), OS.get_cmdline_user_args())
+	trace("restarting: %s %s" % [OS.get_executable_path(), " ".join(args)])
+	if _trace != null:
+		_trace.close()
+		_trace = null
+	var pid: int = OS.create_process(OS.get_executable_path(), args)
+	if pid <= 0:
+		OS.set_restart_on_exit(true, args)
 	get_tree().quit.call_deferred(0)
 
 
