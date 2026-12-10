@@ -378,7 +378,7 @@ func _refresh_af_display(locked: bool, dist_m: float, mode: StringName, sp_id: S
 
 
 func _on_shutter_fired(_is_burst: bool, _shutter_s: float, _focal_mm: float) -> void:
-	_flash_alpha = 0.55
+	_flash_alpha = 0.55 if AppConfig.shutter_flash_enabled else 0.0
 
 
 func _on_photo_evaluated(photo_res: Resource) -> void:

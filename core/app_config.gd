@@ -37,6 +37,21 @@ var stamina_enabled: bool = true
 var reduced_motion: bool = false
 var mouse_sensitivity: float = 0.0022
 
+# Stage 9 settings (written by `GameSettings`, read by the systems they drive)
+## Look multiplier while the camera or binoculars are raised.
+var viewfinder_sensitivity: float = 1.0
+var invert_look_y: bool = false
+## Multiplies the day-night tonemap exposure.
+var brightness: float = 1.0
+var volumetric_fog_enabled: bool = true
+var ambient_occlusion_enabled: bool = true
+var bloom_enabled: bool = true
+var color_grading_enabled: bool = true
+var shutter_flash_enabled: bool = true
+## Scales handheld camera sway (0 = rock steady, 1 = full simulation).
+var handheld_sway_scale: float = 1.0
+var film_grain_enabled: bool = true
+
 
 func _ready() -> void:
 	headless_mode = DisplayServer.get_name() == "headless"

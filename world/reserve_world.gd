@@ -158,9 +158,9 @@ func apply_quality_flags(preset: int) -> void:
 	var env: Environment = world_env.environment if world_env != null else null
 	var rich: bool = not AppConfig.headless_mode
 	if env != null:
-		env.ssao_enabled = rich and preset >= 1
-		env.ssil_enabled = rich and preset >= 2
-		env.glow_enabled = rich and preset >= 1
+		env.ssao_enabled = rich and preset >= 1 and AppConfig.ambient_occlusion_enabled
+		env.ssil_enabled = rich and preset >= 2 and AppConfig.ambient_occlusion_enabled
+		env.glow_enabled = rich and preset >= 1 and AppConfig.bloom_enabled
 		env.sdfgi_enabled = false
 	if sun_light != null:
 		sun_light.shadow_enabled = preset >= 1 or AppConfig.headless_mode

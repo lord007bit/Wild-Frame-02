@@ -336,15 +336,15 @@ func _update_sky_fog_and_lut(
 	env.fog_aerial_perspective = lerpf(0.68, 0.32, clampf(mist_intensity, 0.0, 1.0))
 	env.fog_height = ReserveLayout.WATER_LEVEL_Y + 7.5
 	env.fog_height_density = mist_intensity * 0.14
-	env.volumetric_fog_enabled = (not AppConfig.headless_mode) and (mist_intensity > 0.18 or rain_intensity > 0.2)
+	env.volumetric_fog_enabled = (not AppConfig.headless_mode) and AppConfig.volumetric_fog_enabled and (mist_intensity > 0.18 or rain_intensity > 0.2)
 	env.volumetric_fog_density = clampf(base_fog * 6.5, 0.002, 0.045)
-	env.tonemap_exposure = lerpf(0.86, 1.06, smoothstep(-0.25, 0.35, sun_alt)) + lightning_flash_energy * 0.35
+	env.tonemap_exposure = (lerpf(0.86, 1.06, smoothstep(-0.25, 0.35, sun_alt)) + lightning_flash_energy * 0.35) * AppConfig.brightness
 
 	var lut_pair: Array = _select_lut_blend(hour_24, w_id, mist_intensity)
 	var lut_tex: ImageTexture3D = lut_library.update_blended_lut_3d(
 		lut_pair[0] as StringName, lut_pair[1] as StringName, float(lut_pair[2])
 	)
-	env.adjustment_enabled = (lut_tex != null)
+	env.adjustment_enabled = (lut_tex != null) and AppConfig.color_grading_enabled
 	env.adjustment_color_correction = lut_tex
 
 

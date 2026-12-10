@@ -210,6 +210,18 @@ func latest_save_slot() -> StringName:
 	return best
 
 
+## The newest save's full payload (migrated), or {} when there are no journals yet.
+## Menus read live progress from it (field guide, assignments, owned gear).
+func latest_payload() -> Dictionary:
+	var sid: StringName = latest_save_slot()
+	if sid == &"":
+		return {}
+	var res: Dictionary = _save_manager.peek_payload(sid)
+	if not bool(res.get("ok", false)):
+		return {}
+	return SaveSchemaMigrator.migrate_to_latest(res["payload"] as Dictionary)
+
+
 func delete_save_slot(slot_id: StringName) -> void:
 	_save_manager.delete_slot(slot_id)
 
@@ -228,6 +240,7 @@ static func describe_payload(payload: Dictionary) -> Dictionary:
 		"hour_24": hour,
 		"clock": "%02d:%02d" % [int(hour) % 24, int(fposmod(hour, 1.0) * 60.0)],
 		"phase": String(GameClock.compute_phase_for_hour(hour)),
+		"weather": str(wc.get("weather_id", "clear")).replace("_", " "),
 		"day": int(content.get("expedition_day", 1)),
 		"location": PoiCatalog.nearest_display_name(xz),
 		"frames": (migrated.get("gallery_records", []) as Array).size(),

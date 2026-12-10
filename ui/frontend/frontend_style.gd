@@ -154,7 +154,7 @@ static func grain_overlay(vignette: float = 0.42, grain: float = 0.05) -> ColorR
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var mat: ShaderMaterial = shader_material("film_grain.gdshader")
 	mat.set_shader_parameter(&"vignette_amount", vignette)
-	mat.set_shader_parameter(&"grain_amount", grain)
+	mat.set_shader_parameter(&"grain_amount", grain if AppConfig.film_grain_enabled else 0.0)
 	r.material = mat
 	full_rect(r)
 	return r

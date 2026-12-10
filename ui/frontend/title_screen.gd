@@ -1,14 +1,15 @@
 class_name TitleScreen
 extends Control
-## Title / Start: the misty heron plate drifts almost imperceptibly while an autofocus
-## reticle hunts and locks onto the bird (brass on lock, with the focus-motor sound).
-## Wordmark in ink sits in the mist. Any key, click or pad button proceeds.
+## Title / Start (Stage 9, the author's custom design): the misty moose lake drifts
+## almost imperceptibly while viewfinder brackets hunt and lock onto the moose (gold
+## on lock, with the focus-motor sound). Left column: live reserve facts, the shield
+## logo, the WILD FRAME wordmark and "Every frame is earned." Any key proceeds.
 
 signal proceed
 
-const PLATE_SIZE := Vector2(1376.0, 768.0)
-## Heron bounds in plate pixels (focus target for the reticle).
-const SUBJECT_RECT := Rect2(902.0, 262.0, 222.0, 226.0)
+const PLATE_SIZE := Vector2(1920.0, 1080.0)
+## Moose head and forequarters in plate pixels (focus target for the brackets).
+const SUBJECT_RECT := Rect2(1260.0, 360.0, 340.0, 330.0)
 
 var _plate: TextureRect
 var _reticle: Control
@@ -24,10 +25,10 @@ var _leaving: bool = false
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	_plate = FrontendStyle.plate(FrontendStyle.art("title_heron.jpg"))
+	_plate = FrontendStyle.plate(FrontendStyle.art("title_moose_clean.jpg"))
 	_plate.pivot_offset = size * 0.5
 	add_child(_plate)
-	add_child(FrontendStyle.scrim(Color(0.86, 0.85, 0.81, 0.46), Color(0.86, 0.85, 0.81, 0.0), Vector2(0.0, 0.5), Vector2(0.55, 0.5)))
+	add_child(FrontendStyle.scrim(Color(FrontendStyle.INK, 0.42), Color(FrontendStyle.INK, 0.0), Vector2(0.0, 0.5), Vector2(0.5, 0.5)))
 	add_child(FrontendStyle.grain_overlay(0.3, 0.04))
 	_reticle = Control.new()
 	_reticle.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -41,25 +42,32 @@ func _ready() -> void:
 
 func _build_copy() -> void:
 	_copy = VBoxContainer.new()
-	_copy.add_theme_constant_override(&"separation", 8)
-	_copy.anchor_left = 0.075
-	_copy.anchor_top = 0.27
+	_copy.add_theme_constant_override(&"separation", 14)
+	_copy.anchor_left = 0.082
+	_copy.anchor_top = 0.26
 	_copy.anchor_right = 0.6
-	_copy.anchor_bottom = 0.27
+	_copy.anchor_bottom = 0.26
 	_copy.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_copy.add_child(FrontendStyle.label("NORTHERN BOREAL RESERVE  ·  16 KM²  ·  18 SPECIES", FrontendStyle.FONT_MONO, 11, FrontendStyle.INK_SOFT, 2))
-	var title: Label = FrontendStyle.label("Wild Frame", FrontendStyle.FONT_DISPLAY, 112, FrontendStyle.INK, -2)
-	_copy.add_child(title)
-	var tag: Label = FrontendStyle.label("Every frame is earned.", FrontendStyle.FONT_BODY_ITALIC, 22, FrontendStyle.INK_SOFT)
-	_copy.add_child(tag)
+	_copy.add_child(FrontendStyle.label(facts_line(FrontendStyle.reserve_facts()), FrontendStyle.FONT_MONO, 13, FrontendStyle.BRASS, 2))
+	var mark: TextureRect = FrontendStyle.logo(76.0)
+	mark.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_copy.add_child(mark)
+	_copy.add_child(FrontendStyle.wordmark(84, 4))
+	_copy.add_child(FrontendStyle.label("Every frame is earned.", FrontendStyle.FONT_BODY_ITALIC, 22, FrontendStyle.PAPER))
 	_copy.modulate.a = 0.0
 	add_child(_copy)
+
+
+## "NORTHERN BOREAL RESERVE · 16.8 KM² · 18 SPECIES" from live layout + catalogue values.
+static func facts_line(facts: Dictionary) -> String:
+	return "NORTHERN BOREAL RESERVE  ·  %s KM²  ·  %d SPECIES" % [
+		String.num(float(facts.get("area_km2", 0.0)), 1), int(facts.get("species", 0))]
 
 
 func _build_footer() -> void:
 	_prompt = HBoxContainer.new()
 	_prompt.add_theme_constant_override(&"separation", 12)
-	_prompt.anchor_left = 0.075
+	_prompt.anchor_left = 0.082
 	_prompt.anchor_top = 0.86
 	_prompt.anchor_right = 0.5
 	_prompt.anchor_bottom = 0.86
@@ -69,7 +77,7 @@ func _build_footer() -> void:
 	dot.custom_minimum_size = Vector2(6, 6)
 	dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_prompt.add_child(dot)
-	_prompt.add_child(FrontendStyle.label("Press any key to open the journal", FrontendStyle.FONT_UI_MEDIUM, 13, FrontendStyle.INK, 1))
+	_prompt.add_child(FrontendStyle.label("PRESS ANY KEY TO BEGIN", FrontendStyle.FONT_UI_MEDIUM, 15, FrontendStyle.PAPER, 2))
 	_prompt.modulate.a = 0.0
 	add_child(_prompt)
 	var ver: Label = FrontendStyle.label("v%s" % AppConfig.PROJECT_VERSION, FrontendStyle.FONT_MONO, 11, Color(FrontendStyle.PAPER, 0.5))
@@ -124,16 +132,14 @@ func _draw_reticle() -> void:
 	var grow: float = (1.0 - t) * 0.4 + sin(_elapsed * 19.0) * 0.015 * (1.0 - t)
 	var c: Vector2 = (a + b) * 0.5
 	var half: Vector2 = (b - a) * 0.5 * (1.0 + grow)
-	var col: Color = FrontendStyle.BRASS if _locked else Color(FrontendStyle.PAPER, 0.85)
+	var col: Color = FrontendStyle.BRASS if _locked else Color(FrontendStyle.PAPER, 0.7)
 	col.a *= 1.0 if not _leaving else 0.0
-	var arm: float = minf(half.x, half.y) * 0.28
+	var arm: float = minf(half.x, half.y) * 0.2
 	for sx: float in [-1.0, 1.0]:
 		for sy: float in [-1.0, 1.0]:
 			var corner: Vector2 = c + Vector2(half.x * sx, half.y * sy)
 			_reticle.draw_line(corner, corner - Vector2(arm * sx, 0.0), col, 1.5, true)
 			_reticle.draw_line(corner, corner - Vector2(0.0, arm * sy), col, 1.5, true)
-	if _locked:
-		_reticle.draw_circle(c, 2.0, col)
 
 
 func _unhandled_input(event: InputEvent) -> void:
