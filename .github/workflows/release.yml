@@ -215,6 +215,7 @@ jobs:
           name: smoke-rendered-${{ matrix.renderer }}
           path: |
             smoke_rendered_*.log
+            probe_*.log
             smoke_logs_*
           retention-days: 7
 
