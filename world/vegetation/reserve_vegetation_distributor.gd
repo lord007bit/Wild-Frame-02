@@ -17,7 +17,14 @@ const SLOT_WILLOW_TREE: int = 5
 const SLOT_FERN: int = 6
 const SLOT_MOSSY_ROCKS: int = 7
 const SLOT_GRASS_CLUMP: int = 8
-const SLOT_COUNT: int = 9
+const SLOT_SILVER_BIRCH: int = 9
+const SLOT_SCOTS_PINE: int = 10
+const SLOT_NORWAY_SPRUCE: int = 11
+const SLOT_EUROPEAN_BEECH: int = 12
+const SLOT_ENGLISH_OAK: int = 13
+const SLOT_COUNT: int = 14
+## Stage 9 tree GLBs ship their own LOD0..LOD2 meshes plus a textured LOD3 impostor.
+const AUTHORED_LOD_COUNT: int = 4
 
 const FOLIAGE_WIND_SHADER_PATH: String = "res://world/vegetation/foliage_wind.gdshader"
 
@@ -131,21 +138,21 @@ static func _scatter_biome_flora(
 static func _biome_scatter_table(biome: StringName, wy: float) -> Array:
 	match biome:
 		&"dense_forest":
-			return [[0.48, SLOT_PINE_TREE, 0.85, 1.20, 0.0], [0.66, SLOT_BROADLEAF_TREE, 0.85, 1.15, 0.0], [0.80, SLOT_SHRUB, 0.75, 1.20, 0.0], [0.86, SLOT_MOSSY_ROCKS, 0.7, 1.3, -0.04]]
+			return [[0.24, SLOT_NORWAY_SPRUCE, 0.50, 0.85, 0.0], [0.40, SLOT_SCOTS_PINE, 0.55, 0.85, 0.0], [0.48, SLOT_PINE_TREE, 0.85, 1.20, 0.0], [0.57, SLOT_SILVER_BIRCH, 0.60, 0.95, 0.0], [0.62, SLOT_BROADLEAF_TREE, 0.85, 1.15, 0.0], [0.77, SLOT_SHRUB, 0.75, 1.20, 0.0], [0.84, SLOT_MOSSY_ROCKS, 0.7, 1.3, -0.04]]
 		&"mixed_woodland":
-			return [[0.26, SLOT_BROADLEAF_TREE, 0.80, 1.15, 0.0], [0.42, SLOT_PINE_TREE, 0.80, 1.10, 0.0], [0.60, SLOT_SHRUB, 0.70, 1.15, 0.0], [0.66, SLOT_MOSSY_ROCKS, 0.6, 1.2, -0.04]]
+			return [[0.11, SLOT_EUROPEAN_BEECH, 0.55, 0.85, 0.0], [0.21, SLOT_ENGLISH_OAK, 0.60, 0.90, 0.0], [0.31, SLOT_SILVER_BIRCH, 0.60, 0.95, 0.0], [0.38, SLOT_SCOTS_PINE, 0.55, 0.85, 0.0], [0.43, SLOT_NORWAY_SPRUCE, 0.50, 0.80, 0.0], [0.48, SLOT_BROADLEAF_TREE, 0.80, 1.15, 0.0], [0.62, SLOT_SHRUB, 0.70, 1.15, 0.0], [0.68, SLOT_MOSSY_ROCKS, 0.6, 1.2, -0.04]]
 		&"grassland":
-			return [[0.05, SLOT_BROADLEAF_TREE, 0.85, 1.20, 0.0], [0.16, SLOT_SHRUB, 0.65, 1.05, 0.0], [0.48, SLOT_GRASS_CLUMP, 1.4, 2.4, 0.0]]
+			return [[0.03, SLOT_ENGLISH_OAK, 0.65, 0.95, 0.0], [0.05, SLOT_SILVER_BIRCH, 0.60, 0.90, 0.0], [0.16, SLOT_SHRUB, 0.65, 1.05, 0.0], [0.48, SLOT_GRASS_CLUMP, 1.4, 2.4, 0.0]]
 		&"rolling_hills":
-			return [[0.08, SLOT_BROADLEAF_TREE, 0.80, 1.10, 0.0], [0.20, SLOT_SHRUB, 0.65, 1.05, 0.0], [0.42, SLOT_GRASS_CLUMP, 1.3, 2.2, 0.0], [0.48, SLOT_BOULDER, 0.7, 1.6, -0.15]]
+			return [[0.04, SLOT_ENGLISH_OAK, 0.60, 0.90, 0.0], [0.06, SLOT_EUROPEAN_BEECH, 0.55, 0.80, 0.0], [0.08, SLOT_SILVER_BIRCH, 0.60, 0.90, 0.0], [0.20, SLOT_SHRUB, 0.65, 1.05, 0.0], [0.42, SLOT_GRASS_CLUMP, 1.3, 2.2, 0.0], [0.48, SLOT_BOULDER, 0.7, 1.6, -0.15]]
 		&"river_valley", &"marsh_reedbeds", &"wetland_lake":
-			return [[0.16, SLOT_WILLOW_TREE, 0.80, 1.15, 0.0], [0.26, SLOT_BROADLEAF_TREE, 0.80, 1.10, 0.0], [0.42, SLOT_SHRUB, 0.70, 1.10, 0.0], [0.62, SLOT_GRASS_CLUMP, 1.3, 2.2, 0.0]]
+			return [[0.16, SLOT_WILLOW_TREE, 0.80, 1.15, 0.0], [0.23, SLOT_BROADLEAF_TREE, 0.80, 1.10, 0.0], [0.28, SLOT_SILVER_BIRCH, 0.55, 0.85, 0.0], [0.42, SLOT_SHRUB, 0.70, 1.10, 0.0], [0.62, SLOT_GRASS_CLUMP, 1.3, 2.2, 0.0]]
 		&"mountain_cliff", &"remote_cliff":
 			if wy < 112.0:
-				return [[0.24, SLOT_PINE_TREE, 0.65, 0.95, 0.0], [0.52, SLOT_BOULDER, 1.0, 2.6, -0.2]]
+				return [[0.13, SLOT_SCOTS_PINE, 0.45, 0.70, 0.0], [0.19, SLOT_NORWAY_SPRUCE, 0.42, 0.65, 0.0], [0.24, SLOT_PINE_TREE, 0.65, 0.95, 0.0], [0.52, SLOT_BOULDER, 1.0, 2.6, -0.2]]
 			return [[0.48, SLOT_BOULDER, 1.0, 2.6, -0.2]]
 		_:
-			return [[0.18, SLOT_BROADLEAF_TREE, 0.80, 1.10, 0.0], [0.36, SLOT_SHRUB, 0.70, 1.10, 0.0], [0.44, SLOT_BOULDER, 0.6, 1.4, -0.15]]
+			return [[0.08, SLOT_SILVER_BIRCH, 0.60, 0.90, 0.0], [0.14, SLOT_ENGLISH_OAK, 0.60, 0.90, 0.0], [0.18, SLOT_BROADLEAF_TREE, 0.80, 1.10, 0.0], [0.36, SLOT_SHRUB, 0.70, 1.10, 0.0], [0.44, SLOT_BOULDER, 0.6, 1.4, -0.15]]
 
 
 static func _scatter_understory(
@@ -174,6 +181,8 @@ static func _slot_tint(slot_id: int) -> Color:
 	match slot_id:
 		SLOT_PINE_TREE:
 			return Color(0.94, 0.97, 0.94)
+		SLOT_SILVER_BIRCH, SLOT_SCOTS_PINE, SLOT_NORWAY_SPRUCE, SLOT_EUROPEAN_BEECH, SLOT_ENGLISH_OAK:
+			return Color(1.0, 1.0, 1.0)
 		SLOT_BROADLEAF_TREE, SLOT_WILLOW_TREE:
 			return Color(0.95, 0.97, 0.92)
 		SLOT_BOULDER:
@@ -228,6 +237,11 @@ static func get_mesh_slot_specs() -> Array[Dictionary]:
 		{"slot": SLOT_WILLOW_TREE, "name": "GoatWillow", "glb": "res://world/foliage/tree_goat_willow_01.glb", "impostor_tint": Color(0.24, 0.32, 0.18), "impostor_size": Vector2(9.5, 9.7), "r0": 110.0, "r1": 300.0, "r2": 1150.0, "sway": 0.18, "flutter": 0.046, "height": 9.66},
 		{"slot": SLOT_FERN, "name": "MegascansFern", "glb": "res://world/foliage/fern_common_megascans.glb", "impostor_tint": Color(0.22, 0.32, 0.16), "impostor_size": Vector2(1.3, 0.67), "r0": 40.0, "r1": 90.0, "r2": 160.0, "sway": 0.30, "flutter": 0.050, "height": 0.67},
 		{"slot": SLOT_MOSSY_ROCKS, "name": "MegascansMossyRocks", "glb": "res://world/foliage/rock_mossy_cluster_megascans.glb", "impostor_tint": Color(0.30, 0.32, 0.24), "impostor_size": Vector2(2.4, 0.28), "r0": 60.0, "r1": 140.0, "r2": 260.0, "sway": 0.0, "flutter": 0.0, "height": 0.28},
+		{"slot": SLOT_SILVER_BIRCH, "name": "SilverBirch", "glb": "res://world/foliage/trees/tree_silver_birch.glb", "authored_lods": true, "r0": 55.0, "r1": 130.0, "r2": 300.0, "r3": 1250.0, "sway": 0.20, "flutter": 0.050, "height": 18.4},
+		{"slot": SLOT_SCOTS_PINE, "name": "ScotsPine", "glb": "res://world/foliage/trees/tree_scots_pine.glb", "authored_lods": true, "r0": 55.0, "r1": 130.0, "r2": 300.0, "r3": 1250.0, "sway": 0.12, "flutter": 0.020, "height": 24.5},
+		{"slot": SLOT_NORWAY_SPRUCE, "name": "NorwaySpruce", "glb": "res://world/foliage/trees/tree_norway_spruce.glb", "authored_lods": true, "r0": 55.0, "r1": 130.0, "r2": 300.0, "r3": 1250.0, "sway": 0.10, "flutter": 0.018, "height": 27.0},
+		{"slot": SLOT_EUROPEAN_BEECH, "name": "EuropeanBeech", "glb": "res://world/foliage/trees/tree_european_beech.glb", "authored_lods": true, "r0": 55.0, "r1": 130.0, "r2": 300.0, "r3": 1250.0, "sway": 0.14, "flutter": 0.040, "height": 23.2},
+		{"slot": SLOT_ENGLISH_OAK, "name": "EnglishOak", "glb": "res://world/foliage/trees/tree_english_oak.glb", "authored_lods": true, "r0": 55.0, "r1": 130.0, "r2": 300.0, "r3": 1250.0, "sway": 0.12, "flutter": 0.036, "height": 21.4},
 		{"slot": SLOT_GRASS_CLUMP, "name": "MegascansGrassClumps", "glb": "res://world/foliage/grass_clumps_megascans.glb", "impostor_tint": Color(0.38, 0.44, 0.24), "impostor_size": Vector2(0.6, 0.21), "r0": 36.0, "r1": 80.0, "r2": 140.0, "sway": 0.36, "flutter": 0.060, "height": 0.21},
 	]
 
@@ -240,6 +254,19 @@ static func _register_mesh_assets(assets: Terrain3DAssets) -> void:
 		var slot: int = int(spec["slot"])
 		var sway_flex: float = float(spec["sway"])
 		ma.name = str(spec["name"])
+		if bool(spec.get("authored_lods", false)):
+			ma.scene_file = _build_authored_lod_scene(
+				str(spec["glb"]), wind_shader, sway_flex, float(spec["flutter"]), float(spec["height"])
+			)
+			ma.lod0_range = float(spec["r0"])
+			ma.lod1_range = float(spec["r1"])
+			ma.lod2_range = float(spec["r2"])
+			ma.lod3_range = float(spec["r3"])
+			ma.last_lod = AUTHORED_LOD_COUNT - 1
+			ma.last_shadow_lod = 2
+			ma.fade_margin = 24.0
+			assets.set_mesh_asset(slot, ma)
+			continue
 		ma.scene_file = _build_lod_packed_scene(
 			str(spec["glb"]),
 			spec["impostor_size"] as Vector2,
@@ -295,6 +322,62 @@ static func _build_lod_packed_scene(
 	packed.pack(root)
 	root.free()
 	return packed
+
+
+## Builds a Terrain3D LOD scene from a GLB whose MeshInstance3D nodes end in
+## `_LOD0` .. `_LOD3` (the last being the textured impostor card). Missing levels
+## reuse the previous mesh so the instancer always gets AUTHORED_LOD_COUNT children.
+static func _build_authored_lod_scene(
+	glb_path: String,
+	wind_shader: Shader,
+	sway_flex: float,
+	flutter_amp: float,
+	canopy_h: float
+) -> PackedScene:
+	var lod_meshes: Array[Mesh] = extract_authored_lod_meshes(glb_path)
+	var root := Node3D.new()
+	root.name = "FoliageLODRoot"
+	for lod_idx: int in range(AUTHORED_LOD_COUNT):
+		var mesh: Mesh = lod_meshes[lod_idx]
+		if wind_shader != null and mesh is ArrayMesh:
+			var flutter: float = flutter_amp if lod_idx < AUTHORED_LOD_COUNT - 1 else 0.0
+			var sway: float = sway_flex if lod_idx < AUTHORED_LOD_COUNT - 1 else sway_flex * 0.65
+			mesh = _apply_wind_shader_to_mesh(mesh as ArrayMesh, wind_shader, sway, flutter, canopy_h)
+		var mi := MeshInstance3D.new()
+		mi.name = "MeshLOD%d" % lod_idx
+		mi.mesh = mesh
+		root.add_child(mi)
+		mi.owner = root
+	var packed := PackedScene.new()
+	packed.pack(root)
+	root.free()
+	return packed
+
+
+## Returns exactly AUTHORED_LOD_COUNT meshes ordered LOD0..LOD3 from a tree GLB.
+static func extract_authored_lod_meshes(glb_path: String) -> Array[Mesh]:
+	var found: Array[Mesh] = []
+	found.resize(AUTHORED_LOD_COUNT)
+	var res: Resource = load(glb_path)
+	if res is PackedScene:
+		var inst: Node = (res as PackedScene).instantiate()
+		var stack: Array[Node] = [inst]
+		while not stack.is_empty():
+			var node: Node = stack.pop_back()
+			stack.append_array(node.get_children())
+			if not (node is MeshInstance3D) or (node as MeshInstance3D).mesh == null:
+				continue
+			var lod_at: int = String(node.name).to_upper().rfind("_LOD")
+			if lod_at < 0:
+				continue
+			var digit: String = String(node.name).substr(lod_at + 4, 1)
+			if digit.is_valid_int() and int(digit) < AUTHORED_LOD_COUNT:
+				found[int(digit)] = (node as MeshInstance3D).mesh
+		inst.free()
+	for i: int in range(AUTHORED_LOD_COUNT):
+		if found[i] == null:
+			found[i] = found[i - 1] if i > 0 and found[i - 1] != null else _extract_first_mesh(glb_path)
+	return found
 
 
 static func _apply_wind_shader_to_mesh(

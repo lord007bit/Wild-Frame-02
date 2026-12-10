@@ -251,6 +251,7 @@ func set_focus_distance_manual_m(dist_m: float) -> void:
 	focus_dist_m = clampf(dist_m, spec.min_focus_distance_m, 800.0)
 	target_focus_dist_m = focus_dist_m
 	_apply_camera_optics_to_nodes()
+	Signals.camera_dial_adjusted.emit(&"focus_ring")
 	Signals.camera_af_updated.emit(false, focus_dist_m, af_point_norm, &"")
 	_emit_settings_snapshot()
 

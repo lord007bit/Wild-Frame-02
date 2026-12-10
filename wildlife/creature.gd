@@ -31,6 +31,7 @@ var height_sampler: Callable = Callable()
 var neighbor_provider: Callable = Callable()
 
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _calm_cue_count: int = 0
 var _visual_rig: Dictionary = {}
 var _observer_pos: Vector3 = Vector3.ZERO
 var _observer_valid: bool = false
@@ -440,7 +441,11 @@ func _tick_acoustic_emissions(delta: float, active_alert: StringName, phase_id: 
 		var act: float = species.activity_for_phase(phase_id)
 		_vocal_cooldown_sec = _rng.randf_range(14.0, 32.0)
 		if active_alert == &"calm" and act >= 0.45 and current_behavior_tag != &"rest":
-			Signals.wildlife_vocalized.emit(get_instance_id(), species.species_id, &"call", global_position, 0.68)
+			# Feeding animals sometimes give a forage cue (boar wallow, hare nibbling) instead of a call.
+			var feeding: bool = current_behavior_tag in [&"graze", &"stalk_forage", &"fish_stalk"]
+			_calm_cue_count += 1
+			var calm_cue: StringName = &"forage" if feeding and _calm_cue_count % 9 < 4 else &"call"
+			Signals.wildlife_vocalized.emit(get_instance_id(), species.species_id, calm_cue, global_position, 0.68)
 
 	var spd: float = velocity_xz.length()
 	if spd >= 0.45:

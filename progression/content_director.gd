@@ -175,7 +175,7 @@ func _on_photo_evaluated(photo_res: Resource) -> void:
 	var def: Dictionary = RareEncounterCatalog.get_definition(eid)
 	photographed_rare.append(eid)
 	Signals.rare_encounter_photographed.emit(eid, record.photo_id)
-	Signals.ui_feedback_requested.emit(&"discovery")
+	Signals.ui_feedback_requested.emit(&"rare_discovery")
 	if progression != null:
 		progression.field_guide.record_journal_note(
 			"Rare", String(def["species_id"]),

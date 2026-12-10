@@ -1,6 +1,6 @@
 # WILD FRAME — Third-Party Credits & Licenses
 
-All runtime engine components, addons, fonts, 3D assets, textures, audio, and agent workflows integrated through **Stage 7** comply with `PLAN.md` §15 and `assets_research.md` §1. Machine-readable provenance is tracked in [`MANIFEST.csv`](MANIFEST.csv).
+All runtime engine components, addons, fonts, 3D assets, textures, audio, and agent workflows integrated through **Stage 9** comply with `PLAN.md` §15 and `assets_research.md` §1. Machine-readable provenance is tracked in [`MANIFEST.csv`](MANIFEST.csv).
 
 ---
 
@@ -29,7 +29,8 @@ All runtime engine components, addons, fonts, 3D assets, textures, audio, and ag
 - **Tracking Clue Ground Decals** (`res://world/textures/clues/clue_hoof_tracks.png`, `clue_paw_tracks.png`, `clue_bird_tracks_feathers.png`, `clue_scat_antler_rub.png` + derived normal maps) — Project-uploaded Stage 7 4B assets (`4bd333e`); edge-decontaminated, re-framed in an 82–86% opaque soil border, normals derived in-project.
 - **Kenney Nature Kit** (`res://world/blockout_meshes/`) — **Kenney** (`https://kenney.nl/assets/nature-kit`), licensed under **CC0 1.0 Universal**. Stage 7 retired the Kenney placeholder flora from `res://world/foliage/`.
 - **Birch Bark & Forest Moss PBR (Stage 8)** (`res://world/props/textures/`, `res://world/textures/5_forest_moss_*`) — "Birch Bark" (`https://cc0materials.com/materials/birch-bark`) and "Forest Moss" (`https://cc0materials.com/materials/forest-moss`) from **cc0materials.com**, **CC0 1.0 Universal**. Repacked by the project into Terrain3D albedo+height / normal+roughness layers and 1K albedo / normal / ORM prop sets.
-- **Front-end photographic plates** (`res://ui/frontend/art/`) — Project-generated imagery made for WILD FRAME (no third-party source).
+- **Stage 9 reserve trees** (`res://world/foliage/trees/tree_silver_birch.glb`, `tree_scots_pine.glb`, `tree_norway_spruce.glb`, `tree_european_beech.glb`, `tree_english_oak.glb`; each with LOD0–LOD2 and a textured impostor) — provided by the WILD FRAME author in the Stage 9 upload. Source and licence to be confirmed after Stage 9.
+- **Front-end screens and logo** (`res://ui/frontend/art/`) — designed by the WILD FRAME author for the game (Stage 9).
 
 ---
 
@@ -46,8 +47,37 @@ All runtime engine components, addons, fonts, 3D assets, textures, audio, and ag
 
 ---
 
-## 4. Audio, Environmental Soundscapes & Spatial Wildlife SFX
+## 4. Audio, Music & Sound Effects
 
-- **Footsteps, Equipment, Camera & Journal UI Foley (`48 kHz` Mono `16-bit PCM` `.wav`)** (`res://audio/sfx/footsteps/`, `res://audio/sfx/equipment/`, `res://audio/sfx/ui/`) — Derived and DSP-normalized from audited Freesound (`CC0` / `CC-BY`) field recordings and Stage 5 4B uploads (`2809ee8`); full verbatim per-recording author scrub scheduled for Stage 9 release sign-off per `ASSET_AUDIT_REPORT.md` §6.1.
-- **Environmental Biome, Circadian & Weather Ambience (`13` Seamless Loops + `1` Thunder One-Shot, `48 kHz` Stereo `.ogg`)** (`audio/ambience/*_48k.ogg`, mastered from the source recordings in `Freesound - Sound and audio/Environmental ambience/`) — DSP-audited and loudness-normalized (`-24` to `-20 LUFS`) from Freesound (`CC0` / `CC-BY`) field recordings; full verbatim per-recording author scrub scheduled for Stage 9 release sign-off per `ASSET_AUDIT_REPORT.md` §6.1.
-- **3D Spatial Wildlife Vocalizations, Movement Foley & Bird Acoustic Landmarks (`51` Curated `48 kHz` Mono `16-bit PCM` `.wav` Clips)** (`res://audio/sfx/wildlife/*.wav`) — Curated and loudness/format-verified from Stage 6 4B uploads (`2f0c478`; Stage 7 adds the robin, woodpecker, kingfisher and tawny-owl clips from the same set) and Stage 7 4B uploads (`4bd333e`; otter, badger, red squirrel, common frog), `CC0` / `CC-BY-4.0` Freesound & Xeno-canto field recordings; strictly zero `NC`/`ND` licenses); full verbatim per-recording author scrub scheduled for Stage 9 release sign-off per `ASSET_AUDIT_REPORT.md` §6.1.
+Audited in Stage 9 (audit item 4A.1). Every sound in the shipped game falls into one of the three groups below. Freesound recordings are licensed **CC0 1.0** unless they appear in §4.1. No NC or ND material is used.
+
+### 4.1 Attribution required (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)
+
+These five recordings were edited (trimmed, filtered, looped, level-matched, converted to 48 kHz). Keep these lines whenever the game or its audio is redistributed.
+
+| In-game file | Credit line |
+| :--- | :--- |
+| `audio/ambience/storm_wind_heavy_loop_48k.ogg` | "Storm wind.wav" by juskiddink — https://freesound.org/s/136287/ — License: Attribution 4.0 |
+| `audio/ambience/wind_forest_canopy_pure_loop_48k.ogg` | "Wind Through Autumn Trees (loop)" by NickTayloe — https://freesound.org/s/850515/ — License: Attribution 4.0 |
+| `audio/sfx/footsteps/footsteps_dry_leaves_litter_mono_48k.wav` | "Footsteps, Dry Leaves, C.wav" by InspectorJ — https://freesound.org/s/329601/ — License: Attribution 4.0 |
+| `audio/sfx/footsteps/footsteps_long_grass_mono_48k.wav` | "Footsteps on Long Grass.WAV" by TheWorldOfSound — https://freesound.org/s/581437/ — License: Attribution 4.0 |
+| `audio/sfx/wildlife/wild_boar_wallow.wav` | "20100912.21h.20m.wildboar.wav" by dobroide — https://freesound.org/people/dobroide/sounds/104652/ — License: Attribution 4.0 (mixed with the CC0 mud recordings in §4.2) |
+
+### 4.2 Freesound recordings, CC0 1.0 (credited as a courtesy)
+
+- **Ambience loops** (`audio/ambience/`, sources in `Freesound - Sound and audio/Environmental ambience/`): dawn chorus, forest birds and breeze ("natural forest birds wind loop" by nox_sound, https://freesound.org/s/570492/), distant woodland birds, summer cicadas, night crickets (felixblume, https://freesound.org/s/328293/), meadow wind, tall-grass and reed wind, lakeshore lapping, stream and river, open-area rain, forest-canopy rain and the distant thunder one-shot.
+- **Footsteps** (`audio/sfx/footsteps/`): gravel, mud, solid rock, shallow-water wading and wooden planks.
+- **Remaining foley** (`audio/sfx/equipment/`): camera command-dial clicks and the breath hold and release.
+- **Roe deer contact call** (`audio/sfx/wildlife/roe_deer_contact_call.wav`): edited from "Roe Deer calls Forest of Saou" by Sacha.Julien, https://freesound.org/people/Sacha.Julien/sounds/724578/.
+- **European hare foraging** (`audio/sfx/wildlife/european_hare_forage.wav`, a foley reconstruction, not a hare recording): "rabbit eating grass.wav" by BeeProductive, https://freesound.org/people/BeeProductive/sounds/430027/, and "Rustling Grass" by alegemaate, https://freesound.org/people/alegemaate/sounds/364712/.
+- **Wild boar wallowing**, mud layers: "MUDDY AND WET FOOTSTEPS.wav" by Alex_hears_things, https://freesound.org/people/Alex_hears_things/sounds/376809/, and "Squelching Footsteps" by Adielees9, https://freesound.org/people/Adielees9/sounds/369579/.
+
+### 4.3 Original music and sound by the WILD FRAME author
+
+Composed, recorded or designed for WILD FRAME by the game's author. All rights reserved by the author.
+
+- **Music** (`audio/music/`): "Cabin Field Retreat" (menu theme), "Dawn Woodland" (dawn cue), "Rare Sighting" (stinger).
+- **Cabin fireplace ambience** (`audio/ambience/cabin_fireplace_loop_48k.ogg`).
+- **Camera and photographer foley** (`audio/sfx/equipment/`): shutter single and burst, autofocus motor, lens zoom, manual focus ring, camera handling, tripod setup, binoculars raise, clothing rustle, backpack zip.
+- **Interface sounds** (`audio/sfx/ui/`): the six journal cues (dial click, discovery chime, page turn, paper map, photo pin, tab switch) and the four Stage 9 cues (species unlock, photo album entry, photo saved, rare animal discovered).
+- **Wildlife vocalisations and movement** (`audio/sfx/wildlife/`): the 51 clips delivered in Stage 6 (`2f0c478`) and Stage 7 (`4bd333e`), apart from the three Freesound-derived clips listed above.

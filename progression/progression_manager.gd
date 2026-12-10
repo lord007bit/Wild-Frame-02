@@ -228,7 +228,7 @@ func process_evaluated_photo(record: PhotoRecord) -> Dictionary:
 			earned_cr += sp_res.base_photo_credits
 			earned_rep += 15
 			Signals.species_discovered.emit(sp_id, &"photograph")
-			Signals.ui_feedback_requested.emit(&"discovery")
+			Signals.ui_feedback_requested.emit(&"species_unlock")
 			Signals.hud_toast_requested.emit("Field guide unlocked: %s" % sp_res.common_name)
 
 		# Conservation research stipend (diminishes cleanly on repeat shots, never 0 for >=35 score so zero soft-locks!)
@@ -393,7 +393,7 @@ func _on_wildlife_observed(species_id: StringName, behavior_tag: StringName, dis
 		var sp_res: SpeciesResource = SpeciesCatalog.create_species_resource(species_id)
 		Signals.species_discovered.emit(species_id, &"binoculars")
 		Signals.economy_changed.emit(credits, reputation, get_rank_title())
-		Signals.ui_feedback_requested.emit(&"discovery")
+		Signals.ui_feedback_requested.emit(&"species_unlock")
 		Signals.hud_toast_requested.emit("Binocular ID logged: %s (+10 REP)" % sp_res.common_name)
 
 
@@ -412,7 +412,7 @@ func _on_tracking_clue_inspected(
 		reputation += 8
 		Signals.species_discovered.emit(species_id, &"tracks")
 		Signals.economy_changed.emit(credits, reputation, get_rank_title())
-		Signals.ui_feedback_requested.emit(&"discovery")
+		Signals.ui_feedback_requested.emit(&"species_unlock")
 	Signals.hud_toast_requested.emit(
 		"%s %s · ~%.0f min old · Bearing %s" % [
 			sp_res.common_name,

@@ -210,7 +210,7 @@ func _test_ambient_soundscape_and_3d_wildlife_audio(runner: SceneTree) -> void:
 	runner.root.add_child(w_audio)
 
 	var snap0: Dictionary = amb.get_mix_snapshot()
-	runner.assert_eq(int(snap0["loaded_loop_count"]), 13, "AmbientSoundscapeController loads all 13 48kHz OGG loops")
+	runner.assert_eq(int(snap0["loaded_loop_count"]), 14, "AmbientSoundscapeController loads all 14 48kHz OGG loops (13 + Stage 9 camp hearth)")
 	runner.assert_true(bool(snap0["has_thunder_stream"]), "AmbientSoundscapeController loads distant thunder OGG")
 
 	GameClock.set_time_hours(6.2)
@@ -232,18 +232,18 @@ func _test_ambient_soundscape_and_3d_wildlife_audio(runner: SceneTree) -> void:
 	Signals.thunder_triggered.emit(0.85, 0.0)
 	runner.assert_eq(amb.thunder_play_count, 1, "Thunder one-shot triggers on Signals.thunder_triggered")
 
-	# Verify WildlifeAudioController 51 clips (36 Stage 6 + 15 Stage 7) + graceful missing-cue handling + 5 landmarks
-	runner.assert_eq(w_audio.get_loaded_clip_count(), 51, "WildlifeAudioController loads all 51 curated WAVs")
+	# Verify WildlifeAudioController 54 clips (36 Stage 6 + 15 Stage 7 + 3 Stage 9) + graceful missing-cue handling + 5 landmarks
+	runner.assert_eq(w_audio.get_loaded_clip_count(), 54, "WildlifeAudioController loads all 54 curated WAVs")
 	w_audio.observer_pos = Vector3(0.0, 18.0, 0.0)
 	runner.assert_true(w_audio.play_species_cue_3d(&"red_deer", &"call", Vector3(12.0, 18.0, -15.0), 0.85), "Red Deer stag bellow plays")
 	runner.assert_true(w_audio.play_species_cue_3d(&"wild_boar", &"alarm", Vector3(8.0, 18.0, -10.0), 0.80), "Wild Boar snort plays")
 	runner.assert_true(w_audio.play_species_cue_3d(&"mallard", &"call", Vector3(10.0, 14.0, -12.0), 0.75), "Mallard drake quack plays")
 	runner.assert_true(w_audio.play_species_cue_3d(&"white_tailed_eagle", &"call", Vector3(15.0, 32.0, -20.0), 0.90), "White-tailed Eagle call plays")
 
-	# Missing cues (Roe Deer calm call & European Hare calm call) must skip cleanly with zero errors
+	# Cues a species has no clip for (fox wingbeats, robin water) must skip cleanly with zero errors
 	var prev_skips: int = w_audio.skipped_missing_cue_count
-	runner.assert_true(not w_audio.play_species_cue_3d(&"roe_deer", &"call", Vector3(5.0, 18.0, -5.0), 0.7), "Missing Roe Deer calm call gracefully returns false")
-	runner.assert_true(not w_audio.play_species_cue_3d(&"european_hare", &"call", Vector3(5.0, 18.0, -5.0), 0.7), "Missing Hare calm call gracefully returns false")
+	runner.assert_true(not w_audio.play_species_cue_3d(&"red_fox", &"wingbeats", Vector3(5.0, 18.0, -5.0), 0.7), "Missing fox wingbeat cue gracefully returns false")
+	runner.assert_true(not w_audio.play_species_cue_3d(&"european_robin", &"water", Vector3(5.0, 18.0, -5.0), 0.7), "Missing robin water cue gracefully returns false")
 	runner.assert_eq(w_audio.skipped_missing_cue_count, prev_skips + 2, "Graceful missing-cue counter tracks skipped cues")
 
 	for lm_def: Dictionary in WildlifeAudioController.LANDMARK_DEFINITIONS:
