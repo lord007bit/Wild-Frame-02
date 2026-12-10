@@ -28,6 +28,8 @@ All runtime engine components, addons, fonts, 3D assets, textures, audio, and ag
 - **"Namaqualand Stones 01"** (`res://world/foliage/boulder_namaqualand_a.glb`) — **Poly Haven** (`https://polyhaven.com/a/namaqualand_stones_01`), licensed under **CC0 1.0 Universal**. Scaled to boulder size, decimated to ~2.4k tris.
 - **Tracking Clue Ground Decals** (`res://world/textures/clues/clue_hoof_tracks.png`, `clue_paw_tracks.png`, `clue_bird_tracks_feathers.png`, `clue_scat_antler_rub.png` + derived normal maps) — Project-uploaded Stage 7 4B assets (`4bd333e`); edge-decontaminated, re-framed in an 82–86% opaque soil border, normals derived in-project.
 - **Kenney Nature Kit** (`res://world/blockout_meshes/`) — **Kenney** (`https://kenney.nl/assets/nature-kit`), licensed under **CC0 1.0 Universal**. Stage 7 retired the Kenney placeholder flora from `res://world/foliage/`.
+- **Birch Bark & Forest Moss PBR (Stage 8)** (`res://world/props/textures/`, `res://world/textures/5_forest_moss_*`) — "Birch Bark" (`https://cc0materials.com/materials/birch-bark`) and "Forest Moss" (`https://cc0materials.com/materials/forest-moss`) from **cc0materials.com**, **CC0 1.0 Universal**. Repacked by the project into Terrain3D albedo+height / normal+roughness layers and 1K albedo / normal / ORM prop sets.
+- **Front-end photographic plates** (`res://ui/frontend/art/`) — Project-generated imagery made for WILD FRAME (no third-party source).
 
 ---
 

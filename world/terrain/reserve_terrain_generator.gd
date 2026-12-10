@@ -1,6 +1,6 @@
 class_name ReserveTerrainGenerator
 extends RefCounted
-## Builds and configures the 4.096 km x 4.096 km Terrain3D heightmap, 5-layer PBR
+## Builds and configures the 4.096 km x 4.096 km Terrain3D heightmap, 6-layer PBR
 ## splat control map, biome color/wetness map, and physics collision from
 ## `ReserveLayout` + `PoiCatalog` (PLAN.md §2.1, §4, §13 Stage 2, §22).
 
@@ -44,6 +44,14 @@ const TEXTURE_SPECS: Array[Dictionary] = [
 		"normal": "res://world/textures/4_gravel_trail_normal_rough.png",
 		"uv_scale": 0.22,
 		"roughness": 0.04,
+	},
+	{
+		"id": ReserveLayout.TEX_FOREST_MOSS,
+		"name": "ForestMoss",
+		"albedo": "res://world/textures/5_forest_moss_albedo_height.png",
+		"normal": "res://world/textures/5_forest_moss_normal_rough.png",
+		"uv_scale": 0.2,
+		"roughness": 0.06,
 	},
 ]
 
@@ -132,9 +140,9 @@ static func _generate_terrain_images(
 
 	var base_lut := PackedInt32Array()
 	var over_lut := PackedInt32Array()
-	base_lut.resize(5)
-	over_lut.resize(5)
-	for tid: int in range(5):
+	base_lut.resize(ReserveLayout.TEXTURE_LAYER_COUNT)
+	over_lut.resize(ReserveLayout.TEXTURE_LAYER_COUNT)
+	for tid: int in range(ReserveLayout.TEXTURE_LAYER_COUNT):
 		base_lut[tid] = int(Terrain3DUtil.enc_base(tid))
 		over_lut[tid] = int(Terrain3DUtil.enc_overlay(tid))
 
@@ -196,8 +204,8 @@ static func _fill_control_and_color_buffers(
 			var slope_deg: float = rad_to_deg(atan(sqrt(dx * dx + dz * dz)))
 
 			var splat: Vector3 = ReserveLayout.sample_splat(wx, wz, h, slope_deg)
-			var b_id: int = clampi(int(splat.x), 0, 4)
-			var o_id: int = clampi(int(splat.y), 0, 4)
+			var b_id: int = clampi(int(splat.x), 0, ReserveLayout.TEXTURE_LAYER_COUNT - 1)
+			var o_id: int = clampi(int(splat.y), 0, ReserveLayout.TEXTURE_LAYER_COUNT - 1)
 			var bl_u8: int = clampi(int(roundf(splat.z * 255.0)), 0, 255)
 			controls[idx] = base_lut[b_id] | over_lut[o_id] | blend_lut[bl_u8]
 
