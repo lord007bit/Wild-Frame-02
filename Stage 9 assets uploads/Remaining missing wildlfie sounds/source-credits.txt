@@ -1,0 +1,23 @@
+WILD FRAME — WILDLIFE SOUND LIBRARY
+Deliverables: individual RIFF/WAVE, 48,000 Hz, 16-bit signed PCM, mono.
+
+ROE DEER CALL
+Edited field recording: “Roe Deer calls Forest of Saou” by Sacha.Julien.
+https://freesound.org/people/Sacha.Julien/sounds/724578/
+CC0 1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+
+EUROPEAN HARE FORAGING
+Foley reconstruction. It is not a direct recording of a European hare.
+“rabbit eating grass.wav” by BeeProductive — https://freesound.org/people/BeeProductive/sounds/430027/
+“Rustling Grass” by alegemaate — https://freesound.org/people/alegemaate/sounds/364712/
+Both CC0 1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+
+WILD BOAR WALLOWING
+Reconstruction from field audio and wet-mud Foley; not a direct recording of rolling.
+“20100912.21h.20m.wildboar.wav” by dobroide — https://freesound.org/people/dobroide/sounds/104652/
+CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+“MUDDY AND WET FOOTSTEPS.wav” by Alex_hears_things — https://freesound.org/people/Alex_hears_things/sounds/376809/
+“Squelching Footsteps” by Adielees9 — https://freesound.org/people/Adielees9/sounds/369579/
+Both mud recordings CC0 1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+
+Edits: source excerpts trimmed, mixed where indicated, filtered, level-adjusted, faded and converted to the delivery format. Source material includes publicly available compressed previews; delivery WAVs are uncompressed. Retain the CC BY 4.0 attribution when redistributing the boar sound.
