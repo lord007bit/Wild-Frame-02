@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review — STAGE_9_REPORT.md</title>
+<style>
+:root {
+  --bg:#fdfcfa; --surface:#fff; --border:#e4e2db; --text:#1b1a16; --muted:#6b6862;
+  --accent:#295fcc; --blocker:#b3261e; --major:#a45c00; --minor:#3d6b2e; --nit:#6b6862;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#16151a; --surface:#1e1d24; --border:#33313c; --text:#eceaf2;
+          --muted:#a5a1b0; --accent:#8ab0ff; --blocker:#ff8a80; --major:#f0b357;
+          --minor:#8fd07a; --nit:#a5a1b0; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.65 -apple-system,
+  BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; }
+header { position:sticky; top:0; z-index:20; display:flex; gap:12px; align-items:center;
+  flex-wrap:wrap; padding:10px 16px; background:var(--surface);
+  border-bottom:1px solid var(--border); }
+header h1 { font-size:15px; margin:0; font-weight:600; }
+header .sp { flex:1; }
+input, select, textarea, button { font:inherit; color:inherit; background:var(--surface);
+  border:1px solid var(--border); border-radius:6px; padding:5px 8px; }
+button { cursor:pointer; }
+button.primary { background:var(--accent); border-color:var(--accent); color:#fff;
+  font-weight:600; }
+#counts { font-size:13px; color:var(--muted); }
+main { display:grid; grid-template-columns:minmax(0,1fr) 380px; gap:0; align-items:start; }
+#doc { padding:32px 28px 120px; max-width:78ch; }
+#doc [data-hg] { position:relative; border-radius:6px; transition:background .12s; }
+#doc [data-hg]:hover { background:color-mix(in srgb, var(--accent) 7%, transparent); }
+#doc [data-hg].tagged { box-shadow:inset 3px 0 0 var(--accent); padding-left:10px; }
+#doc [data-hg].active { background:color-mix(in srgb, var(--accent) 14%, transparent); }
+#doc h1,#doc h2,#doc h3 { line-height:1.25; margin:1.5em 0 .5em; }
+#doc h2 { border-bottom:1px solid var(--border); padding-bottom:.2em; }
+#doc pre { background:color-mix(in srgb, var(--text) 6%, transparent); padding:12px 14px;
+  border-radius:8px; overflow-x:auto; }
+#doc code { font:.88em/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+#doc table { border-collapse:collapse; width:100%; }
+#doc th,#doc td { border:1px solid var(--border); padding:6px 10px; text-align:left; }
+#doc blockquote { margin:1em 0; padding:.1em 1em; border-left:3px solid var(--border);
+  color:var(--muted); }
+#doc img { max-width:100%; height:auto; }
+aside { position:sticky; top:53px; height:calc(100vh - 53px); overflow-y:auto;
+  border-left:1px solid var(--border); background:var(--surface); padding:14px; }
+.item { border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:10px; }
+.item .row { display:flex; gap:6px; align-items:center; margin-bottom:6px; }
+.item .row select { flex:0 0 auto; }
+.item .blk { font:12px ui-monospace,monospace; color:var(--muted); flex:1; }
+.item textarea { width:100%; min-height:64px; resize:vertical; }
+.item blockquote { margin:0 0 6px; padding:4px 8px; border-left:2px solid var(--accent);
+  font-size:13px; color:var(--muted); max-height:4.5em; overflow:hidden; }
+.sev-BLOCKER { color:var(--blocker); font-weight:700; }
+.sev-MAJOR { color:var(--major); font-weight:600; }
+.sev-MINOR { color:var(--minor); }
+.sev-NIT, .sev-EDIT, .sev-NOTE { color:var(--nit); }
+.empty { color:var(--muted); font-size:14px; padding:8px 4px; }
+#toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%);
+  background:var(--text); color:var(--bg); padding:9px 16px; border-radius:8px;
+  font-size:14px; opacity:0; pointer-events:none; transition:opacity .2s; }
+#toast.on { opacity:1; }
+@media (max-width:900px) {
+  main { grid-template-columns:1fr; }
+  aside { position:static; height:auto; border-left:0; border-top:1px solid var(--border); }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Review: STAGE_9_REPORT.md</h1>
+  <span id="counts">no feedback yet</span>
+  <span class="sp"></span>
+  <label>Reviewer <input id="reviewer" placeholder="your name" size="14"></label>
+  <button id="add-note">Overall note</button>
+  <button id="copy">Copy</button>
+  <button id="export" class="primary">Export feedback</button>
+</header>
+<main>
+  <div id="doc"><h1 data-hg="b1">WILD FRAME — Stage 9 Completion Report (<code>0.10.0-stage9</code>)</h1>
+<p data-hg="b2"><strong>Stage:</strong> Stage 9 — Audio &amp; licence audit, trees, your custom UI, and a bug pass <strong>Branch:</strong> <code>arena/77fe31a4-wild-frame-02</code> (from <code>main</code> @ <code>2809ee8</code>, your asset upload <code>0da2fd9</code>) <strong>Engine:</strong> Godot <code>4.7.2-stable</code> (<code>Forward+</code>, verified headless on Linux <code>x86_64</code>) <strong>Verification Gate:</strong> <code>112</code> <code>.gd</code> files with <code>0</code> lint violations · <code>1371 / 1371</code> headless assertions passed across <code>9</code> suites · clean smoke boot through the real front-end · <code>0</code> leaked objects at exit (<code>--verbose</code>) <strong>Main scene:</strong> <code>res://core/bootstrap/frontend_main.tscn</code> → <code>res://core/bootstrap/stage8_content_main.tscn</code></p>
+<hr data-hg="b3">
+<h2 data-hg="b4">1. Part A — Audio</h2>
+<h3 data-hg="b5">1.1 Credits and licence audit (4A.1)</h3>
+<p data-hg="b6"><code>CREDITS.md</code> §4 now puts every sound in exactly one of three groups. <code>MANIFEST.csv</code> has 37 audio rows.</p>
+<table data-hg="b7"><thead><tr><th>Group</th><th>What</th><th>Credit</th></tr></thead><tbody><tr><td>§4.1 CC BY 4.0</td><td>storm wind (juskiddink 136287), autumn-tree wind loop (NickTayloe 850515), dry-leaf footsteps (InspectorJ 329601), long-grass footsteps (TheWorldOfSound 581437), <strong>boar wallow (dobroide 104652)</strong></td><td>Verbatim credit lines, must ship with the game</td></tr><tr><td>§4.2 CC0 1.0</td><td>the rest of the ambience, footsteps and foley; roe deer call (Sacha.Julien 724578); hare forage (BeeProductive 430027 + alegemaate 364712); boar mud layers (Alex_hears_things 376809, Adielees9 369579)</td><td>Courtesy credit</td></tr><tr><td>§4.3 Your own work</td><td>all music, the cabin fireplace, camera and photographer foley, all 10 UI cues, and the 51 Stage 6/7 wildlife clips</td><td>"Composed, recorded or designed for WILD FRAME by the game's author"</td></tr></tbody></table>
+<ul data-hg="b8"><li><strong>No Xeno-canto recordings are used anywhere</strong> in the shipped game, so there are no Xeno-canto names or licences to send. <code>CREDITS.md</code> has no Xeno-canto entries, and the old in-game credits page that mentioned it was removed with that menu section.</li><li><strong>One CC BY file is beyond your four.</strong> The boar wallow I built for the missing-sound gap uses dobroide's CC BY 4.0 recording. That makes five CC BY credits, not four (see §6).</li></ul>
+<h3 data-hg="b9">1.2 New and replaced audio</h3>
+<ul data-hg="b10"><li><strong>Three missing wildlife clips</strong> from <code>Remaining missing wildlfie sounds/</code>: <code>roe_deer_contact_call</code>, <code>wild_boar_wallow</code> and <code>european_hare_forage</code>. Each is wired to its species.</li><li><strong>Music</strong> (<code>audio/music/</code>): <code>MusicController</code> plays "Cabin Field Retreat" on the menu, "Dawn Woodland" at in-game dawn, and "Rare Sighting" as a stinger when a rare individual appears. The stinger ducks the dawn cue. Music fades out when loading starts and releases its streams on shutdown.</li><li><strong>Duplicates you sent with different audio:</strong> I kept your new cabin fireplace (it is now a fifth ambience stem, the hearth, which fades in as you approach the Central Ranger Camp) and removed the files that lost (<code>git rm</code>). Your four new UI cues are levelled against the existing set: species unlock −6 dB, album entry −8 dB, photo saved −13 dB (throttled to one per 900 ms for bursts), rare discovery −5 dB.</li></ul>
+<hr data-hg="b11">
+<h2 data-hg="b12">2. Part B — Trees</h2>
+<ul data-hg="b13"><li><strong>Five GLBs</strong> (silver birch, Scots pine, Norway spruce, European beech, English oak) are distributor slots 9–13 (14 slots in total). LOD ranges are 55 / 130 / 300 / 1250 m. Measured heights are 18.4–27.0 m.</li><li><strong>Fix: tree LODs.</strong> Godot 4.7 ignores the glTF <code>MSFT_lod</code> extension, so every LOD was drawing at once. <code>scripts/stage9_flatten_tree_lods.py</code> splits them into separate LOD meshes. LOD0 is about 15–24k triangles and the impostor is 4.</li><li><strong>Fix: Terrain3D mesh-slot order.</strong> <code>set_mesh_asset</code> appends when an id is past the end, so slots are now registered in ascending order. Before this, the new tree meshes could land in the wrong slots.</li></ul>
+<hr data-hg="b14">
+<h2 data-hg="b15">3. Part C — Your custom UI, built in the game</h2>
+<p data-hg="b16">All five screens follow your designs in <code>Stage 9 assets uploads/custom designed UI screens/</code>. They are real Godot <code>Control</code> scenes driven by live data, not images of the mock-ups. The five photographic plates are your art with the text removed, so the game draws all text itself.</p>
+<table data-hg="b17"><thead><tr><th>Screen</th><th>What it does</th></tr></thead><tbody><tr><td><strong>Splash</strong></td><td>Stag plate behind the aperture iris; the logo and WILD FRAME resolve as the iris opens. Skippable.</td></tr><tr><td><strong>Title</strong></td><td>Moose plate with a slow push-in and a reticle that tracks the moose. "NORTHERN BOREAL RESERVE · 16.8 KM² · 18 SPECIES" is computed from the layout and catalogue; your mock-up's 42 km² / 28 species are not used. "Every frame is earned." "PRESS ANY KEY TO BEGIN".</td></tr><tr><td><strong>Main menu</strong></td><td>Fox plate with parallax and dust in the light shafts. Logo, WILD FRAME and "Field journal of a reserve photographer" at top left. Status line at top right: last location · clock · light · weather. Your newest frame is pinned as a Polaroid with its exposure handwritten on the margin. Footer: <strong>W S</strong> Select · <strong>ENTER</strong> Open · <strong>ESC</strong> Back.</td></tr><tr><td><strong>Loading</strong></td><td>Fern paper, tilted print, "ENTERING THE WILDERNESS", species · Latin name · EXIF, FIELD TIP, a KODAK 400 strip whose 12 frames develop as the world loads (your newest gallery frames first), and "DEVELOPING THE RESERVE · 42%".</td></tr><tr><td><strong>Intermission</strong></td><td>Heath track at sunset, corner brackets, logo, leaf divider, "THE WILDERNESS AWAITS / Every encounter tells a story." The footer reads <strong>"EN ROUTE TO \&lt;destination\&gt; • PRESS ANY KEY TO CONTINUE"</strong> instead of your mock-up's "TRANSITIONING TO NEXT RESERVE", because the game has one reserve and this card covers jeep trips inside it. A small route trace with km and field clock rolls under the title.</td></tr></tbody></table>
+<h3 data-hg="b18">3.1 Main menu sections</h3>
+<p data-hg="b19">You asked for the custom screen's sections, no Field notes &amp; credits, and a Controls guide, which gives nine entries:</p>
+<table data-hg="b20"><thead><tr><th>#</th><th>Entry</th><th>Live subtitle / page</th></tr></thead><tbody><tr><td>01</td><td>Continue</td><td>"Central Ranger Camp · 3h ago" from the newest save; disabled with no saves</td></tr><tr><td>02</td><td>Explore reserve</td><td>Begin a new expedition (confirmation if you have saves) + every field journal (open/delete)</td></tr><tr><td>03</td><td>Photography</td><td>Rank, credits, frames judged, how scoring works, all 25 assignments with ✓ for completed</td></tr><tr><td>04</td><td>Field guide</td><td>"n / 18 species logged"; every species with best stars and photo count</td></tr><tr><td>05</td><td>Photo album</td><td>Your newest 12 prints from the gallery</td></tr><tr><td>06</td><td>Equipment</td><td>All 17 items by category: equipped / owned / price and rank gate</td></tr><tr><td>07</td><td>Controls</td><td>Opens the field card</td></tr><tr><td>08</td><td>Settings</td><td>Opens the full-screen journal page</td></tr><tr><td>09</td><td>Exit</td><td>Leave the reserve</td></tr></tbody></table>
+<h3 data-hg="b21">3.2 Your option picks, implemented</h3>
+<ul data-hg="b22"><li><strong>Logo (A large, C small):</strong> the line-art shield is on the splash, title, menu, loading, intermission and pause screens, and the empty Polaroid. The compact mark is the window icon (<code>icon.svg</code>) and is used automatically below 72 px.</li><li><strong>Controls guide (A, field card):</strong> 42 bindings in five tabs (On foot, Camera with the exposure dials, Field kit, Driving, System). They were taken from the real input map in <code>project.godot</code>, the camera dial handler and the jeep code. Switch tabs with ← / → or Q / E. It is on the main menu and the pause menu.</li><li><strong>Settings (B, full-screen journal page):</strong> 27 options in five tabs (up from 11). Each row shows a hint, and there is Restore defaults. Changes apply live and are saved to <code>user://settings.cfg</code>.</li><li><strong>Audio:</strong> master, music, ambience, wildlife, effects, mute in background.</li><li><strong>Display:</strong> window mode, resolution scale, V-Sync, frame limit, brightness.</li><li><strong>Graphics:</strong> quality, anti-aliasing (Off / FXAA / TAA), ambient occlusion, bloom, volumetric fog, colour grading.</li><li><strong>Camera &amp; controls:</strong> look sensitivity, viewfinder sensitivity, invert Y, field of view, head bob, stamina.</li><li><strong>Accessibility:</strong> reduced motion, handheld sway, shutter flash, film grain.</li><li><strong>Facts (A, live values):</strong> every number on every screen comes from your saves, the gallery or the catalogues.</li></ul>
+<h3 data-hg="b23">3.3 Pause menu</h3>
+<p data-hg="b24">It is restyled to match: logo, numbered journal entries, gold selection bar. The entries are Resume, Write journal, <strong>Controls</strong>, Settings, Main menu, and Exit. Esc closes the innermost panel first.</p>
+<hr data-hg="b25">
+<h2 data-hg="b26">4. Part E — Bug pass (all fixed, each with a test where it can be tested headless)</h2>
+<table data-hg="b27"><thead><tr><th>#</th><th>Bug</th><th>Fix</th></tr></thead><tbody><tr><td>1</td><td><strong>Brightness changed photo scores.</strong> The capture viewport shares the world environment, and the exposure score reads pixel luminance, so a brighter screen meant brighter photos and better exposure points.</td><td>The capture camera's <code>exposure_multiplier</code> cancels Brightness exactly. Photos score the same as before the setting existed.</td></tr><tr><td>2</td><td><strong>"Mute in background" never muted.</strong> On focus-out the master bus was set to the normal volume.</td><td>It now goes silent and is restored on focus-in.</td></tr><tr><td>3</td><td><strong>A settings-file write every frame of a slider drag.</strong></td><td>Writes are debounced (0.5 s). They are flushed when Settings closes and on exit.</td></tr><tr><td>4</td><td><strong>Equipment page could show starter gear as not owned</strong> in a save without <code>unlocked_items</code>.</td><td>The starter kit always counts as owned, matching <code>ProgressionManager.apply_save_dict</code>.</td></tr><tr><td>5</td><td><strong>Loading film strip used your oldest photos.</strong></td><td>It now uses the newest, since the gallery index is read newest first.</td></tr><tr><td>6</td><td><strong><code>,,</code> parse error in <code>ambient_soundscape_controller.gd</code>.</strong> It hung the smoke boot silently.</td><td>Fixed.</td></tr><tr><td>7</td><td><strong>Tree LODs all drawn at once, and Terrain3D slot overwrite.</strong></td><td>See §2.</td></tr><tr><td>8</td><td><strong>Music kept streaming after leaving the reserve.</strong></td><td>Released on shutdown and faded on loading.</td></tr><tr><td>9</td><td><strong>Page copy that wasn't true:</strong> gear "bought at an outfitter" (it's J → Gear), species "logged by photo or binoculars" (tracks also log them), "active hours" in the launch guide (the page shows photo counts).</td><td>All corrected. The launch guide and release notes match the code.</td></tr></tbody></table>
+<p data-hg="b28"><strong>Checked and found correct:</strong> Esc routing with nested overlays; the one mouse-look path (invert Y and viewfinder sensitivity apply to on-foot, camera and binoculars); render toggles not being overridden by the weather director each frame; the intermission's route keys matching <code>build_route_info</code>; and the Explore copy (06:30 start at the Central Ranger Camp, starter kit) matching <code>reset_for_new_expedition</code> and <code>STARTER_UNLOCKED_IDS</code>.</p>
+<p data-hg="b29"><strong>Removed:</strong> the four superseded Stage 8 plates (<code>menu_fox</code>, <code>splash_stag</code>, <code>title_heron</code>, <code>intermission_dusk_track</code>), the plaque logo, and the old in-game credits page (credits ship as <code>CREDITS.md</code> in both release archives).</p>
+<hr data-hg="b30">
+<h2 data-hg="b31">5. Headless Verification Evidence (<code>./scripts/run_tests.sh</code>)</h2>
+<pre data-hg="b32"><code>[1/4] Checking GDScript conventions...
+[OK] GDScript conventions verified (112 project .gd file(s), 0 violations).
+[2/4] Using Godot binary: 4.7.2.stable.custom_build
+[3/4] Running headless main scene smoke test...
+[FrontendMain] splash/title/menu built; launching game through SceneDirector.
+[Stage8ContentMain] 4x4 km reserve + 18 species + rare encounters/secrets + drivable cruiser + front-end flow booted cleanly under Godot 4.7.2-stable (custom_build).
+[4/4] Running headless unit &amp; addon verification suite...
+  [Perf] WildlifeSpawnManager (96 active agents): 0.675 ms / physics frame (median)
+  [Perf] CameraSystem capture + post-FX + evaluator + disk save: 285.48 ms / frame
+-- Running res://tests/test_stage8_content.gd
+[PASSED] All 1371 assertion(s) across 9 suite(s) succeeded.</code></pre>
+<p data-hg="b33"><strong>New Stage 9 checks (in <code>test_stage8_content.gd</code>, 289 assertions in that suite):</strong></p>
+<ul data-hg="b34"><li>The menu has 9 entries with no notes/credits, Continue first and Exit last.</li><li>The Polaroid caption shows the species and stars.</li><li>Every section page builds and exposes a focus target. The Controls card has ≥ 40 bindings and switches tabs.</li><li>Settings and Controls open as overlays and close.</li><li><code>time_ago</code> buckets, the EXIF line, field-guide, gear and assignment counts, and the starter kit always owned.</li><li>Settings has one tab per category, none of them empty.</li><li>Brightness compensation, mute in background, and the save debounce.</li><li>The loading strip fills 12 frames. The intermission names the real destination and never claims a reserve change.</li></ul>
+<p data-hg="b35"><strong>Older tests updated:</strong> Stage 6 audio counts (54 clips, 14 loops), Stage 7/2 tree slots and LODs, and the Stage 8 title test (moose, not heron).</p>
+<hr data-hg="b36">
+<h2 data-hg="b37">6. Known Limitations (honest)</h2>
+<ol data-hg="b38"><li><strong>No GPU review.</strong> The sandbox has no GPU or display. Every new screen was checked to build, lay out and behave headless, and the art was previewed as images, but none of it has been seen running on screen. Please look at the five screens, the Settings page, the Controls card and the trees in a real window.</li><li><strong>Render toggles change photo pixels.</strong> Bloom, ambient occlusion, volumetric fog and colour grading are visual settings and also affect what the camera captures. This was already true of the quality preset. Only Brightness is compensated, because it is a pure exposure multiplier.</li><li><strong>K is bound twice by design:</strong> white balance with the viewfinder raised, wildlife call with it lowered. The Controls card says so.</li><li><strong>Megascans licence caveat</strong> (unchanged since Stage 7).</li></ol>
+<hr data-hg="b39">
+<h2 data-hg="b40">7. Stage Gate: Awaiting Your Review &amp; Authorization</h2>
+<p data-hg="b41">Stage 9 (<code>0.10.0-stage9</code>) is complete and verified (<code>1371 / 1371</code>). It is committed and pushed to <code>arena/77fe31a4-wild-frame-02</code> with a PR open. Work <strong>stops here</strong> until you review it and choose the next direction.</p></div>
+  <aside><div id="items"></div><div class="empty" id="hint">
+    Click any block in the document to leave feedback on it.</div></aside>
+</main>
+<div id="toast"></div>
+<script>
+const CFG = {"target": "STAGE_9_REPORT.md", "sidecar": "STAGE_9_REPORT.review.md", "round": 1, "blocks": [{"id": "b1", "text": "WILD FRAME \u2014 Stage 9 Completion Report (`0.10.0-stage9`)"}, {"id": "b2", "text": "**Stage:** Stage 9 \u2014 Audio & licence audit, trees, your custom UI, and a bug pass **Branch:** `arena/77fe31a4-wild-frame-02` (from `main` @ `2809ee8`, your asset upload `0da2fd9`) **Engine:** Godot `4.7.2-stable` (`Forward+`, verified headless on Linux `x86_64`) **Verification Gate:** `112` `.gd` files with `0` lint violations \u00b7 `1371 / 1371` headless assertions passed across `9` suites \u00b7 clean smoke boot through the real front-end \u00b7 `0` leaked objects at exit (`--verbose`) **Main scene:** `res://core/bootstrap/frontend_main.tscn` \u2192 `res://core/bootstrap/stage8_content_main.tscn`"}, {"id": "b3", "text": ""}, {"id": "b4", "text": "1. Part A \u2014 Audio"}, {"id": "b5", "text": "1.1 Credits and licence audit (4A.1)"}, {"id": "b6", "text": "`CREDITS.md` \u00a74 now puts every sound in exactly one of three groups. `MANIFEST.csv` has 37 audio rows."}, {"id": "b7", "text": "| Group | What | Credit | | :--- | :--- | :--- | | \u00a74.1 CC BY 4.0 | storm wind (juskiddink 136287), autumn-tree wind loop (NickTayloe 850515), dry-leaf footsteps (InspectorJ 329601), long-grass footsteps (TheWorldOfSound 581437), **boar wallow (dobroide 104652)** | Verbatim credit lines, must ship with the game | | \u00a74.2 CC0 1.0 | the rest of the ambience, footsteps and foley; roe deer call (Sacha.Julien 724578); hare forage (BeeProductive 430027 + alegemaate 364712); boar mud layers (Alex_hears_things 376809, Adielees9 369579) | Courtesy credit | | \u00a74.3 Your own work | all music, the cabin fireplace, camera and photographer foley, all 10 UI cues, and the 51 Stage 6/7 wildlife clips | \"Composed, recorded or designed for WILD FRAME by the game's author\" |"}, {"id": "b8", "text": "**No Xeno-canto recordings are used anywhere** in the shipped game, so there are no Xeno-canto names or licences to send. `CREDITS.md` has no Xeno-canto entries, and the old in-game credits page that mentioned it was removed with that menu section. **One CC BY file is beyond your four.** The boar wallow I built for the missing-sound gap uses dobroide's CC BY 4.0 recording. That makes five CC BY credits, not four (see \u00a76)."}, {"id": "b9", "text": "1.2 New and replaced audio"}, {"id": "b10", "text": "**Three missing wildlife clips** from `Remaining missing wildlfie sounds/`: `roe_deer_contact_call`, `wild_boar_wallow` and `european_hare_forage`. Each is wired to its species. **Music** (`audio/music/`): `MusicController` plays \"Cabin Field Retreat\" on the menu, \"Dawn Woodland\" at in-game dawn, and \"Rare Sighting\" as a stinger when a rare individual appears. The stinger ducks the dawn cue. Music fades out when loading starts and releases its streams on shutdown. **Duplicates you sent with different audio:** I kept your new cabin fireplace (it is now a fifth ambience stem, the hearth, which fades in as you approach the Central Ranger Camp) and removed the files that lost (`git rm`). Your four new UI cues are levelled against the existing set: species unlock \u22126 dB, album entry \u22128 dB, photo saved \u221213 dB (throttled to one per 900 ms for bursts), rare discovery \u22125 dB."}, {"id": "b11", "text": ""}, {"id": "b12", "text": "2. Part B \u2014 Trees"}, {"id": "b13", "text": "**Five GLBs** (silver birch, Scots pine, Norway spruce, European beech, English oak) are distributor slots 9\u201313 (14 slots in total). LOD ranges are 55 / 130 / 300 / 1250 m. Measured heights are 18.4\u201327.0 m. **Fix: tree LODs.** Godot 4.7 ignores the glTF `MSFT_lod` extension, so every LOD was drawing at once. `scripts/stage9_flatten_tree_lods.py` splits them into separate LOD meshes. LOD0 is about 15\u201324k triangles and the impostor is 4. **Fix: Terrain3D mesh-slot order.** `set_mesh_asset` appends when an id is past the end, so slots are now registered in ascending order. Before this, the new tree meshes could land in the wrong slots."}, {"id": "b14", "text": ""}, {"id": "b15", "text": "3. Part C \u2014 Your custom UI, built in the game"}, {"id": "b16", "text": "All five screens follow your designs in `Stage 9 assets uploads/custom designed UI screens/`. They are real Godot `Control` scenes driven by live data, not images of the mock-ups. The five photographic plates are your art with the text removed, so the game draws all text itself."}, {"id": "b17", "text": "| Screen | What it does | | :--- | :--- | | **Splash** | Stag plate behind the aperture iris; the logo and WILD FRAME resolve as the iris opens. Skippable. | | **Title** | Moose plate with a slow push-in and a reticle that tracks the moose. \"NORTHERN BOREAL RESERVE \u00b7 16.8 KM\u00b2 \u00b7 18 SPECIES\" is computed from the layout and catalogue; your mock-up's 42 km\u00b2 / 28 species are not used. \"Every frame is earned.\" \"PRESS ANY KEY TO BEGIN\". | | **Main menu** | Fox plate with parallax and dust in the light shafts. Logo, WILD FRAME and \"Field journal of a reserve photographer\" at top left. Status line at top right: last location \u00b7 clock \u00b7 light \u00b7 weather. Your newest frame is pinned as a Polaroid with its exposure handwritten on the margin. Footer: **W S** Select \u00b7 **ENTER** Open \u00b7 **ESC** Back. | | **Loading** | Fern paper, tilted print, \"ENTERING THE WILDERNESS\", species \u00b7 Latin name \u00b7 EXIF, FIELD TIP, a KODAK 400 strip whose 12 frames develop as the world loads (your newest gallery frames first), and \"DEVELOPING THE RESERVE \u00b7 42%\". | | **Intermission** | Heath track at sunset, corner brackets, logo, leaf divider, \"THE WILDERNESS AWAITS / Every encounter tells a story.\" The footer reads **\"EN ROUTE TO \\<destination\\> \u2022 PRESS ANY KEY TO CONTINUE\"** instead of your mock-up's \"TRANSITIONING TO NEXT RESERVE\", because the game has one reserve and this card covers jeep trips inside it. A small route trace with km and field clock rolls under the title. |"}, {"id": "b18", "text": "3.1 Main menu sections"}, {"id": "b19", "text": "You asked for the custom screen's sections, no Field notes & credits, and a Controls guide, which gives nine entries:"}, {"id": "b20", "text": "| # | Entry | Live subtitle / page | | :--- | :--- | :--- | | 01 | Continue | \"Central Ranger Camp \u00b7 3h ago\" from the newest save; disabled with no saves | | 02 | Explore reserve | Begin a new expedition (confirmation if you have saves) + every field journal (open/delete) | | 03 | Photography | Rank, credits, frames judged, how scoring works, all 25 assignments with \u2713 for completed | | 04 | Field guide | \"n / 18 species logged\"; every species with best stars and photo count | | 05 | Photo album | Your newest 12 prints from the gallery | | 06 | Equipment | All 17 items by category: equipped / owned / price and rank gate | | 07 | Controls | Opens the field card | | 08 | Settings | Opens the full-screen journal page | | 09 | Exit | Leave the reserve |"}, {"id": "b21", "text": "3.2 Your option picks, implemented"}, {"id": "b22", "text": "**Logo (A large, C small):** the line-art shield is on the splash, title, menu, loading, intermission and pause screens, and the empty Polaroid. The compact mark is the window icon (`icon.svg`) and is used automatically below 72 px. **Controls guide (A, field card):** 42 bindings in five tabs (On foot, Camera with the exposure dials, Field kit, Driving, System). They were taken from the real input map in `project.godot`, the camera dial handler and the jeep code. Switch tabs with \u2190 / \u2192 or Q / E. It is on the main menu and the pause menu. **Settings (B, full-screen journal page):** 27 options in five tabs (up from 11). Each row shows a hint, and there is Restore defaults. Changes apply live and are saved to `user://settings.cfg`. **Audio:** master, music, ambience, wildlife, effects, mute in background. **Display:** window mode, resolution scale, V-Sync, frame limit, brightness. **Graphics:** quality, anti-aliasing (Off / FXAA / TAA), ambient occlusion, bloom, volumetric fog, colour grading. **Camera & controls:** look sensitivity, viewfinder sensitivity, invert Y, field of view, head bob, stamina. **Accessibility:** reduced motion, handheld sway, shutter flash, film grain. **Facts (A, live values):** every number on every screen comes from your saves, the gallery or the catalogues."}, {"id": "b23", "text": "3.3 Pause menu"}, {"id": "b24", "text": "It is restyled to match: logo, numbered journal entries, gold selection bar. The entries are Resume, Write journal, **Controls**, Settings, Main menu, and Exit. Esc closes the innermost panel first."}, {"id": "b25", "text": ""}, {"id": "b26", "text": "4. Part E \u2014 Bug pass (all fixed, each with a test where it can be tested headless)"}, {"id": "b27", "text": "| # | Bug | Fix | | :--- | :--- | :--- | | 1 | **Brightness changed photo scores.** The capture viewport shares the world environment, and the exposure score reads pixel luminance, so a brighter screen meant brighter photos and better exposure points. | The capture camera's `exposure_multiplier` cancels Brightness exactly. Photos score the same as before the setting existed. | | 2 | **\"Mute in background\" never muted.** On focus-out the master bus was set to the normal volume. | It now goes silent and is restored on focus-in. | | 3 | **A settings-file write every frame of a slider drag.** | Writes are debounced (0.5 s). They are flushed when Settings closes and on exit. | | 4 | **Equipment page could show starter gear as not owned** in a save without `unlocked_items`. | The starter kit always counts as owned, matching `ProgressionManager.apply_save_dict`. | | 5 | **Loading film strip used your oldest photos.** | It now uses the newest, since the gallery index is read newest first. | | 6 | **`,,` parse error in `ambient_soundscape_controller.gd`.** It hung the smoke boot silently. | Fixed. | | 7 | **Tree LODs all drawn at once, and Terrain3D slot overwrite.** | See \u00a72. | | 8 | **Music kept streaming after leaving the reserve.** | Released on shutdown and faded on loading. | | 9 | **Page copy that wasn't true:** gear \"bought at an outfitter\" (it's J \u2192 Gear), species \"logged by photo or binoculars\" (tracks also log them), \"active hours\" in the launch guide (the page shows photo counts). | All corrected. The launch guide and release notes match the code. |"}, {"id": "b28", "text": "**Checked and found correct:** Esc routing with nested overlays; the one mouse-look path (invert Y and viewfinder sensitivity apply to on-foot, camera and binoculars); render toggles not being overridden by the weather director each frame; the intermission's route keys matching `build_route_info`; and the Explore copy (06:30 start at the Central Ranger Camp, starter kit) matching `reset_for_new_expedition` and `STARTER_UNLOCKED_IDS`."}, {"id": "b29", "text": "**Removed:** the four superseded Stage 8 plates (`menu_fox`, `splash_stag`, `title_heron`, `intermission_dusk_track`), the plaque logo, and the old in-game credits page (credits ship as `CREDITS.md` in both release archives)."}, {"id": "b30", "text": ""}, {"id": "b31", "text": "5. Headless Verification Evidence (`./scripts/run_tests.sh`)"}, {"id": "b32", "text": "[1/4] Checking GDScript conventions... [OK] GDScript conventions verified (112 project .gd file(s), 0 violations). [2/4] Using Godot binary: 4.7.2.stable.custom_build [3/4] Running headless main scene smoke test... [FrontendMain] splash/title/menu built; launching game through SceneDirector. [Stage8ContentMain] 4x4 km reserve + 18 species + rare encounters/secrets + drivable cruiser + front-end flow booted cleanly under Godot 4.7.2-stable (custom_build). [4/4] Running headless unit & addon verification suite... [Perf] WildlifeSpawnManager (96 active agents): 0.675 ms / physics frame (median) [Perf] CameraSystem capture + post-FX + evaluator + disk save: 285.48 ms / frame -- Running res://tests/test_stage8_content.gd [PASSED] All 1371 assertion(s) across 9 suite(s) succeeded."}, {"id": "b33", "text": "**New Stage 9 checks (in `test_stage8_content.gd`, 289 assertions in that suite):**"}, {"id": "b34", "text": "The menu has 9 entries with no notes/credits, Continue first and Exit last. The Polaroid caption shows the species and stars. Every section page builds and exposes a focus target. The Controls card has \u2265 40 bindings and switches tabs. Settings and Controls open as overlays and close. `time_ago` buckets, the EXIF line, field-guide, gear and assignment counts, and the starter kit always owned. Settings has one tab per category, none of them empty. Brightness compensation, mute in background, and the save debounce. The loading strip fills 12 frames. The intermission names the real destination and never claims a reserve change."}, {"id": "b35", "text": "**Older tests updated:** Stage 6 audio counts (54 clips, 14 loops), Stage 7/2 tree slots and LODs, and the Stage 8 title test (moose, not heron)."}, {"id": "b36", "text": ""}, {"id": "b37", "text": "6. Known Limitations (honest)"}, {"id": "b38", "text": "**No GPU review.** The sandbox has no GPU or display. Every new screen was checked to build, lay out and behave headless, and the art was previewed as images, but none of it has been seen running on screen. Please look at the five screens, the Settings page, the Controls card and the trees in a real window. **Render toggles change photo pixels.** Bloom, ambient occlusion, volumetric fog and colour grading are visual settings and also affect what the camera captures. This was already true of the quality preset. Only Brightness is compensated, because it is a pure exposure multiplier. **K is bound twice by design:** white balance with the viewfinder raised, wildlife call with it lowered. The Controls card says so. **Megascans licence caveat** (unchanged since Stage 7)."}, {"id": "b39", "text": ""}, {"id": "b40", "text": "7. Stage Gate: Awaiting Your Review & Authorization"}, {"id": "b41", "text": "Stage 9 (`0.10.0-stage9`) is complete and verified (`1371 / 1371`). It is committed and pushed to `arena/77fe31a4-wild-frame-02` with a PR open. Work **stops here** until you review it and choose the next direction."}]};
+const KEY = "human-gate:" + CFG.target;
+const SEV = ["BLOCKER","MAJOR","MINOR","NIT","EDIT"];
+let state = { reviewer:"", items:[], note:"" };
+
+try { const saved = localStorage.getItem(KEY); if (saved) state = JSON.parse(saved); }
+catch (e) { /* private mode or corrupt entry — start clean */ }
+
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} };
+const blockText = id => (CFG.blocks.find(b => b.id === id) || {}).text || "";
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("on");
+  setTimeout(() => el.classList.remove("on"), 1600);
+}
+
+function render() {
+  const wrap = document.getElementById("items");
+  wrap.innerHTML = "";
+  document.querySelectorAll("#doc [data-hg]").forEach(el => el.classList.remove("tagged"));
+
+  state.items.forEach((item, i) => {
+    const node = document.getElementById("doc").querySelector('[data-hg="'+item.block+'"]');
+    if (node) node.classList.add("tagged");
+
+    const box = document.createElement("div");
+    box.className = "item";
+
+    const row = document.createElement("div");
+    row.className = "row";
+    const sel = document.createElement("select");
+    SEV.forEach(s => {
+      const opt = document.createElement("option");
+      opt.value = s; opt.textContent = s;
+      if (s === item.severity) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    sel.className = "sev-" + item.severity;
+    sel.onchange = () => { item.severity = sel.value; save(); render(); };
+    const blk = document.createElement("span");
+    blk.className = "blk"; blk.textContent = item.block;
+    blk.onclick = () => node && node.scrollIntoView({behavior:"smooth", block:"center"});
+    const del = document.createElement("button");
+    del.textContent = "×"; del.title = "remove";
+    del.onclick = () => { state.items.splice(i,1); save(); render(); };
+    row.append(sel, blk, del);
+    box.appendChild(row);
+
+    if (item.quote) {
+      const q = document.createElement("blockquote");
+      q.textContent = item.quote;
+      box.appendChild(q);
+    }
+
+    if (item.severity === "EDIT") {
+      const before = document.createElement("textarea");
+      before.placeholder = "before (exact current text)";
+      before.value = item.before || "";
+      before.oninput = () => { item.before = before.value; save(); };
+      const after = document.createElement("textarea");
+      after.placeholder = "after (your exact replacement — carried across verbatim)";
+      after.value = item.after || "";
+      after.oninput = () => { item.after = after.value; save(); };
+      box.append(before, after);
+    } else {
+      const body = document.createElement("textarea");
+      body.placeholder = "what needs to change, and why";
+      body.value = item.feedback || "";
+      body.oninput = () => { item.feedback = body.value; save(); update(); };
+      box.appendChild(body);
+    }
+    wrap.appendChild(box);
+  });
+
+  const noteBox = document.createElement("div");
+  noteBox.className = "item";
+  const noteLabel = document.createElement("div");
+  noteLabel.className = "row"; noteLabel.innerHTML = "<span class='blk'>OVERALL NOTE</span>";
+  const note = document.createElement("textarea");
+  note.placeholder = "unanchored commentary (optional)";
+  note.value = state.note || "";
+  note.oninput = () => { state.note = note.value; save(); };
+  noteBox.append(noteLabel, note);
+  wrap.appendChild(noteBox);
+
+  document.getElementById("hint").style.display = state.items.length ? "none" : "block";
+  update();
+}
+
+function update() {
+  const tally = {};
+  state.items.forEach(i => { tally[i.severity] = (tally[i.severity]||0) + 1; });
+  const parts = SEV.filter(s => tally[s]).map(s => tally[s] + " " + s);
+  document.getElementById("counts").textContent =
+    parts.length ? parts.join(" · ") : "no feedback yet";
+}
+
+function addItem(blockId, quote) {
+  state.items.push({ block:blockId, severity:"MINOR", quote:quote||"", feedback:"",
+                     before:"", after:"" });
+  save(); render();
+  const boxes = document.querySelectorAll("#items .item textarea");
+  if (boxes.length) boxes[boxes.length - 2] && boxes[boxes.length - 2].focus();
+}
+
+document.getElementById("doc").addEventListener("click", event => {
+  if (event.target.closest("a")) return;
+  const node = event.target.closest("[data-hg]");
+  if (!node) return;
+  const picked = String(window.getSelection());
+  addItem(node.getAttribute("data-hg"), picked.trim() || "");
+});
+
+document.getElementById("reviewer").oninput = e => { state.reviewer = e.target.value; save(); };
+document.getElementById("add-note").onclick = () => {
+  document.querySelector("#items .item:last-child textarea").focus();
+};
+
+function sidecar() {
+  const lines = [];
+  lines.push("# Review feedback: " + CFG.target);
+  lines.push("<!-- human-gate:v1 target=" + CFG.target + " round=" + CFG.round + " -->");
+  lines.push("");
+  lines.push("reviewer: " + (state.reviewer || ""));
+  lines.push("");
+  state.items.forEach(item => {
+    lines.push("## " + item.severity + " " + item.block);
+    if (item.quote) {
+      String(item.quote).split("\n").forEach(l => lines.push("> " + l));
+    }
+    if (item.severity === "EDIT") {
+      lines.push("- before: " + (item.before || ""));
+      lines.push("+ after: " + (item.after || ""));
+      if (item.feedback) lines.push(item.feedback);
+    } else if (item.feedback) {
+      lines.push(item.feedback);
+    }
+    lines.push("");
+  });
+  if (state.note && state.note.trim()) {
+    lines.push("## NOTE");
+    lines.push(state.note.trim());
+    lines.push("");
+  }
+  return lines.join("\n");
+}
+
+document.getElementById("copy").onclick = async () => {
+  const text = sidecar();
+  try { await navigator.clipboard.writeText(text); toast("Copied — paste into " + CFG.sidecar); }
+  catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove();
+    toast("Copied — paste into " + CFG.sidecar);
+  }
+};
+
+document.getElementById("export").onclick = () => {
+  const blob = new Blob([sidecar()], {type:"text/markdown"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = CFG.sidecar.split("/").pop();
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("Saved — move it next to the artifact as " + CFG.sidecar);
+};
+
+document.getElementById("reviewer").value = state.reviewer || "";
+render();
+</script>
+</body>
+</html>
