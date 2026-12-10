@@ -243,6 +243,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func close() -> void:
+	GameSettings.flush_pending_save()
 	FrontendStyle.cue(&"page")
 	closed.emit()
 

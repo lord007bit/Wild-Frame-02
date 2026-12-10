@@ -7,6 +7,7 @@ extends Node
 ## Stored in `user://settings.cfg`.
 
 const SETTINGS_PATH: String = "user://settings.cfg"
+const SAVE_DEBOUNCE_SEC: float = 0.5
 const BASE_MOUSE_SENSITIVITY: float = 0.0022
 
 ## Category ids in display order, with their page titles.
@@ -56,22 +57,54 @@ var values: Dictionary = {}
 var _applied_window_mode: int = -1
 var _applied_vsync: int = -1
 var _background_muted: bool = false
+## Slider drags change values every frame; the file is written once they settle.
+var _save_timer: Timer
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_save_timer = Timer.new()
+	_save_timer.one_shot = true
+	_save_timer.wait_time = SAVE_DEBOUNCE_SEC
+	_save_timer.timeout.connect(save_to_disk)
+	add_child(_save_timer)
 	reset_to_defaults(false)
 	load_from_disk()
 	apply_all()
+
+
+func _exit_tree() -> void:
+	flush_pending_save()
+
+
+## Writes now if a debounced save is still waiting (Settings closed, quitting).
+func flush_pending_save() -> void:
+	if is_save_pending():
+		_save_timer.stop()
+		save_to_disk()
+
+
+func is_save_pending() -> bool:
+	return _save_timer != null and not _save_timer.is_stopped()
 
 
 func _notification(what: int) -> void:
 	match what:
 		NOTIFICATION_APPLICATION_FOCUS_OUT:
 			_background_muted = bool(get_value("mute_in_background"))
-			_set_bus_linear(&"Master", float(get_value("master_volume")))
+			_apply_master_bus()
 		NOTIFICATION_APPLICATION_FOCUS_IN:
 			_background_muted = false
-			_set_bus_linear(&"Master", float(get_value("master_volume")))
+			_apply_master_bus()
+
+
+## Master volume, or silence while the window is unfocused and "mute in background" is on.
+func _apply_master_bus() -> void:
+	_set_bus_linear(&"Master", master_bus_linear(float(get_value("master_volume")), _background_muted))
+
+
+static func master_bus_linear(master: float, background_muted: bool) -> float:
+	return 0.0 if background_muted else master
 
 
 static func options_in(category: String) -> Array[Dictionary]:
@@ -122,7 +155,10 @@ func set_value(key: String, raw: Variant) -> void:
 		return
 	values[key] = clamp_value(key, raw)
 	apply_all()
-	save_to_disk()
+	if _save_timer != null and _save_timer.is_inside_tree():
+		_save_timer.start(SAVE_DEBOUNCE_SEC)
+	else:
+		save_to_disk()
 
 
 func load_from_disk() -> void:
@@ -143,7 +179,7 @@ func save_to_disk() -> void:
 
 
 func apply_all() -> void:
-	_set_bus_linear(&"Master", 0.0 if _background_muted else float(get_value("master_volume")))
+	_apply_master_bus()
 	_set_bus_linear(&"Music", float(get_value("music_volume")))
 	_set_bus_linear(&"Ambient", float(get_value("ambient_volume")))
 	_set_bus_linear(&"Wildlife", float(get_value("wildlife_volume")))
