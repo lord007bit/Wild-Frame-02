@@ -66,10 +66,10 @@ static func assignment_rows(payload: Dictionary) -> Array[Dictionary]:
 ## Gear in catalogue order with ownership state from the save (starter kit when new).
 static func gear_rows(payload: Dictionary) -> Array[Dictionary]:
 	var prog: Dictionary = _progression(payload)
-	var owned: Array = prog.get("unlocked_items", []) as Array
-	if payload.is_empty():
-		owned = []
-		for s_id: StringName in UpgradeCatalog.STARTER_UNLOCKED_IDS:
+	var owned: Array = (prog.get("unlocked_items", []) as Array).duplicate()
+	# The starter kit is always granted on load (ProgressionManager.apply_save_dict).
+	for s_id: StringName in UpgradeCatalog.STARTER_UNLOCKED_IDS:
+		if not owned.has(String(s_id)):
 			owned.append(String(s_id))
 	var equipped: Array = [
 		str(prog.get("equipped_body_id", "body_harrier_m1")), str(prog.get("equipped_lens_id", "harrier_100_400")),
