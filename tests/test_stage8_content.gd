@@ -225,6 +225,7 @@ func _test_frontend_screens(runner: SceneTree) -> void:
 	runner.assert_true(str(cap[0]["text"]).begins_with("Red Fox"), "Last-frame print names the species")
 	runner.assert_true(str(cap[0]["text"]).contains("★★★★☆"), "Last-frame print shows its star rating")
 	await _test_frontend_journal(runner, host, menu)
+	runner.assert_approx(CameraSystem.capture_exposure_compensation(1.25) * 1.25, 1.0, 0.0001, "Capture camera cancels the display Brightness setting")
 	loading.set_progress(0.5)
 	loading.set_progress(0.2)
 	var shown: float = 0.0

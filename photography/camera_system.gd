@@ -730,10 +730,18 @@ func _build_capture_viewport() -> void:
 func _sync_capture_camera_transform() -> void:
 	if _capture_camera == null:
 		return
+	if _cam_attributes != null:
+		_cam_attributes.exposure_multiplier = capture_exposure_compensation(AppConfig.brightness)
 	if source_camera != null and is_instance_valid(source_camera):
 		_capture_camera.global_transform = source_camera.global_transform
 	else:
 		_capture_camera.global_transform = global_transform
+
+
+## The display Brightness setting scales the shared environment's tonemap exposure;
+## the capture camera cancels it so photos (and their exposure score) are unaffected.
+static func capture_exposure_compensation(display_brightness: float) -> float:
+	return 1.0 / maxf(display_brightness, 0.05)
 
 
 func _apply_camera_optics_to_nodes() -> void:
