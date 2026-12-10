@@ -105,6 +105,16 @@ func load_payload(slot_id: StringName = &"slot_01") -> Dictionary:
 	}
 
 
+## Verified, migrated payload for menu summaries — same recovery as `load_payload` but
+## emits no `load_completed` (the game must not react to the front-end browsing slots).
+func peek_payload(slot_id: StringName = &"slot_01") -> Dictionary:
+	for path: String in [get_slot_path(slot_id), get_backup_path(slot_id)]:
+		var res: Dictionary = _try_parse_and_verify_file(path)
+		if bool(res["ok"]):
+			return {"ok": true, "payload": SaveSchemaMigrator.migrate_to_latest(res["payload"] as Dictionary)}
+	return {"ok": false, "payload": {}}
+
+
 func delete_slot(slot_id: StringName = &"slot_01") -> void:
 	for p: String in [get_slot_path(slot_id), get_backup_path(slot_id), get_slot_path(slot_id) + ".tmp"]:
 		if FileAccess.file_exists(p):

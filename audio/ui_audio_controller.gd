@@ -13,6 +13,19 @@ const UI_WAV_PATHS: Dictionary = {
 	&"map": "res://audio/sfx/ui/ui_paper_map_slice.wav",
 	&"pin": "res://audio/sfx/ui/ui_photo_pin.wav",
 	&"tab": "res://audio/sfx/ui/ui_tab_switch.wav",
+	# Stage 8 front-end: real camera mechanics for the splash / menu / loading screens.
+	&"shutter": "res://audio/sfx/equipment/camera_shutter_single_mono_48k.wav",
+	&"focus": "res://audio/sfx/equipment/camera_autofocus_motor_normalized_mono_48k.wav",
+	&"strap": "res://audio/sfx/equipment/camera_strap_cloth_rustle_mono_48k.wav",
+}
+
+## Per-cue trims for `Signals.ui_feedback_requested` (front-end hover ticks sit low).
+const CUE_VOLUME_DB: Dictionary = {
+	&"discovery": -6.5,
+	&"dial": -13.0,
+	&"shutter": -9.0,
+	&"focus": -15.0,
+	&"strap": -12.0,
 }
 
 var streams: Dictionary = {}
@@ -106,7 +119,7 @@ func _on_gallery_toggled(_is_open: bool) -> void:
 
 
 func _on_ui_feedback_requested(cue_id: StringName) -> void:
-	play_cue(cue_id, -6.5 if cue_id == &"discovery" else -8.0)
+	play_cue(cue_id, float(CUE_VOLUME_DB.get(cue_id, -8.0)))
 
 
 func _stop_and_release_voices() -> void:

@@ -6,7 +6,8 @@ extends Node
 ## Smoothly crossfades 4 simultaneous stems (`circadian`, `wind`, `water`, `rain`)
 ## from player biome, proximity to lake/river/marsh, time-of-day, and weather.
 
-const AMBIENT_DIR: String = "res://Freesound - Sound and audio/Environmental ambience/"
+## Imported (packed into exports) — the old `.gdignore` source folder was never exported.
+const AMBIENT_DIR: String = "res://audio/ambience/"
 
 const LOOP_FILES: Dictionary = {
 	&"dawn_chorus": AMBIENT_DIR + "forest_dawn_bird_chorus_loop_48k.ogg",
