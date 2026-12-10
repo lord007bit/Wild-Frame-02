@@ -8,7 +8,9 @@ name: Release
 #   build      import check, export check, headless map-load smoke of the Linux export,
 #              expected-files manifest of both archives incl. exe version resource
 #   smoke-rendered  the Linux export on Xvfb + Mesa with the OpenGL (safe) and Vulkan
-#              (Forward+) renderers: real shaders, buffers and render targets
+#              (Forward+) renderers: real shaders, buffers and render targets. If the
+#              software Vulkan driver crashes the Forward+ run, the automatic recovery
+#              (crash sentinel -> OpenGL override -> clean relaunch) must work instead
 #   smoke-windows   headless map-load smoke of WildFrame.exe from the zip on Windows
 # Version/tag comes from `config/version` in project.godot (e.g. 0.8.0-stage7 -> v0.8.0-stage7);
 # release notes come from docs/releases/<tag>.md. If the release already exists, nothing runs.
@@ -215,7 +217,9 @@ jobs:
           name: smoke-rendered-${{ matrix.renderer }}
           path: |
             smoke_rendered_*.log
-            probe_*.log
+            smoke_recovery_*.log
+            gdb_*.log
+            verdict_*.txt
             smoke_logs_*
           retention-days: 7
 

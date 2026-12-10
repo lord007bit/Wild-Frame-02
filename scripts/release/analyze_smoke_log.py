@@ -42,16 +42,24 @@ def main() -> int:
     ap.add_argument("log", type=Path)
     ap.add_argument("--label", default="smoke")
     ap.add_argument("--max-errors", type=int, default=40)
+    ap.add_argument("--allow-crash", action="store_true",
+                    help="judge a run that is expected to die in the driver: skip the crash and clean-boot checks")
+    ap.add_argument("--require", action="append", default=[], help="regex the log must contain")
     ap.add_argument("--trace", type=Path, default=None, help="wildframe_trace.log to quote on failure")
     args = ap.parse_args()
     text = args.log.read_text(encoding="utf-8", errors="replace")
     lines = text.splitlines()
     problems: list[str] = []
 
-    if CLEAN_BOOT not in text:
+    if CLEAN_BOOT not in text and not args.allow_crash:
         problems.append("no clean-boot line: the game scene never finished building")
+    for pattern in args.require:
+        if not re.search(pattern, text):
+            problems.append(f"required line missing: {pattern}")
 
     for pattern, meaning in FATAL_PATTERNS:
+        if args.allow_crash and meaning == "crash":
+            continue
         hits = [ln.strip() for ln in lines if re.search(pattern, ln)]
         if hits:
             problems.append(f"{meaning}: {len(hits)}x, first: {hits[0][:300]}")
@@ -68,7 +76,7 @@ def main() -> int:
 
     for p in problems:
         print(f"::error title={args.label}::{p}")
-    clean = next((ln for ln in lines if CLEAN_BOOT in ln), "")
+    clean = next((ln for ln in lines if CLEAN_BOOT in ln), "no clean-boot line (crash allowed)")
     if problems:
         _print_tail(f"{args.label} log tail", lines)
         if args.trace is not None and args.trace.is_file():
