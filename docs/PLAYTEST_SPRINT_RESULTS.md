@@ -12,7 +12,7 @@ to check it by hand.
 | 2: Environment, rendering, LOD | `b25df08` | green |
 | 3: Photo, gear, audio | `b255452` | one Stage 1 test assumption fixed in phase 4 |
 | 4: Vehicle, animals, animation | `5c296d9` | green (all suites) |
-| 5: Polish, docs | this commit | n/a |
+| 5: Polish, docs | `44a0f80` | green |
 
 **Verification limits.** The sandbox has no Godot binary and no GPU. Every phase passed the
 conventions checker locally and the CI suite: Godot 4.7.2 import, headless smoke boot,
