@@ -28,6 +28,17 @@ jobs:
           python3 .skills/write-a-skill/scripts/skill_structure_validator.py .skills/wf-godot-conventions
           python3 .skills/write-a-skill/scripts/skill_review_checklist_runner.py .skills/wf-godot-conventions
 
+      - name: Release configuration checks (version sync, export presets, GDExtensions)
+        run: python3 scripts/release/check_release_config.py
+
+      - name: Smoke-log analyser self-test
+        run: |
+          printf 'Godot Engine v4.7.2\n[X] reserve booted cleanly under Godot 4.7.2\n' > /tmp/good.log
+          python3 scripts/release/analyze_smoke_log.py /tmp/good.log --label selftest-good > /dev/null
+          printf 'ERROR: Can'"'"'t create buffer of size: 2624 (VkResult error -10).\n' > /tmp/bad.log
+          if python3 scripts/release/analyze_smoke_log.py /tmp/bad.log --label selftest-bad > /dev/null; then echo "::error::analyser accepted a broken log"; exit 1; fi
+          echo "analyser self-test passed"
+
       - name: Run headless smoke boot & test suite
         run: |
           set -o pipefail

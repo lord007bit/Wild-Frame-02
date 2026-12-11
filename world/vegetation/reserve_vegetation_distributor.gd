@@ -389,7 +389,7 @@ static func _apply_wind_shader_to_mesh(
 	flutter_amp: float,
 	canopy_h: float
 ) -> ArrayMesh:
-	var dup_mesh: ArrayMesh = src_mesh.duplicate() as ArrayMesh
+	var dup_mesh: ArrayMesh = ensure_mesh_tangents(src_mesh.duplicate() as ArrayMesh)
 	for surf_idx: int in range(dup_mesh.get_surface_count()):
 		var orig_mat: Material = dup_mesh.surface_get_material(surf_idx)
 		var smat := ShaderMaterial.new()
@@ -411,6 +411,44 @@ static func _apply_wind_shader_to_mesh(
 				smat.set_shader_parameter("alpha_scissor", bmat.alpha_scissor_threshold)
 		dup_mesh.surface_set_material(surf_idx, smat)
 	return dup_mesh
+
+
+## Returns `mesh` with a tangent array on every triangle surface. Surfaces imported
+## without UVs get no tangents from `ensure_tangents`; give them a tangent orthogonal to
+## the normal so shaders that can write NORMAL_MAP draw without warnings.
+static func ensure_mesh_tangents(mesh: ArrayMesh) -> ArrayMesh:
+	if mesh == null:
+		return mesh
+	var needs_fix: bool = false
+	for surf_idx: int in range(mesh.get_surface_count()):
+		if (mesh.surface_get_format(surf_idx) & Mesh.ARRAY_FORMAT_TANGENT) == 0:
+			needs_fix = true
+	if not needs_fix:
+		return mesh
+	var fixed := ArrayMesh.new()
+	for surf_idx: int in range(mesh.get_surface_count()):
+		var arrays: Array = mesh.surface_get_arrays(surf_idx)
+		var prim: Mesh.PrimitiveType = mesh.surface_get_primitive_type(surf_idx)
+		if arrays[Mesh.ARRAY_TANGENT] == null and arrays[Mesh.ARRAY_NORMAL] != null:
+			arrays[Mesh.ARRAY_TANGENT] = _orthogonal_tangents(arrays[Mesh.ARRAY_NORMAL] as PackedVector3Array)
+		fixed.add_surface_from_arrays(prim, arrays)
+		fixed.surface_set_material(surf_idx, mesh.surface_get_material(surf_idx))
+		fixed.surface_set_name(surf_idx, mesh.surface_get_name(surf_idx))
+	return fixed
+
+
+static func _orthogonal_tangents(normals: PackedVector3Array) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	out.resize(normals.size() * 4)
+	for i: int in range(normals.size()):
+		var n: Vector3 = normals[i]
+		var ref: Vector3 = Vector3.UP if absf(n.y) < 0.95 else Vector3.RIGHT
+		var t: Vector3 = ref.cross(n).normalized()
+		out[i * 4] = t.x
+		out[i * 4 + 1] = t.y
+		out[i * 4 + 2] = t.z
+		out[i * 4 + 3] = 1.0
+	return out
 
 
 static func _extract_first_mesh(glb_path: String) -> Mesh:
@@ -455,13 +493,14 @@ static func _build_crossed_impostor_mesh(
 		var c := Vector3(hw, h, 0.0) if plane_idx == 0 else Vector3(0.0, h, hw)
 		var d := Vector3(-hw, h, 0.0) if plane_idx == 0 else Vector3(0.0, h, -hw)
 		var n := Vector3(0.0, 0.4, 0.9165) if plane_idx == 0 else Vector3(0.9165, 0.4, 0.0)
-		st.set_normal(n)
-		st.add_vertex(a)
-		st.add_vertex(b)
-		st.add_vertex(c)
-		st.add_vertex(a)
-		st.add_vertex(c)
-		st.add_vertex(d)
+		# UVs + generated tangents: the wind shader can write NORMAL_MAP, so Godot
+		# requires tangents on every mesh it draws (else one warning per impostor slot).
+		var quad: Array[Array] = [[a, Vector2(0.0, 1.0)], [b, Vector2(1.0, 1.0)], [c, Vector2(1.0, 0.0)], [a, Vector2(0.0, 1.0)], [c, Vector2(1.0, 0.0)], [d, Vector2(0.0, 0.0)]]
+		for corner: Array in quad:
+			st.set_normal(n)
+			st.set_uv(corner[1] as Vector2)
+			st.add_vertex(corner[0] as Vector3)
+	st.generate_tangents()
 	var mesh: ArrayMesh = st.commit()
 	if wind_shader != null and sway_flex > 0.0:
 		var smat := ShaderMaterial.new()

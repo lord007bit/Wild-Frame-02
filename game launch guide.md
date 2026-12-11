@@ -4,15 +4,16 @@ This guide takes you from **downloading the project from GitHub** to **playing W
 
 ## ⭐ Easiest way: download the ready-to-play release (no Godot needed)
 
-1. Open **https://github.com/lord007bit/Wild-Frame-02/releases** and click the latest release (e.g. **v0.10.0-stage9**).
+1. Open **https://github.com/lord007bit/Wild-Frame-02/releases** and click the latest release (e.g. **v0.10.1**).
 2. Under **Assets**, download:
-   - **Windows:** `WildFrame-v0.10.0-stage9-windows-x86_64.zip`
-   - **Linux:** `WildFrame-v0.10.0-stage9-linux-x86_64.tar.gz`
+   - **Windows:** `WildFrame-v0.10.1-windows-x86_64.zip`
+   - **Linux:** `WildFrame-v0.10.1-linux-x86_64.tar.gz`
 3. **Windows:**
    1. Right-click the zip, choose **Extract All…**, and extract to e.g. `C:\Games\WildFrame`.
    2. Double-click **`WildFrame.exe`**.
       - If SmartScreen appears, click **More info → Run anyway**. The exe is unsigned, which is normal for indie builds.
-   3. Keep `WildFrame.exe`, `WildFrame.pck` and the two `.dll` files together in the same folder.
+   3. Keep every file from the zip together in the same folder: `WildFrame.exe`, `WildFrame.console.exe`, `WildFrame.pck`, the two `.dll` files and `WildFrame (Safe Mode).cmd`.
+   4. **Older or integrated graphics (for example AMD Vega or Intel UHD):** if the Vulkan driver fails, the game switches itself to the OpenGL renderer and restarts once. You can also double-click **`WildFrame (Safe Mode).cmd`**, or pick Settings › Graphics › Renderer › *Safe (OpenGL)*. Logs for bug reports are in `%APPDATA%\Godot\app_userdata\WILD FRAME\logs\` (`wildframe_trace.log` and `godot.log`).
 4. **Linux:** extract it, then run `chmod +x WildFrame.x86_64 && ./WildFrame.x86_64`.
 5. The game opens on the splash and title screens (press any key), then the **main menu** (**W / S** or the arrow keys to select, **Enter** to open, **Esc** to go back):
    - **Continue**: resumes your most recent journal (autosave, quicksave or a named journal). The note under it shows where you were and how long ago.
@@ -22,7 +23,7 @@ This guide takes you from **downloading the project from GitHub** to **playing W
    - **Photo album**: your newest prints from the gallery.
    - **Equipment**: every camera body, lens and piece of field gear, what you own and what it costs (buy gear in the field guide's Gear tab, **J**).
    - **Controls**: a field card of every key, in tabs (← / → or Q / E to switch).
-   - **Settings**: 27 options in five tabs (Audio, Display, Graphics, Camera & controls, Accessibility). Changes apply immediately and are remembered.
+   - **Settings**: 28 options in five tabs (Audio, Display, Graphics, Camera & controls, Accessibility). Changes apply immediately and are remembered.
    - **Exit**: leave the game.
 6. In the reserve, click in the window to capture the mouse. **Esc** opens the pause menu. The controls are listed further down this guide.
 

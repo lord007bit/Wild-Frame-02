@@ -39,8 +39,11 @@ func build_world() -> void:
 	if is_built:
 		return
 	var seed_val: int = DeterministicRng.get_master_seed() if DeterministicRng != null else 472026
+	GraphicsSafety.trace("world: lighting, sky and horizon")
 	_setup_lighting_and_atmosphere()
 	_setup_distant_horizon_ring()
+
+	GraphicsSafety.trace("world: terrain (%.0f m spacing, %d px regions)" % [terrain_vertex_spacing_m, terrain_region_px])
 
 	terrain = ReserveTerrainGenerator.create_terrain_node(
 		terrain_vertex_spacing_m, terrain_region_px
@@ -53,15 +56,18 @@ func build_world() -> void:
 		if DeterministicRng != null
 		else RandomNumberGenerator.new()
 	)
+	GraphicsSafety.trace("world: vegetation and rock instancing")
 	vegetation_summary = ReserveVegetationDistributor.populate_vegetation(
 		terrain, foliage_rng, foliage_sample_step_m
 	)
+	GraphicsSafety.trace("world: %d vegetation instances; water bodies" % int(vegetation_summary.get("total", 0)))
 
 	water_system = ReserveWaterSystem.new()
 	water_system.name = "ReserveWaterSystem"
 	add_child(water_system)
 	water_system.build_water_bodies()
 
+	GraphicsSafety.trace("world: region streaming and atmosphere")
 	streaming_manager = RegionStreamingManager.new()
 	streaming_manager.name = "RegionStreamingManager"
 	add_child(streaming_manager)
@@ -73,6 +79,7 @@ func build_world() -> void:
 	add_child(atmosphere_director)
 	atmosphere_director.setup_director(sun_light, world_env)
 	is_built = true
+	GraphicsSafety.trace("world: built")
 
 
 func sample_ground_height(x: float, z: float) -> float:

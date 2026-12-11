@@ -69,6 +69,27 @@ func show_title() -> void:
 
 func show_menu() -> void:
 	_swap_to(MainMenuScreen.new())
+	_show_graphics_notice(GraphicsSafety.consume_notice())
+
+
+## One-time note after GraphicsSafety moved the game onto the safe (OpenGL) renderer.
+func _show_graphics_notice(text: String) -> void:
+	if text.is_empty():
+		return
+	var note: Label = FrontendStyle.label(text, FrontendStyle.FONT_BODY_ITALIC, 16, FrontendStyle.PAPER)
+	note.name = "GraphicsNotice"
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	note.z_index = 20
+	add_child(note)
+	note.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	note.custom_minimum_size = Vector2(900.0, 0.0)
+	note.position = Vector2((size.x - 900.0) * 0.5, size.y - 120.0)
+	var tw: Tween = create_tween()
+	tw.tween_interval(12.0)
+	tw.tween_property(note, "modulate:a", 0.0, 1.5)
+	tw.tween_callback(note.queue_free)
 
 
 ## Ink crossfade: veil up, replace the screen, veil down.

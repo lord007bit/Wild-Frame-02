@@ -1,7 +1,17 @@
 name: Release
 
 # Builds playable Windows x86_64 + Linux x86_64 exports with the pinned Godot 4.7.2-stable
-# toolchain, smoke-boots each build on its own OS, and publishes a GitHub Release.
+# toolchain, validates them, and publishes a GitHub Release. Gates (any failure blocks the
+# release):
+#   check      version sync (project.godot / AppConfig / exe file version / notes) and
+#              export-preset + GDExtension sanity (scripts/release/check_release_config.py)
+#   build      import check, export check, headless map-load smoke of the Linux export,
+#              expected-files manifest of both archives incl. exe version resource
+#   smoke-rendered  the Linux export on Xvfb + Mesa with the OpenGL (safe) and Vulkan
+#              (Forward+) renderers: real shaders, buffers and render targets. If the
+#              software Vulkan driver crashes the Forward+ run, the automatic recovery
+#              (crash sentinel -> OpenGL override -> clean relaunch) must work instead
+#   smoke-windows   headless map-load smoke of WildFrame.exe from the zip on Windows
 # Version/tag comes from `config/version` in project.godot (e.g. 0.8.0-stage7 -> v0.8.0-stage7);
 # release notes come from docs/releases/<tag>.md. If the release already exists, nothing runs.
 
@@ -34,7 +44,13 @@ jobs:
         with:
           sparse-checkout: |
             project.godot
+            export_presets.cfg
+            core/app_config.gd
+            addons
             docs/releases
+            scripts/release
+      - name: Release configuration checks
+        run: python3 scripts/release/check_release_config.py
       - id: v
         env:
           GH_TOKEN: ${{ github.token }}
@@ -94,7 +110,21 @@ jobs:
           set -euo pipefail
           GODOT="$(./scripts/ensure_godot.sh)"
           echo "GODOT=$GODOT" >> "$GITHUB_ENV"
-          "$GODOT" --headless --path . --import 2>&1 | tail -n 20
+          # Pass 1 imports assets and builds the class cache (first-run parse noise is
+          # expected); pass 2 must be clean.
+          "$GODOT" --headless --path . --import > /tmp/import_pass1.log 2>&1 || true
+          tail -n 5 /tmp/import_pass1.log
+          set +e
+          "$GODOT" --headless --path . --import > /tmp/import.log 2>&1
+          rc=$?
+          set -e
+          tail -n 20 /tmp/import.log
+          # Import check: a broken import ships missing or empty resources in the .pck.
+          if grep -nE 'SCRIPT ERROR|Parse Error|Error importing|Failed to import|Failed loading resource' /tmp/import.log | head -n 20 > /tmp/import_errors.txt && [ -s /tmp/import_errors.txt ]; then
+            while IFS= read -r l; do echo "::error title=import::$l"; done < /tmp/import_errors.txt
+            exit 1
+          fi
+          if [ "$rc" -ne 0 ]; then echo "::error title=import::godot --import exited $rc"; exit 1; fi
 
       - name: Export Windows & Linux builds
         run: |
@@ -102,28 +132,25 @@ jobs:
           mkdir -p /tmp/out/windows /tmp/out/linux
           "$GODOT" --headless --path . --export-release "Windows Desktop" /tmp/out/windows/WildFrame.exe 2>&1 | tee /tmp/export_win.log
           "$GODOT" --headless --path . --export-release "Linux" /tmp/out/linux/WildFrame.x86_64 2>&1 | tee /tmp/export_linux.log
-          grep -hE 'ERROR|error:|WARNING' /tmp/export_win.log /tmp/export_linux.log | grep -v 'Node.js' | head -n 25 | while IFS= read -r l; do echo "::warning title=export log::$l"; done
-          ls -la /tmp/out/windows /tmp/out/linux
-          for f in /tmp/out/windows/WildFrame.exe /tmp/out/windows/WildFrame.pck \
-                   /tmp/out/windows/libterrain.windows.release.x86_64.dll \
-                   /tmp/out/windows/liblimboai.windows.template_release.x86_64.dll \
-                   /tmp/out/linux/WildFrame.x86_64 /tmp/out/linux/WildFrame.pck; do
-            if [ ! -s "$f" ]; then echo "::error title=export missing::$f"; exit 1; fi
-          done
+          grep -hE 'ERROR|error:|WARNING' /tmp/export_win.log /tmp/export_linux.log | grep -v 'Node.js' | head -n 25 | while IFS= read -r l; do echo "::warning title=export log::$l"; done || true
+          if grep -hE 'SCRIPT ERROR|Parse Error|Failed to export|Cannot export|Project export failed' /tmp/export_win.log /tmp/export_linux.log | head -n 10 > /tmp/export_errors.txt && [ -s /tmp/export_errors.txt ]; then
+            while IFS= read -r l; do echo "::error title=export::$l"; done < /tmp/export_errors.txt
+            exit 1
+          fi
+          ls -laR /tmp/out/windows /tmp/out/linux
           du -sh /tmp/out/windows /tmp/out/linux | while read -r l; do echo "::notice title=export size::$l"; done
 
-      - name: Smoke-boot Linux export
+      - name: Headless map-load smoke of the Linux export
         run: |
           set -uo pipefail
-          cd /tmp/out/linux
-          chmod +x WildFrame.x86_64
-          out="$(timeout 600 ./WildFrame.x86_64 --headless -- --smoke-boot 2>&1)"; rc=$?
-          echo "$out" | tail -n 30
-          if ! grep -q "booted cleanly" <<< "$out"; then
-            echo "$out" | grep -E 'ERROR|SCRIPT' | head -n 20 | while IFS= read -r l; do echo "::error title=linux smoke::$l"; done
-            echo "::error title=linux smoke::exit $rc, no clean boot line"; exit 1
-          fi
-          echo "::notice title=linux smoke::$(grep 'booted cleanly' <<< "$out")"
+          chmod +x /tmp/out/linux/WildFrame.x86_64
+          # Menu -> SceneDirector threaded load -> reserve build, all from the exported .pck.
+          # Steps run under bash -e: keep a crash or timeout from skipping the log analysis.
+          rc=0
+          (cd /tmp/out/linux && timeout 600 ./WildFrame.x86_64 --headless -- --smoke-boot) > /tmp/smoke_headless.log 2>&1 || rc=$?
+          echo "exit code: $rc"
+          tail -n 40 /tmp/smoke_headless.log
+          python3 scripts/release/analyze_smoke_log.py /tmp/smoke_headless.log --label "linux headless smoke" --max-errors 40
 
       - name: Package
         run: |
@@ -133,6 +160,9 @@ jobs:
           cp "docs/releases/${TAG}.md" /tmp/out/linux/README.md
           cp CREDITS.md /tmp/out/windows/CREDITS.md
           cp CREDITS.md /tmp/out/linux/CREDITS.md
+          cp "scripts/release/WildFrame (Safe Mode).cmd" /tmp/out/windows/
+          cp scripts/release/WildFrame-safe-mode.sh /tmp/out/linux/
+          chmod +x /tmp/out/linux/WildFrame-safe-mode.sh /tmp/out/linux/WildFrame.x86_64
           (cd /tmp/out/windows && zip -q -r -9 "/tmp/dist/WildFrame-${TAG}-windows-x86_64.zip" .)
           (cd /tmp/out/linux && tar -czf "/tmp/dist/WildFrame-${TAG}-linux-x86_64.tar.gz" .)
           (cd /tmp/dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
@@ -143,12 +173,55 @@ jobs:
             echo "::notice title=asset::$(basename "$f") $(du -h "$f" | cut -f1)"
           done
 
+      - name: Expected-files manifest check
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet pefile
+          python3 scripts/release/check_release_package.py "/tmp/dist/WildFrame-${TAG}-windows-x86_64.zip" scripts/release/manifest_windows.txt --version "${TAG#v}"
+          python3 scripts/release/check_release_package.py "/tmp/dist/WildFrame-${TAG}-linux-x86_64.tar.gz" scripts/release/manifest_linux.txt
+
       - uses: actions/upload-artifact@v4
         with:
           name: dist
           path: /tmp/dist/*
           retention-days: 3
           compression-level: 0
+
+  smoke-rendered:
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        renderer: [gl_compatibility, forward_plus]
+    env:
+      TAG: ${{ needs.check.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/release
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - name: Install Xvfb and Mesa (llvmpipe OpenGL, lavapipe Vulkan)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q xvfb xauth mesa-vulkan-drivers libvulkan1 libgl1-mesa-dri libglx-mesa0 libegl1
+      - name: Rendered map-load smoke (${{ matrix.renderer }})
+        run: scripts/release/smoke_rendered_linux.sh "dist/WildFrame-${TAG}-linux-x86_64.tar.gz" "${{ matrix.renderer }}" 60
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-rendered-${{ matrix.renderer }}
+          path: |
+            smoke_rendered_*.log
+            smoke_recovery_*.log
+            gdb_*.log
+            verdict_*.txt
+            smoke_logs_*
+          retention-days: 7
 
   smoke-windows:
     needs: [check, build]
@@ -166,6 +239,13 @@ jobs:
         run: |
           Expand-Archive -Path "dist/WildFrame-$env:TAG-windows-x86_64.zip" -DestinationPath game
           Get-ChildItem game
+          $want = ($env:TAG.TrimStart('v') -replace '^(\d+\.\d+\.\d+).*$', '$1') + '.0'
+          $vi = (Get-Item game\WildFrame.exe).VersionInfo
+          Write-Output "WildFrame.exe FileVersion=$($vi.FileVersion) ProductVersion=$($vi.ProductVersion) (expected $want)"
+          if ($vi.FileVersion -ne $want) { Write-Output "::error title=windows exe::FileVersion $($vi.FileVersion) != $want"; exit 1 }
+          foreach ($f in @('WildFrame.console.exe','WildFrame.pck','libterrain.windows.release.x86_64.dll','liblimboai.windows.template_release.x86_64.dll','WildFrame (Safe Mode).cmd')) {
+            if (-not (Test-Path -LiteralPath "game\$f")) { Write-Output "::error title=windows package::$f missing next to WildFrame.exe"; exit 1 }
+          }
           $p = Start-Process -FilePath "game\WildFrame.exe" -ArgumentList '--headless','--','--smoke-boot' `
             -RedirectStandardOutput out.txt -RedirectStandardError err.txt -PassThru -NoNewWindow
           if (-not $p.WaitForExit(900000)) { $p.Kill(); Write-Output "::error title=windows smoke::timed out" ; exit 1 }
@@ -176,11 +256,16 @@ jobs:
             Write-Output "::error title=windows smoke::exit $($p.ExitCode), no clean boot line"
             exit 1
           }
+          $fatal = $out -split "`n" | Select-String -Pattern 'SCRIPT ERROR|Parse Error|Failed loading resource|Resource file not found|No loader found|RENDERING DEVICE FAILURE'
+          if ($fatal) {
+            $fatal | Select-Object -First 20 | ForEach-Object { Write-Output "::error title=windows smoke::$_" }
+            exit 1
+          }
           $line = ($out -split "`n" | Select-String -Pattern 'booted cleanly' | Select-Object -First 1)
           Write-Output "::notice title=windows smoke::$line"
 
   publish:
-    needs: [check, build, smoke-windows]
+    needs: [check, build, smoke-rendered, smoke-windows]
     runs-on: ubuntu-latest
     env:
       TAG: ${{ needs.check.outputs.tag }}

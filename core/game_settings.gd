@@ -35,6 +35,7 @@ const OPTIONS: Array[Dictionary] = [
 	{"key": "vsync", "category": "display", "label": "V-Sync", "type": "toggle", "default": true},
 	{"key": "frame_limit", "category": "display", "label": "Frame limit", "type": "choice", "choices": ["Unlimited", "30", "60", "120", "144"], "default": 0},
 	{"key": "brightness", "category": "display", "label": "Brightness", "type": "slider", "min": 0.6, "max": 1.4, "step": 0.05, "default": 1.0},
+	{"key": "renderer", "category": "graphics", "label": "Renderer", "type": "choice", "choices": ["Standard (Vulkan)", "Safe (OpenGL)"], "default": 0},
 	{"key": "quality", "category": "graphics", "label": "Render quality", "type": "choice", "choices": ["Low", "Medium", "High", "Ultra"], "default": 2},
 	{"key": "anti_aliasing", "category": "graphics", "label": "Anti-aliasing", "type": "choice", "choices": ["Off", "FXAA", "TAA"], "default": 0},
 	{"key": "ambient_occlusion", "category": "graphics", "label": "Ambient occlusion", "type": "toggle", "default": true},
@@ -137,10 +138,20 @@ static func clamp_value(key: String, raw: Variant) -> Variant:
 			return clampi(int(raw), 0, (opt["choices"] as Array).size() - 1)
 
 
+## Options that "Restore defaults" keeps: the renderer is a hardware decision (the safe
+## renderer may be the only one that runs), not a preference to reset.
+const KEEP_ON_RESET: Array[String] = ["renderer"]
+
+
 func reset_to_defaults(apply_now: bool = true) -> void:
+	var kept: Dictionary = {}
+	for key: String in KEEP_ON_RESET:
+		if values.has(key):
+			kept[key] = values[key]
 	values.clear()
 	for opt: Dictionary in OPTIONS:
 		values[str(opt["key"])] = opt["default"]
+	values.merge(kept, true)
 	if apply_now:
 		apply_all()
 		save_to_disk()
@@ -163,12 +174,13 @@ func set_value(key: String, raw: Variant) -> void:
 
 func load_from_disk() -> void:
 	var cfg := ConfigFile.new()
-	if cfg.load(SETTINGS_PATH) != OK:
-		return
-	for opt: Dictionary in OPTIONS:
-		var key: String = str(opt["key"])
-		if cfg.has_section_key("settings", key):
-			values[key] = clamp_value(key, cfg.get_value("settings", key))
+	if cfg.load(SETTINGS_PATH) == OK:
+		for opt: Dictionary in OPTIONS:
+			var key: String = str(opt["key"])
+			if cfg.has_section_key("settings", key):
+				values[key] = clamp_value(key, cfg.get_value("settings", key))
+	# The renderer lives in GraphicsSafety's override file (read before the engine starts).
+	values["renderer"] = GraphicsSafety.preferred_renderer
 
 
 func save_to_disk() -> void:
@@ -202,6 +214,7 @@ func apply_all() -> void:
 	AppConfig.volumetric_fog_enabled = bool(get_value("volumetric_fog"))
 	AppConfig.color_grading_enabled = bool(get_value("color_grading"))
 	AppConfig.set_quality_preset(int(get_value("quality")) as AppConfig.QualityPreset)
+	GraphicsSafety.set_preferred_renderer(int(get_value("renderer")))
 	Engine.max_fps = frame_limit_fps(int(get_value("frame_limit")))
 	_apply_viewport()
 	if not AppConfig.headless_mode:
@@ -221,7 +234,8 @@ func _apply_viewport() -> void:
 	vp.scaling_3d_scale = float(get_value("resolution_scale"))
 	var aa: int = int(get_value("anti_aliasing"))
 	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if aa == 1 else Viewport.SCREEN_SPACE_AA_DISABLED
-	vp.use_taa = aa == 2 and not AppConfig.headless_mode
+	# The Compatibility (safe) renderer has no TAA.
+	vp.use_taa = aa == 2 and not AppConfig.headless_mode and not GraphicsSafety.is_safe_renderer()
 
 
 ## Window mode / V-Sync only touch the display server when they actually change.

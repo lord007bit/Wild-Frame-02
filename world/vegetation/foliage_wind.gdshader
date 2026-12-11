@@ -22,6 +22,18 @@ varying vec3 v_instance_color;
 
 void vertex() {
 	v_instance_color = COLOR.rgb;
+	// The renderer needs a tangent basis for NORMAL_MAP. Some imported tree surfaces
+	// carry none (no UVs at import), which made Forward+ print one warning per foliage
+	// instance. Writing TANGENT here keeps a valid basis on every mesh: real tangents are
+	// only re-orthogonalised; missing ones get one perpendicular to the normal.
+	float bin_sign = dot(cross(NORMAL, TANGENT), BINORMAL) < 0.0 ? -1.0 : 1.0;
+	vec3 tan_ortho = TANGENT - NORMAL * dot(NORMAL, TANGENT);
+	if (dot(tan_ortho, tan_ortho) < 1e-6) {
+		vec3 tan_ref = abs(NORMAL.y) < 0.95 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+		tan_ortho = cross(tan_ref, NORMAL);
+	}
+	TANGENT = normalize(tan_ortho);
+	BINORMAL = cross(NORMAL, TANGENT) * bin_sign;
 	vec3 world_origin = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	float phase_seed = dot(world_origin.xz, vec2(0.137, 0.193));
 

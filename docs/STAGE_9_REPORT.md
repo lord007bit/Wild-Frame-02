@@ -66,7 +66,7 @@ You asked for the custom screen's sections, no Field notes & credits, and a Cont
 ### 3.2 Your option picks, implemented
 - **Logo (A large, C small):** the line-art shield is on the splash, title, menu, loading, intermission and pause screens, and the empty Polaroid. The compact mark is the window icon (`icon.svg`) and is used automatically below 72 px.
 - **Controls guide (A, field card):** 42 bindings in five tabs (On foot, Camera with the exposure dials, Field kit, Driving, System). They were taken from the real input map in `project.godot`, the camera dial handler and the jeep code. Switch tabs with ← / → or Q / E. It is on the main menu and the pause menu.
-- **Settings (B, full-screen journal page):** 27 options in five tabs (up from 11). Each row shows a hint, and there is Restore defaults. Changes apply live and are saved to `user://settings.cfg`.
+- **Settings (B, full-screen journal page):** 27 options in five tabs (up from 11; v0.10.1 adds a 28th, Graphics › Renderer). Each row shows a hint, and there is Restore defaults. Changes apply live and are saved to `user://settings.cfg`.
   - **Audio:** master, music, ambience, wildlife, effects, mute in background.
   - **Display:** window mode, resolution scale, V-Sync, frame limit, brightness.
   - **Graphics:** quality, anti-aliasing (Off / FXAA / TAA), ambient occlusion, bloom, volumetric fog, colour grading.

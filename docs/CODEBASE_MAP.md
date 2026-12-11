@@ -33,6 +33,8 @@ Wild-Frame-02/
 ├── core/                             # App bootstrap & global singletons (Autoloads)
 │   ├── signals.gd                    # `Signals` autoload — typed EventBus (world, POI, streaming, player, noise, gear, AI, photo)
 │   ├── app_config.gd                 # `AppConfig` autoload — collision layers, presets & comfort/accessibility flags
+│   ├── graphics_safety.gd            # `GraphicsSafety` autoload — GPU-driver failure watch → safe (Compatibility) renderer via `user://graphics_override.cfg` + restart, map-load crash sentinel, flushed `user://logs/wildframe_trace.log`
+│   ├── render_failure_logger.gd      # `RenderFailureLogger` (Logger) — thread-safe capture of rendering-device resource failures for `GraphicsSafety`
 │   ├── deterministic_rng.gd          # `DeterministicRng` autoload — seeded named RNG streams
 │   ├── game_clock.gd                 # `GameClock` autoload — 24h clock, dawn/day/dusk/night phases, wind & weather state
 │   ├── perf_monitor.gd               # `PerfMonitor` — FPS, frame-ms, draw-call, node-count & static-RAM sampler
@@ -169,16 +171,18 @@ Wild-Frame-02/
 │   ├── test_stage5_progression.gd    # Rigged `.glb` species, Field Guide, contracts, gear/blind/calls, `v0→v1` & `.bak` recovery (`125` assertions)
 │   ├── test_stage6_immersion.gd      # All 18 rigged species + SVGs, 24h sky/8 HDRIs/4 LUTs, 6 weathers + thunder, Gerstner/rain water, foliage wind & 3D audio
 │   ├── test_stage7_visual_pass.gd    # Stage 7 species GLBs, photoreal flora slots, POI dressing, clue decals, R5/24-105 viewmodel, Safari Cruiser travel/hide/scope & save
+│   ├── test_release_hardening.gd     # 0.10.1: RD-failure logger, safe-renderer override/restart args, headless no-switch, trace log, renderer setting, foliage tangents
 │   └── test_stage8_content.gd        # Catalogs, secrets in world, driving rules, rig states, settings, save summaries, front-end screens, pause/Esc, fieldcraft → perception, save/restore
 │
 ├── scripts/                          # Deterministic build, test, hook & asset-hygiene tooling
 │   ├── ensure_godot.sh               # Resolves/verifies pinned Godot 4.7.2-stable binary in `.cache/godot/`
 │   ├── run_tests.sh                  # Runs GDScript linter + headless import + smoke boot + unit tests
 │   ├── install_hooks.sh              # Wires `.githooks/pre-commit` (`karpathy-coder` + `wf-godot-conventions`)
-│   └── purge_excluded_assets.sh      # Purges audited Batch 1/2 excluded archives post-merge
+│   ├── purge_excluded_assets.sh      # Purges audited Batch 1/2 excluded archives post-merge
+│   └── release/                      # Release gates: version/preset check, expected-files manifests + checker, smoke-log analyser, rendered Xvfb smoke, Safe Mode launchers
 │
 ├── .skills/                          # Installed agent skills + custom `wf-godot-conventions` skill
-└── .github/workflows/ci.yml          # Headless CI pipeline on Godot 4.7.2-stable
+└── .github/workflows/                # ci.yml (headless tests + release-config check), release.yml (export, smoke, manifest, publish)
 ```
 
 ---

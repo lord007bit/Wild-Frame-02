@@ -23,6 +23,7 @@ const HINTS: Dictionary = {
 	"vsync": "Locks frames to the display refresh to stop tearing.",
 	"frame_limit": "Caps the frame rate to save power and heat.",
 	"brightness": "Scales the exposure of the day-night light.",
+	"renderer": "Safe uses OpenGL for older and integrated graphics chips. Takes effect the next time the game starts.",
 	"quality": "Shadow distance, ambient occlusion, indirect light, bloom and MSAA together.",
 	"anti_aliasing": "Smooths edges on top of the quality preset. TAA is softest and steadiest on foliage.",
 	"ambient_occlusion": "Contact shadows under trees, rocks and animals (Medium quality and up).",
