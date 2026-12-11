@@ -132,7 +132,7 @@ It is restyled to match: logo, numbered journal entries, gold selection bar. The
 ## 6. Known Limitations (honest)
 1. **No GPU review.** The sandbox has no GPU or display. Every new screen was checked to build, lay out and behave headless, and the art was previewed as images, but none of it has been seen running on screen. Please look at the five screens, the Settings page, the Controls card and the trees in a real window.
 2. **Render toggles change photo pixels.** Bloom, ambient occlusion, volumetric fog and colour grading are visual settings and also affect what the camera captures. This was already true of the quality preset. Only Brightness is compensated, because it is a pure exposure multiplier.
-3. **K is bound twice by design:** white balance with the viewfinder raised, wildlife call with it lowered. The Controls card says so.
+3. ~~**K is bound twice by design:** white balance with the viewfinder raised, wildlife call with it lowered.~~ *Superseded by the playtest sprint (X1): white balance moved to **N**, so K is only the wildlife call.*
 4. **Megascans licence caveat** (unchanged since Stage 7).
 
 ---

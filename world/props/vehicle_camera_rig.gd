@@ -38,6 +38,7 @@ func _ready() -> void:
 	camera.far = 4500.0
 	camera.fov = 70.0
 	add_child(camera)
+	set_process(false)
 
 
 func cycle_view() -> StringName:
@@ -53,6 +54,8 @@ func set_view(new_view: StringName) -> void:
 		var vp: Viewport = get_viewport()
 		_return_camera = vp.get_camera_3d() if vp != null else null
 	view = new_view
+	# Only the chase/trackside views need a per-frame update.
+	set_process(view != VIEW_CABIN)
 	if view == VIEW_CABIN:
 		if _return_camera != null and is_instance_valid(_return_camera):
 			_return_camera.make_current()
