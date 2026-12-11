@@ -6,12 +6,19 @@ extends CharacterBody3D
 ## stamina + breath-hold steadiness, surface-varying footsteps/noise, physical
 ## equipment raise/lower, and context interaction.
 
+## Authored stair ramps may be steeper than the terrain walk limit.
+const STAIRS_MAX_SLOPE_DEG: float = 50.0
+## The interaction ray refreshes every N physics ticks (focus prompt); `E` always re-casts.
+const FOCUS_REFRESH_TICKS: int = 4  # 15 Hz at 60 physics ticks (#23)
+
 @export var movement_config: PlayerMovementConfig
 
 var state_machine: PlayerStateMachine = PlayerStateMachine.new()
 var stamina_breath: PlayerStaminaBreath
 var surface_noise: PlayerSurfaceNoise
 var camera_rig: PlayerCameraRig
+var seat_controller: PlayerSeatController
+var tripod_mount: TripodMount
 
 var is_crouched: bool = false
 var is_mantling: bool = false
@@ -27,6 +34,11 @@ var _mantle_elapsed_sec: float = 0.0
 var _mantle_start_pos: Vector3 = Vector3.ZERO
 var _mantle_target_pos: Vector3 = Vector3.ZERO
 var _heading_emit_accum_sec: float = 0.0
+## Seconds left during which an authored stair ramp (meta `is_stairs`) was touched; the
+## floor limit is relaxed only then so tower/porch flights climb but hillsides do not.
+var _stairs_contact_sec: float = 0.0
+var _focus_tick: int = 0
+var _has_captured_mouse: bool = false
 
 # Synthetic input state for deterministic headless verification
 var _use_synthetic_input: bool = false
@@ -50,13 +62,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _use_synthetic_input:
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		_has_captured_mouse = true
 		var mm: InputEventMouseMotion = event as InputEventMouseMotion
 		var look: Vector2 = scaled_look_delta(mm.relative, camera_rig.equipment_rig.active_equipment != PlayerEquipmentRig.EQUIP_NONE)
+		if seat_controller != null and seat_controller.active and seat_controller.seat_kind == PlayerSeatController.SCOPE_KIND:
+			look *= minf(1.0, 1.5 / maxf(seat_controller.magnification, 1.0))
 		camera_rig.apply_look_delta(look.x, look.y)
 	elif event is InputEventMouseButton and event.is_pressed():
 		var mb: InputEventMouseButton = event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT and not AppConfig.headless_mode and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			_has_captured_mouse = true
 	elif event.is_action_pressed("ui_cancel") and not AppConfig.headless_mode:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -74,9 +90,13 @@ func _physics_process(delta: float) -> void:
 
 
 func step_simulation(delta: float) -> void:
+	_tick_flashlight(delta)
 	if is_seated:
 		velocity = Vector3.ZERO
+		if seat_controller != null and seat_controller.active:
+			_tick_prop_seat(delta)
 		camera_rig.equipment_rig.tick(delta, global_position)
+		tripod_mount.tick(delta)
 		_emit_heading_periodic(delta)
 		return
 	var move_vec: Vector2 = _read_move_vector()
@@ -151,7 +171,10 @@ func step_simulation(delta: float) -> void:
 	var optics_open: bool = camera_rig.equipment_rig.active_equipment != PlayerEquipmentRig.EQUIP_NONE
 	stamina_breath.tick(delta, state_machine.current_state, horiz_speed, wants_hold_breath, optics_open, movement_config)
 	camera_rig.equipment_rig.tick(delta, global_position)
-	camera_rig.interactor.update_focus()
+	_focus_tick += 1
+	if _focus_tick >= FOCUS_REFRESH_TICKS:
+		_focus_tick = 0
+		camera_rig.interactor.update_focus()
 
 	var local_vel: Vector3 = Basis(Vector3.UP, -camera_rig.yaw_rad) * velocity
 	camera_rig.tick_camera(
@@ -225,15 +248,23 @@ func _compute_slope_speed_scale(grounded: bool, wish_dir: Vector3) -> float:
 
 
 func _clamp_steep_wall_push() -> void:
+	var touched_stairs: bool = false
 	for i: int in range(get_slide_collision_count()):
 		var col: KinematicCollision3D = get_slide_collision(i)
 		if col == null:
+			continue
+		var collider: Object = col.get_collider()
+		if collider != null and collider.has_meta(&"is_stairs"):
+			touched_stairs = true
 			continue
 		var n: Vector3 = col.get_normal()
 		var angle_rad: float = acos(clampf(n.dot(Vector3.UP), -1.0, 1.0))
 		if angle_rad > deg_to_rad(movement_config.max_slope_deg) + 0.02 and angle_rad < PI * 0.55:
 			if velocity.y > 0.0:
 				velocity.y = 0.0
+	_stairs_contact_sec = 0.35 if touched_stairs else maxf(_stairs_contact_sec - get_physics_process_delta_time(), 0.0)
+	var limit_deg: float = maxf(movement_config.max_slope_deg, STAIRS_MAX_SLOPE_DEG) if _stairs_contact_sec > 0.0 else movement_config.max_slope_deg
+	floor_max_angle = deg_to_rad(limit_deg)
 
 
 func _has_standing_headroom() -> bool:
@@ -340,25 +371,62 @@ func _tick_mantle(delta: float) -> void:
 
 func _handle_equipment_and_interact_inputs() -> void:
 	if _read_action_just_pressed(&"raise_camera"):
-		var target_cam: StringName = (
-			PlayerEquipmentRig.EQUIP_NONE
-			if camera_rig.equipment_rig.active_equipment == PlayerEquipmentRig.EQUIP_CAMERA
-			else PlayerEquipmentRig.EQUIP_CAMERA
-		)
-		camera_rig.equipment_rig.set_requested_equipment(target_cam, global_position)
+		_toggle_equipment(PlayerEquipmentRig.EQUIP_CAMERA)
 	elif _read_action_just_pressed(&"binoculars"):
-		var target_bino: StringName = (
-			PlayerEquipmentRig.EQUIP_NONE
-			if camera_rig.equipment_rig.active_equipment == PlayerEquipmentRig.EQUIP_BINOCULARS
-			else PlayerEquipmentRig.EQUIP_BINOCULARS
-		)
-		camera_rig.equipment_rig.set_requested_equipment(target_bino, global_position)
+		_toggle_equipment(PlayerEquipmentRig.EQUIP_BINOCULARS)
 
-	if _read_action_just_pressed(&"deploy_tripod"):
-		camera_rig.equipment_rig.toggle_tripod(is_on_floor(), global_position)
+	if _read_action_just_pressed(&"deploy_tripod") and _world_input_allowed():
+		tripod_mount.on_tripod_key()
+	tripod_mount.tick(0.0)
 
-	if _read_action_just_pressed(&"interact"):
+	if _read_action_just_pressed(&"interact") and _world_input_allowed():
 		camera_rig.interactor.try_interact(self)
+
+
+func _tick_flashlight(delta: float) -> void:
+	if camera_rig.flashlight == null:
+		return
+	if _read_action_just_pressed(&"toggle_flashlight") and _world_input_allowed():
+		camera_rig.flashlight.toggle()
+	camera_rig.flashlight.tick(delta, global_position)
+
+
+## Bench / viewing-port / telescope seat: camera and binoculars stay usable on benches
+## and blind ports (not on the telescope, which is its own optic); E stands up.
+func _tick_prop_seat(delta: float) -> void:
+	if seat_controller.seat_kind != PlayerSeatController.SCOPE_KIND:
+		if _read_action_just_pressed(&"raise_camera"):
+			_toggle_equipment(PlayerEquipmentRig.EQUIP_CAMERA)
+		elif _read_action_just_pressed(&"binoculars"):
+			_toggle_equipment(PlayerEquipmentRig.EQUIP_BINOCULARS)
+	var wants_stand: bool = _read_action_just_pressed(&"interact")
+	if seat_controller.seat_kind == TripodMount.SEAT_KIND:
+		# Mounted on the tripod: T packs it, walking or jumping steps off (#12).
+		if _read_action_just_pressed(&"deploy_tripod"):
+			tripod_mount.on_tripod_key()
+			return
+		wants_stand = wants_stand or _read_move_vector().length() > 0.3 or _read_action_just_pressed(&"jump")
+	seat_controller.tick(delta, wants_stand)
+
+
+## Menus (pause, journal, gallery, map) free the cursor; world `E` must not leak through.
+func _world_input_allowed() -> bool:
+	if _use_synthetic_input or AppConfig.headless_mode:
+		return true
+	if get_tree().paused:
+		return false
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		_has_captured_mouse = true
+		return true
+	# Before the first click-to-capture the cursor is free but no menu is open.
+	return not _has_captured_mouse
+
+
+func _toggle_equipment(kind: StringName) -> void:
+	var target: StringName = (
+		PlayerEquipmentRig.EQUIP_NONE if camera_rig.equipment_rig.active_equipment == kind else kind
+	)
+	camera_rig.equipment_rig.set_requested_equipment(target, global_position)
 
 
 func _update_capsule_dimensions(delta: float) -> void:
@@ -372,7 +440,10 @@ func _update_capsule_dimensions(delta: float) -> void:
 
 func _configure_character_body() -> void:
 	collision_layer = AppConfig.LAYER_PLAYER
-	collision_mask = AppConfig.LAYER_TERRAIN | AppConfig.LAYER_ENVIRONMENT_STATIC | AppConfig.LAYER_WILDLIFE
+	collision_mask = (
+		AppConfig.LAYER_TERRAIN | AppConfig.LAYER_ENVIRONMENT_STATIC
+		| AppConfig.LAYER_WILDLIFE | AppConfig.LAYER_PLAYER_BLOCKER
+	)
 	floor_max_angle = deg_to_rad(movement_config.max_slope_deg)
 	floor_snap_length = movement_config.floor_snap_length
 	floor_stop_on_slope = true
@@ -410,6 +481,20 @@ func _ensure_subnodes() -> void:
 		camera_rig = PlayerCameraRig.new()
 		camera_rig.name = "CameraRig"
 		add_child(camera_rig)
+
+	seat_controller = get_node_or_null("SeatController") as PlayerSeatController
+	if seat_controller == null:
+		seat_controller = PlayerSeatController.new()
+		seat_controller.name = "SeatController"
+		add_child(seat_controller)
+	seat_controller.player = self
+
+	tripod_mount = get_node_or_null("TripodMount") as TripodMount
+	if tripod_mount == null:
+		tripod_mount = TripodMount.new()
+		tripod_mount.name = "TripodMount"
+		add_child(tripod_mount)
+	tripod_mount.player = self
 
 
 func _read_move_vector() -> Vector2:

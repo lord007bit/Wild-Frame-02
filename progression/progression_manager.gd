@@ -9,6 +9,13 @@ extends Node
 
 const STARTING_CREDITS: int = 120
 
+## Pop-up blind: pitched this far ahead of the player, door facing back toward them.
+const BLIND_PITCH_DISTANCE_M: float = 1.9
+## `P` packs the blind only when standing near it; walking/driving this far away
+## recovers it automatically (it never vanishes from under a nearby player).
+const BLIND_PACK_REACH_M: float = 6.0
+const BLIND_AUTO_RECOVER_M: float = 150.0
+
 var field_guide: FieldGuideState = FieldGuideState.new()
 var credits: int = STARTING_CREDITS
 var reputation: int = 0
@@ -29,7 +36,9 @@ var is_portable_blind_deployed: bool = false
 var portable_blind_world_pos: Vector3 = Vector3.ZERO
 
 var _player_world_pos: Vector3 = Vector3(0.0, 14.0, 14.0)
+var _player_heading_deg: float = 0.0
 var _has_prev_pos: bool = false
+var _player_seat_kind: StringName = &""
 
 
 func _ready() -> void:
@@ -43,7 +52,7 @@ func _exit_tree() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"deploy_portable_blind"):
-		if toggle_portable_blind(_player_world_pos):
+		if request_portable_blind_toggle():
 			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"use_wildlife_call"):
 		if trigger_equipped_wildlife_call(_player_world_pos):
@@ -168,31 +177,86 @@ func equip_item(item_id: StringName) -> bool:
 	return true
 
 
+## Direct toggle at an explicit position (tests, scripted placement). The `P` key uses
+## `request_portable_blind_toggle()`, which places the blind ahead of the player.
 func toggle_portable_blind(world_pos: Vector3) -> bool:
 	if not is_item_unlocked(&"tool_portable_blind"):
 		Signals.hud_toast_requested.emit("Portable blind not yet unlocked in Field Gear [J]")
 		return false
-	is_portable_blind_deployed = not is_portable_blind_deployed
-	portable_blind_world_pos = world_pos
-	Signals.portable_blind_changed.emit(is_portable_blind_deployed, world_pos)
-	Signals.noise_emitted.emit(world_pos, 0.18 if is_portable_blind_deployed else 0.14, &"portable_blind")
-	Signals.hud_toast_requested.emit(
-		"Pop-up blind deployed — silhouette concealed"
-		if is_portable_blind_deployed
-		else "Pop-up blind packed"
-	)
+	if is_portable_blind_deployed:
+		_pack_portable_blind(world_pos)
+	else:
+		_deploy_portable_blind(world_pos)
 	return true
+
+
+## `P`: pack the blind when standing near it, otherwise ask the world to pitch it
+## `BLIND_PITCH_DISTANCE_M` ahead with its door toward the player.
+func request_portable_blind_toggle() -> bool:
+	if not is_item_unlocked(&"tool_portable_blind"):
+		Signals.hud_toast_requested.emit("Portable blind not yet unlocked in Field Gear [J]")
+		return false
+	if _player_seat_kind == &"portable_blind":
+		Signals.hud_toast_requested.emit("Step out of the blind first (E)")
+		return true
+	if is_portable_blind_deployed:
+		var d: float = _player_world_pos.distance_to(portable_blind_world_pos)
+		if d > BLIND_PACK_REACH_M:
+			Signals.hud_toast_requested.emit("Walk back to your pop-up blind to pack it (%d m)" % roundi(d))
+			return true
+		_pack_portable_blind(portable_blind_world_pos)
+		return true
+	var h: float = deg_to_rad(_player_heading_deg)
+	var fwd := Vector3(sin(h), 0.0, -cos(h))
+	var center: Vector3 = _player_world_pos + fwd * BLIND_PITCH_DISTANCE_M
+	var yaw: float = -h
+	if Signals.portable_blind_deploy_requested.get_connections().is_empty():
+		_deploy_portable_blind(center)
+	else:
+		Signals.portable_blind_deploy_requested.emit(center, yaw)
+	return true
+
+
+func _deploy_portable_blind(world_pos: Vector3) -> void:
+	is_portable_blind_deployed = true
+	portable_blind_world_pos = world_pos
+	Signals.portable_blind_changed.emit(true, world_pos)
+	Signals.noise_emitted.emit(world_pos, 0.18, &"portable_blind")
+	Signals.ui_feedback_requested.emit(&"strap")
+	Signals.hud_toast_requested.emit("Pop-up blind pitched · E at the door to sit inside · P nearby to pack")
+
+
+func _pack_portable_blind(world_pos: Vector3) -> void:
+	is_portable_blind_deployed = false
+	Signals.portable_blind_changed.emit(false, world_pos)
+	Signals.noise_emitted.emit(world_pos, 0.14, &"portable_blind")
+	Signals.ui_feedback_requested.emit(&"strap")
+	Signals.hud_toast_requested.emit("Pop-up blind packed")
+
+
+func _on_portable_blind_placement_resolved(ok: bool, center: Vector3, _yaw: float, reason: String) -> void:
+	if ok:
+		_deploy_portable_blind(center)
+	else:
+		Signals.hud_toast_requested.emit(reason)
+
+
+func _on_player_seat_changed(is_seated: bool, seat_kind: StringName) -> void:
+	_player_seat_kind = seat_kind if is_seated else &""
 
 
 func trigger_equipped_wildlife_call(world_pos: Vector3) -> bool:
 	if equipped_call_id == &"" or not is_item_unlocked(equipped_call_id):
-		Signals.hud_toast_requested.emit("No wildlife call equipped in Field Gear [J]")
+		# Still audible (#11): a plain hand whistle, which only draws attention (noise).
+		Signals.wildlife_call_sounded.emit(&"hand_whistle", world_pos)
+		Signals.noise_emitted.emit(world_pos, 0.32, &"hand_whistle")
+		Signals.hud_toast_requested.emit("Hand whistle. Equip a wildlife call in Field Gear [J] to lure animals")
 		return false
 	var def: Dictionary = UpgradeCatalog.get_item(equipped_call_id)
 	var target_grp: StringName = def.get("target_group", &"cervid") as StringName
 	var rad_m: float = float(def.get("radius_m", 80.0))
 	Signals.wildlife_call_used.emit(target_grp, world_pos, rad_m)
-	Signals.ui_feedback_requested.emit(&"dial")
+	Signals.wildlife_call_sounded.emit(equipped_call_id, world_pos)
 	Signals.hud_toast_requested.emit("Sounded %s" % str(def.get("name", "wildlife call")))
 	return true
 
@@ -362,6 +426,8 @@ func _connect_signals() -> void:
 	Signals.poi_discovered.connect(_on_poi_discovered)
 	Signals.region_entered.connect(_on_region_entered)
 	Signals.player_heading_changed.connect(_on_player_heading_changed)
+	Signals.portable_blind_placement_resolved.connect(_on_portable_blind_placement_resolved)
+	Signals.player_seat_changed.connect(_on_player_seat_changed)
 
 
 func _disconnect_signals() -> void:
@@ -377,6 +443,10 @@ func _disconnect_signals() -> void:
 		Signals.region_entered.disconnect(_on_region_entered)
 	if Signals.player_heading_changed.is_connected(_on_player_heading_changed):
 		Signals.player_heading_changed.disconnect(_on_player_heading_changed)
+	if Signals.portable_blind_placement_resolved.is_connected(_on_portable_blind_placement_resolved):
+		Signals.portable_blind_placement_resolved.disconnect(_on_portable_blind_placement_resolved)
+	if Signals.player_seat_changed.is_connected(_on_player_seat_changed):
+		Signals.player_seat_changed.disconnect(_on_player_seat_changed)
 
 
 func _on_photo_evaluated(photo_res: Resource) -> void:
@@ -440,16 +510,17 @@ func _on_region_entered(region_id: StringName, _world_pos: Vector3) -> void:
 		visited_biomes.append(region_id)
 
 
-func _on_player_heading_changed(_yaw_deg: float, world_pos: Vector3) -> void:
+func _on_player_heading_changed(yaw_deg: float, world_pos: Vector3) -> void:
+	_player_heading_deg = yaw_deg
 	if _has_prev_pos:
 		var step_d: float = Vector2(_player_world_pos.x, _player_world_pos.z).distance_to(
 			Vector2(world_pos.x, world_pos.z)
 		)
 		if step_d < 40.0:
 			total_distance_walked_m += step_d
-		if is_portable_blind_deployed and world_pos.distance_to(portable_blind_world_pos) > 3.2:
+		if is_portable_blind_deployed and world_pos.distance_to(portable_blind_world_pos) > BLIND_AUTO_RECOVER_M:
 			is_portable_blind_deployed = false
-			Signals.portable_blind_changed.emit(false, world_pos)
-			Signals.hud_toast_requested.emit("Stepped outside pop-up blind — packed automatically")
+			Signals.portable_blind_changed.emit(false, portable_blind_world_pos)
+			Signals.hud_toast_requested.emit("Pop-up blind left far behind: recovered to your pack")
 	_player_world_pos = world_pos
 	_has_prev_pos = true

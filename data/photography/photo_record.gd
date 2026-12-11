@@ -36,6 +36,8 @@ extends Resource
 @export var image_path: String = ""
 @export var thumb_path: String = ""
 var captured_image: Image
+## Full-resolution GPU photo (#15). Written to `image_path` as JPEG, then released.
+var full_image: Image
 var thumbnail_image: Image
 
 # Subject & optical diagnostics

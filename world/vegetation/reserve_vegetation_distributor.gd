@@ -229,15 +229,15 @@ static func _is_inside_poi_or_trail(wx: float, wz: float) -> bool:
 ## the scatter pass applies per-instance scale on top.
 static func get_mesh_slot_specs() -> Array[Dictionary]:
 	return [
-		{"slot": SLOT_PINE_TREE, "name": "BalticPine", "glb": "res://world/foliage/tree_baltic_pine_01.glb", "impostor_tint": Color(0.16, 0.24, 0.15), "impostor_size": Vector2(10.0, 16.6), "r0": 110.0, "r1": 300.0, "r2": 1250.0, "sway": 0.14, "flutter": 0.022, "height": 16.6},
-		{"slot": SLOT_BROADLEAF_TREE, "name": "BlackAlder", "glb": "res://world/foliage/tree_black_alder_01.glb", "impostor_tint": Color(0.20, 0.30, 0.15), "impostor_size": Vector2(10.5, 12.8), "r0": 110.0, "r1": 300.0, "r2": 1250.0, "sway": 0.16, "flutter": 0.040, "height": 12.8},
-		{"slot": SLOT_SHRUB, "name": "EuropeanSpindle", "glb": "res://world/foliage/shrub_european_spindle_01.glb", "impostor_tint": Color(0.24, 0.33, 0.18), "impostor_size": Vector2(3.2, 3.0), "r0": 60.0, "r1": 150.0, "r2": 380.0, "sway": 0.24, "flutter": 0.050, "height": 2.96},
-		{"slot": SLOT_REED_GRASS, "name": "MegascansReeds", "glb": "res://world/foliage/reed_grass_megascans.glb", "impostor_tint": Color(0.40, 0.42, 0.26), "impostor_size": Vector2(0.4, 0.83), "r0": 48.0, "r1": 120.0, "r2": 280.0, "sway": 0.40, "flutter": 0.060, "height": 0.83},
-		{"slot": SLOT_BOULDER, "name": "NamaqualandBoulder", "glb": "res://world/foliage/boulder_namaqualand_a.glb", "impostor_tint": Color(0.46, 0.40, 0.36), "impostor_size": Vector2(1.7, 0.9), "r0": 90.0, "r1": 240.0, "r2": 900.0, "sway": 0.0, "flutter": 0.0, "height": 0.91},
-		{"slot": SLOT_WILLOW_TREE, "name": "GoatWillow", "glb": "res://world/foliage/tree_goat_willow_01.glb", "impostor_tint": Color(0.24, 0.32, 0.18), "impostor_size": Vector2(9.5, 9.7), "r0": 110.0, "r1": 300.0, "r2": 1150.0, "sway": 0.18, "flutter": 0.046, "height": 9.66},
-		{"slot": SLOT_FERN, "name": "MegascansFern", "glb": "res://world/foliage/fern_common_megascans.glb", "impostor_tint": Color(0.22, 0.32, 0.16), "impostor_size": Vector2(1.3, 0.67), "r0": 40.0, "r1": 90.0, "r2": 160.0, "sway": 0.30, "flutter": 0.050, "height": 0.67},
-		{"slot": SLOT_MOSSY_ROCKS, "name": "MegascansMossyRocks", "glb": "res://world/foliage/rock_mossy_cluster_megascans.glb", "impostor_tint": Color(0.30, 0.32, 0.24), "impostor_size": Vector2(2.4, 0.28), "r0": 60.0, "r1": 140.0, "r2": 260.0, "sway": 0.0, "flutter": 0.0, "height": 0.28},
-		{"slot": SLOT_GRASS_CLUMP, "name": "MegascansGrassClumps", "glb": "res://world/foliage/grass_clumps_megascans.glb", "impostor_tint": Color(0.38, 0.44, 0.24), "impostor_size": Vector2(0.6, 0.21), "r0": 36.0, "r1": 80.0, "r2": 140.0, "sway": 0.36, "flutter": 0.060, "height": 0.21},
+		{"slot": SLOT_PINE_TREE, "name": "BalticPine", "glb": "res://world/foliage/tree_baltic_pine_01.glb", "impostor_tint": Color(0.16, 0.24, 0.15), "impostor_size": Vector2(10.0, 16.6), "r0": 110.0, "r1": 300.0, "r2": 650.0, "sway": 0.14, "flutter": 0.022, "height": 16.6},
+		{"slot": SLOT_BROADLEAF_TREE, "name": "BlackAlder", "glb": "res://world/foliage/tree_black_alder_01.glb", "impostor_tint": Color(0.20, 0.30, 0.15), "impostor_size": Vector2(10.5, 12.8), "r0": 110.0, "r1": 300.0, "r2": 650.0, "sway": 0.16, "flutter": 0.040, "height": 12.8},
+		{"slot": SLOT_SHRUB, "name": "EuropeanSpindle", "glb": "res://world/foliage/shrub_european_spindle_01.glb", "impostor_tint": Color(0.24, 0.33, 0.18), "impostor_size": Vector2(3.2, 3.0), "r0": 60.0, "r1": 150.0, "r2": 240.0, "sway": 0.24, "flutter": 0.050, "height": 2.96},
+		{"slot": SLOT_REED_GRASS, "name": "MegascansReeds", "glb": "res://world/foliage/reed_grass_megascans.glb", "impostor_tint": Color(0.40, 0.42, 0.26), "impostor_size": Vector2(0.4, 0.83), "r0": 48.0, "r1": 90.0, "r2": 140.0, "sway": 0.40, "flutter": 0.060, "height": 0.83},
+		{"slot": SLOT_BOULDER, "name": "NamaqualandBoulder", "glb": "res://world/foliage/boulder_namaqualand_a.glb", "impostor_tint": Color(0.46, 0.40, 0.36), "impostor_size": Vector2(1.7, 0.9), "r0": 90.0, "r1": 240.0, "r2": 600.0, "sway": 0.0, "flutter": 0.0, "height": 0.91},
+		{"slot": SLOT_WILLOW_TREE, "name": "GoatWillow", "glb": "res://world/foliage/tree_goat_willow_01.glb", "impostor_tint": Color(0.24, 0.32, 0.18), "impostor_size": Vector2(9.5, 9.7), "r0": 110.0, "r1": 300.0, "r2": 620.0, "sway": 0.18, "flutter": 0.046, "height": 9.66},
+		{"slot": SLOT_FERN, "name": "MegascansFern", "glb": "res://world/foliage/fern_common_megascans.glb", "impostor_tint": Color(0.22, 0.32, 0.16), "impostor_size": Vector2(1.3, 0.67), "r0": 40.0, "r1": 80.0, "r2": 120.0, "sway": 0.30, "flutter": 0.050, "height": 0.67},
+		{"slot": SLOT_MOSSY_ROCKS, "name": "MegascansMossyRocks", "glb": "res://world/foliage/rock_mossy_cluster_megascans.glb", "impostor_tint": Color(0.30, 0.32, 0.24), "impostor_size": Vector2(2.4, 0.28), "r0": 60.0, "r1": 120.0, "r2": 170.0, "sway": 0.0, "flutter": 0.0, "height": 0.28},
+		{"slot": SLOT_GRASS_CLUMP, "name": "MegascansGrassClumps", "glb": "res://world/foliage/grass_clumps_megascans.glb", "impostor_tint": Color(0.38, 0.44, 0.24), "impostor_size": Vector2(0.6, 0.21), "r0": 36.0, "r1": 70.0, "r2": 100.0, "sway": 0.36, "flutter": 0.060, "height": 0.21},
 		{"slot": SLOT_SILVER_BIRCH, "name": "SilverBirch", "glb": "res://world/foliage/trees/tree_silver_birch.glb", "authored_lods": true, "r0": 55.0, "r1": 130.0, "r2": 300.0, "r3": 1250.0, "sway": 0.20, "flutter": 0.050, "height": 18.4},
 		{"slot": SLOT_SCOTS_PINE, "name": "ScotsPine", "glb": "res://world/foliage/trees/tree_scots_pine.glb", "authored_lods": true, "r0": 55.0, "r1": 130.0, "r2": 300.0, "r3": 1250.0, "sway": 0.12, "flutter": 0.020, "height": 24.5},
 		{"slot": SLOT_NORWAY_SPRUCE, "name": "NorwaySpruce", "glb": "res://world/foliage/trees/tree_norway_spruce.glb", "authored_lods": true, "r0": 55.0, "r1": 130.0, "r2": 300.0, "r3": 1250.0, "sway": 0.10, "flutter": 0.018, "height": 27.0},
@@ -266,7 +266,8 @@ static func _register_mesh_assets(assets: Terrain3DAssets) -> void:
 			ma.lod3_range = float(spec["r3"])
 			ma.last_lod = AUTHORED_LOD_COUNT - 1
 			ma.last_shadow_lod = 2
-			ma.fade_margin = 24.0
+			# Wider cross-fade band so LOD swaps dissolve instead of popping (#20).
+			ma.fade_margin = 40.0
 			assets.set_mesh_asset(slot, ma)
 			continue
 		ma.scene_file = _build_lod_packed_scene(
@@ -283,14 +284,14 @@ static func _register_mesh_assets(assets: Terrain3DAssets) -> void:
 		ma.lod2_range = float(spec["r2"])
 		ma.last_lod = 2
 		ma.last_shadow_lod = 1
-		ma.fade_margin = 24.0
+		ma.fade_margin = 32.0 if float(spec["height"]) > 6.0 else 12.0
 		assets.set_mesh_asset(slot, ma)
 
 
 static func _build_lod_packed_scene(
 	glb_path: String,
-	impostor_size: Vector2,
-	impostor_color: Color,
+	_impostor_size: Vector2,
+	_impostor_color: Color,
 	wind_shader: Shader,
 	sway_flex: float,
 	flutter_amp: float,
@@ -314,9 +315,13 @@ static func _build_lod_packed_scene(
 	root.add_child(lod1)
 	lod1.owner = root
 
+	# Legacy slots have no impostor atlas: LOD2 keeps the textured mesh (Godot's import
+	# mesh-LODs thin it with distance) and the slot culls earlier, instead of drawing two
+	# untextured crossed quads that read as green `+` shapes (#21, X16).
 	var lod2 := MeshInstance3D.new()
 	lod2.name = "MeshLOD2"
-	lod2.mesh = _build_crossed_impostor_mesh(impostor_size, impostor_color, wind_shader, sway_flex * 0.65, canopy_h)
+	lod2.mesh = base_mesh
+	lod2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(lod2)
 	lod2.owner = root
 
@@ -342,9 +347,10 @@ static func _build_authored_lod_scene(
 	for lod_idx: int in range(AUTHORED_LOD_COUNT):
 		var mesh: Mesh = lod_meshes[lod_idx]
 		if wind_shader != null and mesh is ArrayMesh:
-			var flutter: float = flutter_amp if lod_idx < AUTHORED_LOD_COUNT - 1 else 0.0
-			var sway: float = sway_flex if lod_idx < AUTHORED_LOD_COUNT - 1 else sway_flex * 0.65
-			mesh = _apply_wind_shader_to_mesh(mesh as ArrayMesh, wind_shader, sway, flutter, canopy_h)
+			var is_impostor: bool = lod_idx == AUTHORED_LOD_COUNT - 1
+			var flutter: float = 0.0 if is_impostor else flutter_amp
+			var sway: float = sway_flex * 0.65 if is_impostor else sway_flex
+			mesh = _apply_wind_shader_to_mesh(mesh as ArrayMesh, wind_shader, sway, flutter, canopy_h, is_impostor)
 		var mi := MeshInstance3D.new()
 		mi.name = "MeshLOD%d" % lod_idx
 		mi.mesh = mesh
@@ -387,7 +393,8 @@ static func _apply_wind_shader_to_mesh(
 	wind_shader: Shader,
 	sway_flex: float,
 	flutter_amp: float,
-	canopy_h: float
+	canopy_h: float,
+	impostor: bool = false
 ) -> ArrayMesh:
 	var dup_mesh: ArrayMesh = ensure_mesh_tangents(src_mesh.duplicate() as ArrayMesh)
 	for surf_idx: int in range(dup_mesh.get_surface_count()):
@@ -397,6 +404,7 @@ static func _apply_wind_shader_to_mesh(
 		smat.set_shader_parameter("sway_flexibility", sway_flex)
 		smat.set_shader_parameter("flutter_amp", flutter_amp)
 		smat.set_shader_parameter("canopy_height_m", canopy_h)
+		smat.set_shader_parameter("impostor_mode", impostor)
 		if orig_mat is BaseMaterial3D:
 			var bmat: BaseMaterial3D = orig_mat as BaseMaterial3D
 			smat.set_shader_parameter("albedo_tint", bmat.albedo_color)

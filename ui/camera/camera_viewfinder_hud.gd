@@ -18,7 +18,9 @@ var current_settings: Dictionary = {}
 var last_evaluated_photo: PhotoRecord
 
 var _vf_root: Control
-var _af_icon: TextureRect
+var _af_icon: AfBracketReticle
+var _evf_rect: ColorRect
+var _evf_mat: ShaderMaterial
 var _af_dist_label: Label
 var _exif_strip_label: Label
 var _lens_badge_label: Label
@@ -75,6 +77,7 @@ func _build_viewfinder_ui() -> void:
 	_vf_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_vf_root)
 
+	_build_evf_preview(_vf_root)
 	_build_thirds_grid(_vf_root)
 	_build_af_reticle(_vf_root)
 	_build_top_right_histogram(_vf_root)
@@ -86,6 +89,21 @@ func _build_viewfinder_ui() -> void:
 	_shutter_flash.visible = false
 	_shutter_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_shutter_flash)
+
+
+## Exposure / white-balance simulation under the viewfinder overlays (#14).
+func _build_evf_preview(parent: Control) -> void:
+	var sh: Shader = load("res://ui/camera/evf_preview.gdshader") as Shader
+	if sh == null:
+		return
+	_evf_mat = ShaderMaterial.new()
+	_evf_mat.shader = sh
+	_evf_rect = ColorRect.new()
+	_evf_rect.name = "EvfExposurePreview"
+	_evf_rect.material = _evf_mat
+	_evf_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_evf_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(_evf_rect)
 
 
 func _build_thirds_grid(parent: Control) -> void:
@@ -112,18 +130,14 @@ func _build_thirds_grid(parent: Control) -> void:
 
 
 func _build_af_reticle(parent: Control) -> void:
-	_af_icon = TextureRect.new()
-	_af_icon.texture = load("res://ui/icons/camera/hud_af_brackets.svg") as Texture2D
-	_af_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_af_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_af_icon = AfBracketReticle.new()
 	_af_icon.custom_minimum_size = Vector2(44.0, 44.0)
 	_af_icon.set_anchors_preset(Control.PRESET_CENTER)
 	_af_icon.offset_left = -22.0
 	_af_icon.offset_top = -22.0
 	_af_icon.offset_right = 22.0
 	_af_icon.offset_bottom = 22.0
-	_af_icon.modulate = COLOR_ACCENT_AMBER
-	_af_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_af_icon.core_color = COLOR_ACCENT_AMBER
 	parent.add_child(_af_icon)
 
 	_af_dist_label = Label.new()
@@ -361,6 +375,10 @@ func _on_camera_settings_changed(snap: Dictionary) -> void:
 		snap.get("subject_species", &"") as StringName
 	)
 	_refresh_synthetic_histogram(float(snap.get("exposure_gain", 1.0)))
+	if _evf_mat != null:
+		# EVFs limit their simulation range so the scene never goes fully black (±5 EV).
+		_evf_mat.set_shader_parameter(&"exposure_gain", clampf(float(snap.get("exposure_gain", 1.0)), 1.0 / 32.0, 32.0))
+		_evf_mat.set_shader_parameter(&"wb_gains", snap.get("wb_gains", Vector3.ONE) as Vector3)
 
 
 func _on_camera_af_updated(locked: bool, dist_m: float, _pt: Vector2, sp_id: StringName) -> void:
@@ -370,7 +388,8 @@ func _on_camera_af_updated(locked: bool, dist_m: float, _pt: Vector2, sp_id: Str
 
 func _refresh_af_display(locked: bool, dist_m: float, mode: StringName, sp_id: StringName) -> void:
 	if _af_icon != null:
-		_af_icon.modulate = COLOR_AF_LOCKED if locked else (COLOR_TEXT_SECONDARY if mode == &"mf" else COLOR_ACCENT_AMBER)
+		_af_icon.core_color = COLOR_AF_LOCKED if locked else (Color(0.92, 0.93, 0.9) if mode == &"mf" else COLOR_ACCENT_AMBER)
+		_af_icon.locked = locked
 	if _af_dist_label != null:
 		var mode_txt: String = String(mode).to_upper().replace("_", "-")
 		var sp_txt: String = (" · " + String(sp_id).replace("_", " ").capitalize()) if sp_id != &"" else ""

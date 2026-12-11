@@ -45,6 +45,21 @@ var _step_accum_m: float = 0.0
 ## noise so identical seeds always replay identical behaviour).
 var _sim_time_sec: float = 0.0
 var _sway_phase: float = 0.0
+## Playtest #28: smooth turn-away at water edges, feeler-ray obstacle avoidance and
+## terrain-aligned body pitch/roll (visual rig only; the body stays upright).
+var _avoid_dir_xz: Vector2 = Vector2.ZERO
+var _avoid_timer: float = 0.0
+var _feeler_dir_xz: Vector2 = Vector2.ZERO
+var _feeler_hold_sec: float = 0.0
+var _feeler_tick: int = 0
+var _tilt_target: Vector2 = Vector2.ZERO
+var _tilt: Vector2 = Vector2.ZERO
+var _tilt_sample_accum_m: float = 999.0
+
+const FEELER_SPREAD_RAD: float = 0.62
+const FEELER_EVERY_TICKS: int = 3
+const MAX_TILT_PITCH_RAD: float = 0.45
+const MAX_TILT_ROLL_RAD: float = 0.3
 
 
 func setup_creature(
@@ -360,9 +375,55 @@ func _advance_physiological_drives(delta: float) -> void:
 
 
 func _steer_toward_direction(desired_dir: Vector2, target_speed: float, delta: float) -> void:
-	if desired_dir.length_squared() > 0.0001:
-		_turn_heading_toward(desired_dir.normalized(), delta)
-	velocity_xz = velocity_xz.move_toward(heading_xz * target_speed, 8.5 * delta)
+	var dir: Vector2 = desired_dir
+	var speed: float = target_speed
+	if _avoid_timer > 0.0:
+		# Turning away from a water edge: swing round at the species' turn rate and only
+		# pick up speed once facing away (no instant 180° flip).
+		_avoid_timer -= delta
+		dir = _avoid_dir_xz
+		speed *= clampf(heading_xz.dot(_avoid_dir_xz), 0.1, 1.0)
+	elif not is_airborne_flight and target_speed > 0.05 and dir.length_squared() > 0.0001:
+		dir = _feeler_adjusted_dir(dir.normalized(), target_speed, delta)
+	if dir.length_squared() > 0.0001:
+		_turn_heading_toward(dir.normalized(), delta)
+	velocity_xz = velocity_xz.move_toward(heading_xz * speed, 8.5 * delta)
+
+
+## Steers round cabins, rocks, trunks and the cruiser: a forward feeler ray (staggered
+## every few ticks) and, when it hits, two angled feelers pick the clearer side.
+func _feeler_adjusted_dir(dir: Vector2, speed: float, delta: float) -> Vector2:
+	_feeler_hold_sec = maxf(_feeler_hold_sec - delta, 0.0)
+	_feeler_tick += 1
+	if (_feeler_tick + int(_sway_phase)) % FEELER_EVERY_TICKS == 0:
+		var reach: float = species.body_length_m * 0.5 + clampf(speed * 0.8, 1.2, 6.0)
+		var ahead: float = _feeler_clearance(dir, reach)
+		if ahead < reach:
+			var left: Vector2 = dir.rotated(FEELER_SPREAD_RAD)
+			var right: Vector2 = dir.rotated(-FEELER_SPREAD_RAD)
+			var pick_left: bool = _feeler_clearance(left, reach) >= _feeler_clearance(right, reach)
+			_feeler_dir_xz = dir.rotated(FEELER_SPREAD_RAD * 2.0 * (1.0 if pick_left else -1.0))
+			_feeler_hold_sec = 0.7
+		elif _feeler_hold_sec <= 0.0:
+			_feeler_dir_xz = Vector2.ZERO
+	if _feeler_dir_xz == Vector2.ZERO:
+		return dir
+	return (dir + _feeler_dir_xz * 2.0).normalized()
+
+
+## Distance along `dir` (xz) to the first static obstacle at chest height, or `reach`.
+func _feeler_clearance(dir: Vector2, reach: float) -> float:
+	if not is_inside_tree() or get_world_3d() == null:
+		return reach
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	if space == null:
+		return reach
+	var origin: Vector3 = global_position + Vector3(0.0, clampf(species.shoulder_height_m * 0.6, 0.12, 1.2), 0.0)
+	var q := PhysicsRayQueryParameters3D.create(origin, origin + Vector3(dir.x, 0.0, dir.y) * reach, AppConfig.LAYER_ENVIRONMENT_STATIC)
+	var hit: Dictionary = space.intersect_ray(q)
+	if hit.is_empty():
+		return reach
+	return origin.distance_to(hit["position"] as Vector3)
 
 
 func _turn_heading_toward(target_dir: Vector2, delta: float) -> void:
@@ -386,9 +447,12 @@ func _apply_kinematic_motion(delta: float) -> void:
 	var ground_y: float = _sample_ground_y(next_x, next_z)
 	# Keep terrestrial animals out of deep water (>0.35m below waterline)
 	if not is_airborne_flight and species.water_affinity < 0.8 and ground_y < ReserveLayout.WATER_LEVEL_Y - 0.35 and height_sampler.is_valid():
-		velocity_xz = -velocity_xz * 0.5
-		heading_xz = -heading_xz
-		_pick_new_roam_waypoint()
+		# Stop at the edge and turn away over the next second (was an instant 180° flip).
+		velocity_xz = velocity_xz * 0.2
+		if _avoid_timer <= 0.0:
+			_avoid_dir_xz = -heading_xz
+			_pick_new_roam_waypoint()
+		_avoid_timer = 1.4
 		return
 	var target_alt: float = 0.0
 	if is_airborne_flight:
@@ -402,6 +466,40 @@ func _apply_kinematic_motion(delta: float) -> void:
 	var final_y: float = (ReserveLayout.WATER_LEVEL_Y if is_swimming else ground_y) + flight_altitude_m
 	global_position = Vector3(next_x, final_y, next_z)
 	velocity = Vector3(velocity_xz.x, 0.0, velocity_xz.y)
+	_update_body_tilt(delta)
+
+
+## Pitches/rolls the visual rig to the ground under the legs, eased, re-sampled every
+## ~0.25 m travelled (or when standing still after spawning).
+func _update_body_tilt(delta: float) -> void:
+	var grounded: bool = not is_airborne_flight and not is_swimming and flight_altitude_m < 0.05 and height_sampler.is_valid()
+	if not grounded:
+		_tilt_target = Vector2.ZERO
+		_tilt_sample_accum_m = 999.0
+	else:
+		_tilt_sample_accum_m += velocity_xz.length() * delta
+		if _tilt_sample_accum_m >= 0.25:
+			_tilt_sample_accum_m = 0.0
+			_tilt_target = compute_ground_tilt()
+	_tilt = _tilt.lerp(_tilt_target, 1.0 - exp(-6.0 * delta))
+	var rig_root: Node3D = _visual_rig.get("root") as Node3D
+	if rig_root != null:
+		rig_root.rotation = Vector3(_tilt.x, 0.0, _tilt.y)
+
+
+## (pitch, roll) in radians: + pitch = nose up (front higher), + roll = right side up.
+func compute_ground_tilt() -> Vector2:
+	var half_len: float = maxf(species.body_length_m * 0.45, 0.06)
+	var half_w: float = maxf(species.shoulder_height_m * 0.3, 0.05)
+	var p := Vector2(global_position.x, global_position.z)
+	var right := Vector2(-heading_xz.y, heading_xz.x)
+	var front: Vector2 = p + heading_xz * half_len
+	var back: Vector2 = p - heading_xz * half_len
+	var r_pt: Vector2 = p + right * half_w
+	var l_pt: Vector2 = p - right * half_w
+	var pitch: float = atan2(_sample_ground_y(front.x, front.y) - _sample_ground_y(back.x, back.y), half_len * 2.0)
+	var roll: float = atan2(_sample_ground_y(r_pt.x, r_pt.y) - _sample_ground_y(l_pt.x, l_pt.y), half_w * 2.0)
+	return Vector2(clampf(pitch, -MAX_TILT_PITCH_RAD, MAX_TILT_PITCH_RAD), clampf(roll, -MAX_TILT_ROLL_RAD, MAX_TILT_ROLL_RAD))
 
 
 func _is_avian_species() -> bool:

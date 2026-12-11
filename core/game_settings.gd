@@ -37,7 +37,7 @@ const OPTIONS: Array[Dictionary] = [
 	{"key": "brightness", "category": "display", "label": "Brightness", "type": "slider", "min": 0.6, "max": 1.4, "step": 0.05, "default": 1.0},
 	{"key": "renderer", "category": "graphics", "label": "Renderer", "type": "choice", "choices": ["Standard (Vulkan)", "Safe (OpenGL)"], "default": 0},
 	{"key": "quality", "category": "graphics", "label": "Render quality", "type": "choice", "choices": ["Low", "Medium", "High", "Ultra"], "default": 2},
-	{"key": "anti_aliasing", "category": "graphics", "label": "Anti-aliasing", "type": "choice", "choices": ["Off", "FXAA", "TAA"], "default": 0},
+	{"key": "anti_aliasing", "category": "graphics", "label": "Anti-aliasing", "type": "choice", "choices": ["Off", "FXAA", "TAA"], "default": 1},
 	{"key": "ambient_occlusion", "category": "graphics", "label": "Ambient occlusion", "type": "toggle", "default": true},
 	{"key": "bloom", "category": "graphics", "label": "Bloom", "type": "toggle", "default": true},
 	{"key": "volumetric_fog", "category": "graphics", "label": "Volumetric mist", "type": "toggle", "default": true},

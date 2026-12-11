@@ -63,6 +63,11 @@ var thunder_play_count: int = 0
 var _streams: Dictionary = {}
 var _thunder_stream: AudioStream
 var _channel_players: Dictionary = {}
+## Second player per channel: a stem change fades the old loop out on one player while
+## the new one fades in on the other (playtest #27: no hard cut between loops).
+var _spare_players: Dictionary = {}
+var _outgoing_gains: Dictionary = {}
+const STEM_CROSSFADE_SEC: float = 3.5
 var _thunder_player: AudioStreamPlayer
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
@@ -78,10 +83,12 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	_disconnect_signals()
 	for ch: Variant in _channel_players.keys():
-		var p: AudioStreamPlayer = _channel_players[ch] as AudioStreamPlayer
-		if p != null:
-			p.stop()
-			p.stream = null
+		for p: AudioStreamPlayer in [_channel_players[ch] as AudioStreamPlayer, _spare_players.get(ch) as AudioStreamPlayer]:
+			if p != null:
+				p.stop()
+				p.stream = null
+	_spare_players.clear()
+	_outgoing_gains.clear()
 	if _thunder_player != null:
 		_thunder_player.stop()
 		_thunder_player.stream = null
@@ -218,28 +225,58 @@ func _assign_stem_target(
 	var prev_stem: StringName = active_stems.get(channel, &"") as StringName
 	if prev_stem != stem_id and stem_id != &"":
 		active_stems[channel] = stem_id
-		var player: AudioStreamPlayer = _channel_players.get(channel) as AudioStreamPlayer
 		var stream: AudioStream = _streams.get(stem_id) as AudioStream
-		if player != null and stream != null:
-			player.stream = stream
-			if not AppConfig.headless_mode and gain > 0.01:
-				player.play()
+		if stream != null:
+			_swap_in_stem(channel, stream, gain, instant)
 	if instant:
 		current_gains[channel] = target_gains[channel]
 		_apply_player_gain(channel, float(current_gains[channel]))
+
+
+## Starts `stream` on the channel's spare player and hands the old loop to the fade-out.
+func _swap_in_stem(channel: StringName, stream: AudioStream, gain: float, instant: bool) -> void:
+	var old_p: AudioStreamPlayer = _channel_players.get(channel) as AudioStreamPlayer
+	var new_p: AudioStreamPlayer = _spare_players.get(channel) as AudioStreamPlayer
+	if old_p == null:
+		return
+	var old_gain: float = float(current_gains.get(channel, 0.0))
+	if new_p == null or instant or not old_p.playing or old_gain <= 0.01:
+		old_p.stream = stream
+		if not AppConfig.headless_mode and gain > 0.01:
+			old_p.play()
+		return
+	new_p.stream = stream
+	new_p.volume_db = -60.0
+	if not AppConfig.headless_mode and gain > 0.01:
+		new_p.play()
+	_channel_players[channel] = new_p
+	_spare_players[channel] = old_p
+	_outgoing_gains[channel] = old_gain
+	current_gains[channel] = 0.0
 
 
 func _step_channel_fades(delta: float) -> void:
 	for ch: StringName in CHANNELS:
 		var cur: float = float(current_gains[ch])
 		var tgt: float = float(target_gains[ch])
-		var next_g: float = move_toward(cur, tgt, delta * 0.55)
+		var rate: float = 1.0 / STEM_CROSSFADE_SEC if _outgoing_gains.has(ch) else 0.55
+		var next_g: float = move_toward(cur, tgt, delta * rate)
 		current_gains[ch] = next_g
 		_apply_player_gain(ch, next_g)
+		if _outgoing_gains.has(ch):
+			var out_g: float = move_toward(float(_outgoing_gains[ch]), 0.0, delta / STEM_CROSSFADE_SEC)
+			_set_player_gain(_spare_players.get(ch) as AudioStreamPlayer, out_g)
+			if out_g <= 0.0:
+				_outgoing_gains.erase(ch)
+			else:
+				_outgoing_gains[ch] = out_g
 
 
 func _apply_player_gain(channel: StringName, lin_gain: float) -> void:
-	var player: AudioStreamPlayer = _channel_players.get(channel) as AudioStreamPlayer
+	_set_player_gain(_channel_players.get(channel) as AudioStreamPlayer, lin_gain)
+
+
+func _set_player_gain(player: AudioStreamPlayer, lin_gain: float) -> void:
 	if player == null:
 		return
 	if lin_gain <= 0.005:
@@ -263,13 +300,9 @@ func _load_streams() -> void:
 
 
 func _load_ogg_stream(res_path: String, should_loop: bool) -> AudioStream:
-	var stream: AudioStream = null
-	if ResourceLoader.exists(res_path):
-		stream = load(res_path) as AudioStream
-	else:
-		var abs_path: String = ProjectSettings.globalize_path(res_path)
-		if FileAccess.file_exists(abs_path):
-			stream = AudioStreamOggVorbis.load_from_file(abs_path)
+	# Imported resources only: the old `globalize_path` fallback never resolved in
+	# exported builds (X13).
+	var stream: AudioStream = load(res_path) as AudioStream if ResourceLoader.exists(res_path) else null
 	if stream is AudioStreamOggVorbis:
 		(stream as AudioStreamOggVorbis).loop = should_loop
 	return stream
@@ -284,6 +317,12 @@ func _build_players() -> void:
 		p.volume_db = -60.0
 		add_child(p)
 		_channel_players[ch] = p
+		var spare := AudioStreamPlayer.new()
+		spare.name = "AmbientStem_%s_B" % String(ch)
+		spare.bus = bus_name
+		spare.volume_db = -60.0
+		add_child(spare)
+		_spare_players[ch] = spare
 
 	_thunder_player = AudioStreamPlayer.new()
 	_thunder_player.name = "ThunderOneShot"

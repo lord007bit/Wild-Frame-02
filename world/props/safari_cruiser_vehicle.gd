@@ -16,7 +16,9 @@ const MODEL_PATH: String = "res://world/landmarks/safari_cruiser.glb"
 const DRIVE_SPEED_MPS: float = 9.0
 const TRACK_WINDING_FACTOR: float = 1.28
 const ARRIVAL_NOISE_LOUDNESS: float = 0.92
-## Rear tiered-bench deck, local space (vehicle faces -Z, rear is +Z).
+## Rear tiered-bench deck, local space (vehicle faces -Z, rear is +Z). The GLB is authored
+## facing +Z with the driver on +X, so `model_root` is turned 180° (playtest #17).
+const MODEL_YAW_RAD: float = PI
 const DECK_LOCAL_POS: Vector3 = Vector3(0.0, 1.32, 1.35)
 const DECK_HIDE_RADIUS_M: float = 1.9
 const KIND_DRIVE: StringName = &"safari_cruiser_drive"
@@ -30,7 +32,11 @@ const ACCEL_MPS2: float = 4.2
 const BRAKE_MPS2: float = 9.0
 const COAST_MPS2: float = 1.6
 const HANDBRAKE_MPS2: float = 12.0
-const WHEELBASE_M: float = 2.9
+const WHEELBASE_M: float = 3.24
+const TRACK_M: float = 2.02
+## Terrain-follow smoothing while driving (1/s): body height and pitch/roll.
+const SUSPENSION_HEIGHT_RATE: float = 12.0
+const SUSPENSION_TILT_RATE: float = 7.0
 const STEER_LOCK_LOW_RAD: float = 0.6
 const STEER_LOCK_HIGH_RAD: float = 0.22
 const STEER_RATE: float = 2.6
@@ -38,11 +44,16 @@ const MAX_GRADE: float = 0.62
 const MAX_WADE_DEPTH_M: float = 0.45
 const FENCE_MARGIN_M: float = 30.0
 const EXIT_MAX_SPEED_MPS: float = 1.5
-## Driver seat (front left) and the step-out spot beside the driver door, local space.
-const SEAT_LOCAL_POS: Vector3 = Vector3(-0.45, 0.62, -0.6)
+## Driver seat (front left; cushion top, the eye sits 0.72 m above it, behind the wheel
+## and in front of the head rest) and the step-out spots, local space. Measured from the
+## GLB: cushion y 1.40, wheel (0.48, 1.75, 0.37) and windscreen z 0.65-0.94 in GLB space.
+const SEAT_LOCAL_POS: Vector3 = Vector3(-0.45, 1.38, -0.04)
 const EXIT_LOCAL_POS: Vector3 = Vector3(-2.0, 0.0, -0.55)
+## Fallback exits when the driver side is blocked: right side, left rear, behind.
+const ALT_EXIT_LOCAL_POS: Array[Vector3] = [Vector3(2.0, 0.0, -0.55), Vector3(-2.0, 0.0, 1.7), Vector3(0.0, 0.0, 3.7)]
+const EXIT_CLEARANCE_RADIUS_M: float = 0.36
 const WHEEL_LOCAL_XZ: Array[Vector2] = [
-	Vector2(-0.85, -1.45), Vector2(0.85, -1.45), Vector2(-0.85, 1.45), Vector2(0.85, 1.45),
+	Vector2(-1.01, -1.62), Vector2(1.01, -1.62), Vector2(-1.01, 1.62), Vector2(1.01, 1.62),
 ]
 
 var height_sampler: Callable = Callable()
@@ -64,12 +75,22 @@ var last_block_reason: String = ""
 var _noise_accum: float = 0.0
 var _readout_accum: float = 0.0
 var _own_rids: Array[RID] = []
+var visual_rig: CruiserVisualRig = CruiserVisualRig.new()
+var camera_rig: VehicleCameraRig
+var _yaw_rate: float = 0.0
+var _pitch: float = 0.0
+var _roll: float = 0.0
 
 
 func _ready() -> void:
 	_build_visual()
 	_build_colliders()
 	_build_interactables()
+	camera_rig = VehicleCameraRig.new()
+	camera_rig.name = "VehicleCameraRig"
+	camera_rig.vehicle = self
+	camera_rig.exclude_rids = _own_rids
+	add_child(camera_rig)
 	Signals.player_heading_changed.connect(_on_player_heading_changed)
 
 
@@ -131,7 +152,6 @@ func travel_to(poi_id: StringName) -> Dictionary:
 	var hours: float = dist_m / DRIVE_SPEED_MPS / 3600.0
 	travel_count += 1
 	total_distance_m += dist_m
-	_play_clip(&"Drive_Forward")
 	var deck: Vector3 = get_deck_world_position()
 	Signals.noise_emitted.emit(global_position, ARRIVAL_NOISE_LOUDNESS, &"vehicle_engine")
 	Signals.vehicle_travel_completed.emit(poi_id, deck, dist_m, hours)
@@ -174,13 +194,19 @@ func _build_visual() -> void:
 		body.position = Vector3(0.0, 0.9, 0.0)
 		model_root.add_child(body)
 	model_root.name = "SafariCruiserModel"
+	model_root.rotation.y = MODEL_YAW_RAD
 	add_child(model_root)
 	anim_player = _find_anim_player(model_root)
-	_play_clip(&"Suspension_Travel")
+	# Wheels, steering and body lean follow the driving state; the canned loops spun the
+	# wheels at a fixed rate and bounced the parked car.
+	visual_rig.setup(model_root, anim_player)
 
 
 func _build_colliders() -> void:
-	_add_box("ChassisCollider", Vector3(0.0, 0.62, -1.15), Vector3(2.3, 0.9, 2.9))
+	# Bonnet/engine block (front of the windscreen), lower body under the cab and bed,
+	# then the walkable deck on top of the bed.
+	_add_box("ChassisCollider", Vector3(0.0, 0.95, -1.62), Vector3(2.3, 1.5, 1.85))
+	_add_box("LowerBodyCollider", Vector3(0.0, 0.62, 1.1), Vector3(2.3, 0.84, 3.2))
 	_add_box("SpottingDeck", Vector3(0.0, 1.17, 1.35), Vector3(2.1, 0.3, 2.6))
 	_add_box("RearStep", Vector3(0.0, 0.5, 2.82), Vector3(1.1, 0.24, 0.42))
 
@@ -221,13 +247,6 @@ func _add_box(col_name: String, local_pos: Vector3, size: Vector3) -> void:
 	body.add_child(cs)
 	add_child(body)
 	_own_rids.append(body.get_rid())
-
-
-func _play_clip(clip: StringName) -> void:
-	if anim_player == null or AppConfig.headless_mode:
-		return
-	if anim_player.has_animation(clip):
-		anim_player.play(clip, 0.25)
 
 
 func _sample_y(wx: float, wz: float) -> float:
@@ -288,7 +307,8 @@ func begin_driving() -> void:
 	speed_mps = 0.0
 	steer = 0.0
 	current_stop_id = &""
-	_play_clip(&"Drive_Forward")
+	_pitch = 0.0
+	_roll = 0.0
 	Signals.vehicle_drive_state_changed.emit(true, 0.0)
 	Signals.noise_emitted.emit(global_position, 0.7, &"vehicle_engine")
 
@@ -304,7 +324,9 @@ func end_driving() -> void:
 	speed_mps = 0.0
 	steer = 0.0
 	current_stop_id = nearest_stop_id()
-	_play_clip(&"Suspension_Travel")
+	visual_rig.tick(0.0, 0.0, 0.0, 0.0)
+	if camera_rig != null:
+		camera_rig.reset_to_cabin()
 	Signals.vehicle_drive_state_changed.emit(false, 0.0)
 
 
@@ -326,6 +348,7 @@ func drive_step(input: Dictionary, delta: float) -> float:
 	speed_mps = float(next["speed"])
 	steer = float(next["steer"])
 	var new_yaw: float = float(next["yaw"])
+	_yaw_rate = float(next["yaw_rate"])
 	var dir: Vector3 = forward_from_yaw(new_yaw) * signf(speed_mps)
 	var step_m: float = absf(speed_mps) * delta
 	var cand: Vector3 = global_position + dir * step_m
@@ -339,7 +362,9 @@ func drive_step(input: Dictionary, delta: float) -> float:
 	else:
 		last_block_reason = ""
 	yaw_rad = new_yaw
-	_fit_to_terrain(cand)
+	_fit_to_terrain(cand, delta)
+	var lock: float = lerpf(STEER_LOCK_LOW_RAD, STEER_LOCK_HIGH_RAD, clampf(absf(speed_mps) / MAX_FORWARD_MPS, 0.0, 1.0))
+	visual_rig.tick(delta, speed_mps, steer * lock, _yaw_rate)
 	_tick_engine_noise(delta)
 	return wrapf(yaw_rad - prev_yaw, -PI, PI)
 
@@ -380,7 +405,9 @@ func _obstacle_ahead(from: Vector3, dir: Vector3) -> bool:
 	return false
 
 
-func _fit_to_terrain(pos: Vector3) -> void:
+## Seats the four wheels on the terrain. With `smooth_delta` > 0 (driving) height and
+## tilt ease toward the target like a soft suspension instead of snapping every tick.
+func _fit_to_terrain(pos: Vector3, smooth_delta: float = 0.0) -> void:
 	var basis_yaw := Basis(Vector3.UP, yaw_rad)
 	var hs: Array[float] = []
 	for w: Vector2 in WHEEL_LOCAL_XZ:
@@ -391,10 +418,20 @@ func _fit_to_terrain(pos: Vector3) -> void:
 	var rear: float = (hs[2] + hs[3]) * 0.5
 	var left: float = (hs[0] + hs[2]) * 0.5
 	var right: float = (hs[1] + hs[3]) * 0.5
-	var pitch: float = atan2(front - rear, 2.9)
-	var roll: float = atan2(left - right, 1.7)
+	var pitch: float = atan2(front - rear, WHEELBASE_M)
+	var roll: float = atan2(left - right, TRACK_M)
+	var target_y: float = (hs[0] + hs[1] + hs[2] + hs[3]) * 0.25
+	var y: float = target_y
+	if smooth_delta > 0.0:
+		var ky: float = 1.0 - exp(-SUSPENSION_HEIGHT_RATE * smooth_delta)
+		var kt: float = 1.0 - exp(-SUSPENSION_TILT_RATE * smooth_delta)
+		y = clampf(lerpf(global_position.y, target_y, ky), target_y - 0.12, target_y + 0.3)
+		pitch = lerpf(_pitch, pitch, kt)
+		roll = lerpf(_roll, roll, kt)
+	_pitch = pitch
+	_roll = roll
 	var b: Basis = basis_yaw * Basis(Vector3.RIGHT, pitch) * Basis(Vector3.FORWARD, -roll)
-	global_transform = Transform3D(b.orthonormalized(), Vector3(pos.x, (hs[0] + hs[1] + hs[2] + hs[3]) * 0.25, pos.z))
+	global_transform = Transform3D(b.orthonormalized(), Vector3(pos.x, y, pos.z))
 
 
 ## Engine noise for wildlife perception (1 Hz) and the HUD speed readout (8 Hz).
@@ -415,8 +452,44 @@ func get_seat_world_position() -> Vector3:
 	return global_transform * SEAT_LOCAL_POS
 
 
+## Where the driver steps out: beside the driver door, or the first clear fallback spot
+## (right side, left rear, behind) when that is inside a wall, rock or deep water.
 func get_exit_world_position() -> Vector3:
-	var p: Vector3 = global_transform * EXIT_LOCAL_POS
+	var primary: Vector3 = _grounded(global_transform * EXIT_LOCAL_POS)
+	if is_exit_clear(primary):
+		return primary
+	for alt: Vector3 in ALT_EXIT_LOCAL_POS:
+		var p: Vector3 = _grounded(global_transform * alt)
+		if is_exit_clear(p):
+			return p
+	return primary
+
+
+func has_clear_exit() -> bool:
+	return is_exit_clear(get_exit_world_position())
+
+
+func is_exit_clear(p: Vector3) -> bool:
+	var gy: float = _sample_y(p.x, p.z)
+	if not is_nan(gy) and gy < ReserveLayout.WATER_LEVEL_Y - 0.35:
+		return false
+	if not is_inside_tree():
+		return true
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	if space == null:
+		return true
+	var shape := CapsuleShape3D.new()
+	shape.radius = EXIT_CLEARANCE_RADIUS_M
+	shape.height = 1.6
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = shape
+	q.transform = Transform3D(Basis.IDENTITY, p + Vector3(0.0, 0.95, 0.0))
+	q.collision_mask = AppConfig.LAYER_ENVIRONMENT_STATIC
+	q.exclude = _own_rids
+	return space.intersect_shape(q, 1).is_empty()
+
+
+func _grounded(p: Vector3) -> Vector3:
 	var gy: float = _sample_y(p.x, p.z)
 	return Vector3(p.x, (p.y if is_nan(gy) else gy) + 0.1, p.z)
 

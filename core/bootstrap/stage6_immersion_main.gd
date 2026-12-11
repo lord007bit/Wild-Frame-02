@@ -21,6 +21,7 @@ var foley: PlayerFoleyController
 var ui_audio: UiAudioController
 var ambient_soundscape: AmbientSoundscapeController
 var wildlife_audio: WildlifeAudioController
+var wildlife_call_audio: WildlifeCallAudioController
 var music: MusicController
 var hud_layer: CanvasLayer
 var hud: PlayerHud
@@ -279,6 +280,10 @@ func _build_audio_controllers() -> void:
 	wildlife_audio = WildlifeAudioController.new()
 	wildlife_audio.name = "WildlifeAudioController"
 	add_child(wildlife_audio)
+
+	wildlife_call_audio = WildlifeCallAudioController.new()
+	wildlife_call_audio.name = "WildlifeCallAudioController"
+	add_child(wildlife_call_audio)
 
 	music = MusicController.new(MusicController.MODE_GAME)
 	music.name = "MusicController"

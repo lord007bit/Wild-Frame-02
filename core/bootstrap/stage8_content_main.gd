@@ -147,8 +147,19 @@ func _tick_driving(delta: float) -> void:
 	if player != null and player.camera_rig != null:
 		player.camera_rig.apply_look_delta(yaw_delta, 0.0)
 	_seat_player()
+	if not is_panel_owning_escape() and InputMap.has_action(&"vehicle_camera") and Input.is_action_just_pressed(&"vehicle_camera"):
+		cycle_vehicle_camera()
 	if _drive_guard <= 0.0 and Input.is_action_just_pressed(&"interact"):
 		try_leave_wheel()
+
+
+## `C` at the wheel: Cabin → Chase → Trackside → Cabin (playtest #18).
+func cycle_vehicle_camera() -> StringName:
+	if safari_cruiser == null or safari_cruiser.camera_rig == null:
+		return &""
+	var view: StringName = safari_cruiser.camera_rig.cycle_view()
+	Signals.hud_toast_requested.emit("Camera: %s" % String(view).capitalize())
+	return view
 
 
 ## Tell the driver once why the jeep stopped (fence, deep water, grade, obstacle).
@@ -174,7 +185,7 @@ func take_the_wheel() -> bool:
 		var face: float = safari_cruiser.yaw_rad - player.camera_rig.yaw_rad
 		player.camera_rig.apply_look_delta(wrapf(face, -PI, PI), -player.camera_rig.pitch_rad)
 	_drive_guard = ENTER_EXIT_GUARD_SEC
-	Signals.hud_toast_requested.emit("W/S throttle · A/D steer · Space handbrake · E to step out")
+	Signals.hud_toast_requested.emit("W/S throttle · A/D steer · Space handbrake · C camera · E to step out")
 	return true
 
 
@@ -183,6 +194,9 @@ func try_leave_wheel() -> bool:
 		return false
 	if not safari_cruiser.can_exit():
 		Signals.hud_toast_requested.emit("Slow down to step out of the cruiser")
+		return false
+	if not safari_cruiser.has_clear_exit():
+		Signals.hud_toast_requested.emit("No room to step out here: move the cruiser")
 		return false
 	safari_cruiser.end_driving()
 	player.set_seated(false)

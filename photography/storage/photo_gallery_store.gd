@@ -18,7 +18,21 @@ func save_photo(record: PhotoRecord) -> bool:
 		return false
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(base_dir))
 
-	if record.captured_image != null and not record.captured_image.is_empty():
+	var has_full: bool = record.full_image != null and not record.full_image.is_empty()
+	if has_full:
+		# Full-resolution photo as a high-quality JPEG; the 320 px proxy stays in memory
+		# for scoring and the histogram (#15).
+		var jpg_rel: String = base_dir.path_join("%s.jpg" % String(record.photo_id))
+		var thumb_full_rel: String = base_dir.path_join("%s_thumb.png" % String(record.photo_id))
+		record.full_image.save_jpg(jpg_rel, 0.92)
+		var thumb_full: Image = record.full_image.duplicate() as Image
+		thumb_full.resize(320, 180, Image.INTERPOLATE_LANCZOS)
+		thumb_full.save_png(thumb_full_rel)
+		record.thumbnail_image = thumb_full
+		record.image_path = jpg_rel
+		record.thumb_path = thumb_full_rel
+		record.full_image = null
+	elif record.captured_image != null and not record.captured_image.is_empty():
 		var img_rel: String = base_dir.path_join("%s.png" % String(record.photo_id))
 		var thumb_rel: String = base_dir.path_join("%s_thumb.png" % String(record.photo_id))
 		record.captured_image.save_png(img_rel)

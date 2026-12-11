@@ -56,27 +56,39 @@ Wild-Frame-02/
 │   ├── reserve_world.tscn / .gd      # `ReserveWorld` — orchestrates Terrain3D, foliage, water, horizon, streaming & `DayNightWeatherDirector`
 │   ├── atmosphere/
 │   │   ├── color_grading_lut_library.gd     # `ColorGradingLutLibrary` — slices & cross-blends 4 `256×16` LUT strips into `ImageTexture3D`
-│   │   ├── day_night_weather_director.gd    # `DayNightWeatherDirector` — 24h sun/moon ephemeris, 8 HDRI skies, 6 weathers, lightning/thunder & rain/mist `GPUParticles3D`
+│   │   ├── day_night_weather_director.gd    # `DayNightWeatherDirector` — 24h sun/moon ephemeris, cross-faded HDRI skies, eased weather/fog/LUT, lightning/thunder & rain/mist particles
+│   │   ├── render_profile.gd         # `RenderProfile` — AgX/AO/glow base look + per-preset shadow, AO, MSAA & volumetric-fog budgets
+│   │   ├── sky_blend.gdshader        # Sky shader: cross-fades two HDRI panoramas and mixes the procedural day/dusk/night palette
 │   │   └── hdri/                     # 8 `2048×1024` EXR skies (imported as RGBE9995, ~8 MB each) downsampled from the Poly Haven 4K sources so exports ship them
 │   ├── grading/                      # 4 calibrated `256×16` (`16×16×16`) sRGB LUT PNGs (`neutral_daylight`, `crisp_morning_mist`, `warm_golden_hour`, `cool_twilight`)
+│   ├── horizon/horizon_ridge_builder.gd # `HorizonRidgeBuilder` — noise-silhouette forested ridges (r 3.4 / 4.2 km) + apron ring, fog-blended
+│   ├── horizon/horizon_ridge.gdshader # Horizon ridge shader: tree-line/rock tint, sky-matched haze by distance
 │   ├── terrain/reserve_terrain_generator.gd # `ReserveTerrainGenerator` — 16-region heightmap, 6-layer PBR splat (Stage 8 forest moss) & collision
 │   ├── vegetation/
-│   │   ├── foliage_wind.gdshader     # Global-uniform wind trunk bend + leaf flutter + rain wetness + photoreal normal-map spatial shader
+│   │   ├── foliage_wind.gdshader     # Global-uniform wind trunk bend + leaf flutter + rain wetness + normal maps; `impostor_mode` camera-facing dithered LOD3 cards
 │   │   └── reserve_vegetation_distributor.gd # `ReserveVegetationDistributor` — 9 photoreal `Terrain3DMeshAsset` slots (pine/alder/willow/spindle, reeds/fern/grass, boulders/mossy rocks) + understory pass
 │   ├── water/
 │   │   ├── reserve_water.gdshader    # Upgraded 3-train Gerstner wind-waves + multi-layer concentric raindrop ripples + depth refraction/foam
 │   │   └── reserve_water_system.gd   # `ReserveWaterSystem` — Mirror Lake, East River ribbon, SW Marsh, wading `Area3D`s & live wind/rain uniform sync
 │   ├── pois/poi_builder.gd           # `PoiBuilder` — instantiates 9 reserve POIs + grounded colliders + signpost `InteractableProp`s + cairns
+│   ├── pois/structure_collider_kit.gd # `StructureColliderKit` — box / stair-ramp (`is_stairs`) / rail collider helpers
+│   ├── pois/structure_colliders.gd   # `StructureColliders` — GLB-measured tower, camp cabin (door, chairs, lamps), boardwalk & lakeshore-blind colliders + seats
 │   ├── pois/poi_dressing_builder.gd  # `PoiDressingBuilder` — Stage 7 fences, picnic tables, footbridge, oak grove & `SpottingScopeProp`s per POI
 │   ├── streaming/region_streaming_manager.gd # `RegionStreamingManager` — 16×16 cell (`256m`) hysteresis streamer
 │   ├── props/
-│   │   ├── interactable_prop.gd      # `InteractableProp` (`LAYER_INTERACTABLE` trail boards, stations, blinds)
+│   │   ├── interactable_prop.gd      # `InteractableProp` (`LAYER_INTERACTABLE` trail boards, stations, blinds) with default feedback per kind
+│   │   ├── seat_prop.gd              # `SeatProp` — benches, porch chairs, blind viewing ports (`Signals.seat_requested`)
+│   │   ├── door_prop.gd              # `DoorProp` — hinged, animated cabin / blind doors
+│   │   ├── pickup_prop.gd            # `PickupProp` — collectable items (camp backpack)
+│   │   ├── portable_blind.gd         # `PortableBlind` — validated placement, solid shell, door seat (`[P]`, `[E]`)
 │   │   ├── tracking_clue_prop.gd     # `TrackingClueProp` — interactive 3D wildlife tracks, scat, rooting & feathers (`[E]`)
-│   │   ├── tracking_clue_spawner.gd  # `TrackingClueSpawner` — 18 photoreal soil `Decal` trail clues + deployable `portable_popup_blind.glb` (`[P]`)
-│   │   ├── safari_cruiser_vehicle.gd # `SafariCruiserVehicle` — Stage 8 drivable kinematics (fence/water/grade/obstacle rules, speed-scaled engine noise), driver-door wheel, route-board fast travel & spotting-deck hide
+│   │   ├── tracking_clue_spawner.gd  # `TrackingClueSpawner` — 18 photoreal soil `Decal` trail clues + hosts the `PortableBlind` (`[P]`)
+│   │   ├── safari_cruiser_vehicle.gd # `SafariCruiserVehicle` — Stage 8 drivable kinematics (fence/water/grade/obstacle rules, speed-scaled engine noise), driver-door wheel, route-board fast travel & spotting-deck hide; GLB turned to face -Z, seat in the cab, eased suspension, checked exits
+│   │   ├── cruiser_visual_rig.gd     # `CruiserVisualRig` — bone-driven wheel roll, steering knuckles/wheel and body lean from the driving state
+│   │   ├── vehicle_camera_rig.gd     # `VehicleCameraRig` — C at the wheel: cabin / chase (occlusion pull-in) / trackside views
 │   │   ├── secret_site_dressing.gd   # `SecretSiteDressing` — props & moss for the 7 secret sites
 │   │   ├── shaders/moss_cover.gdshader # World-up moss blend for secret-site props
-│   │   └── spotting_scope_prop.gd    # `SpottingScopeProp` — `[E]` long-range tower telescope sweep → `Signals.spotting_scope_used`
+│   │   └── spotting_scope_prop.gd    # `SpottingScopeProp` — `[E]` eyepiece view (4–24×) + long-range sweep → `Signals.spotting_scope_used`
 │   ├── landmarks/                    # Game-ready `.glb` landmarks (cabins, tower, blinds, boardwalk, backpack) + Stage 7 `safari_cruiser`, `portable_popup_blind`, `camp_picnic_table_bench`, `tower_spotting_telescope`, `trailhead_signpost`, `wayfinding_cairn`, `wooden_footbridge`, `wooden_trail_fence`
 │   ├── foliage/                      # Photoreal `tree_baltic_pine_01`, `tree_black_alder_01`, `tree_goat_willow_01`, `shrub_european_spindle_01`, Megascans reeds/fern/grass/mossy rocks, Poly Haven boulders, `english_oak_set`, `nordic_cliff`
 │   ├── textures/clues/               # 4 tracking-clue soil decals + derived normal maps (hoof, paw, bird+feathers, scat/rub)
@@ -91,11 +103,15 @@ Wild-Frame-02/
 │   ├── player_surface_noise.gd       # `PlayerSurfaceNoise` — 7-surface ray/water + live `Terrain3D` splat detector
 │   ├── player_camera_rig.gd          # `PlayerCameraRig` — head-bob, landing dip, look-ahead, wall-safe lean & telephoto VFOV
 │   ├── player_equipment_rig.gd       # `PlayerEquipmentRig` — weighted spring socket, M1/R5 bodies + 3 lens `.glb` viewmodels, tripod & live body/lens/FOV sync
-│   ├── player_interactor.gd          # `PlayerInteractor` — 2.6m context-sensitive `RayCast3D`
+│   ├── player_interactor.gd          # `PlayerInteractor` — 2.6m context-sensitive `RayCast3D` (walls occlude)
+│   ├── player_seat_controller.gd     # `PlayerSeatController` — sit/stand, look anchor, telescope zoom
+│   ├── tripod_mount.gd / tripod_stand.gd # `TripodMount` — plant + mount camera (pan/tilt head, zero sway), step off, remount via `TripodStand`, announced auto-pack
+│   ├── viewmodel/fp_arms.gd          # `FpArms` — procedural sleeved arms + gloves holding the camera / binoculars
+│   ├── player_flashlight.gd          # `PlayerFlashlight` — `[R]` head torch (quality-scaled shadows, faint noise)
 │   └── models/                       # 7 optimized `.glb` gear models (`harrier_m1_camera_body`, `harrier_r5_mk2_camera_body`, `lens_100_400mm`, `lens_600mm_f4`, `lens_24_105mm`, `binoculars_10x42`, `tripod`)
 │
 ├── wildlife/                         # Stage 3–7 Wildlife AI & All 18 Rigged Hero Species (`res://wildlife/`)
-│   ├── creature.gd                   # `Creature` (`LAYER_WILDLIFE | LAYER_PHOTO_SUBJECT`) — needs, weather utility, flight/swim kinematics & acoustic signals
+│   ├── creature.gd                   # `Creature` (`LAYER_WILDLIFE | LAYER_PHOTO_SUBJECT`) — needs, weather utility, flight/swim kinematics & acoustic signals; slope-aligned rig, feeler-ray avoidance, smooth water-edge turn
 │   ├── models/                       # All 18 repaired `-Z` grounded skeletal `.glb` rigs (Stage 6 ten + `common_kingfisher`, `eurasian_eagle_owl`, `european_robin`, `red_squirrel`, `eurasian_otter`, `european_badger`, `common_frog`, `great_spotted_woodpecker`)
 │   ├── perception/wildlife_perception.gd # `WildlifePerception` — sight FOV/3D LOS/blind concealment, weather sight/hearing attenuation, wind plume & trust memory
 │   ├── ai/
@@ -103,11 +119,13 @@ Wild-Frame-02/
 │   │   ├── creature_bt_builder.gd    # `CreatureBtBuilder` — `LimboAI` `BTDynamicSelector` reactive preemption + ecological utility brain
 │   │   └── tasks/                    # `BTCondAlertState`, `BTActFleeThreat`, `BTActVigilanceScan`, `BTActInvestigate`, `BTActEcologicalUtility`
 │   ├── flocking/boids_steering.gd    # `BoidsSteering` — Reynolds separation, alignment & cohesion in XZ
-│   ├── visuals/creature_rig_builder.gd # `CreatureRigBuilder` — all 18 skeletal `.glb` `AnimationPlayer` rigs (incl. avian `Soar`/`flight`, duck `swim`, Stage 8 procedural frog hop & woodpecker drumming)
+│   ├── visuals/creature_rig_builder.gd # `CreatureRigBuilder` — all 18 skeletal `.glb` `AnimationPlayer` rigs (incl. avian `Soar`/`flight`, duck `swim`, Stage 8 procedural frog hop & woodpecker drumming); gait hysteresis + per-species playback via `LocomotionTuning`
+│   ├── visuals/locomotion_tuning.gd  # `LocomotionTuning` — per-species clip sync speeds (Froude-bounded), gait hysteresis, playback rate
 │   └── spawning/wildlife_spawn_manager.gd # `WildlifeSpawnManager` — 18-species biome streamer, 3-tier AI LOD, blind/vehicle-hide concealment, call & spotting-scope routing
 │
 ├── photography/                      # Stage 4 Photography System (`res://photography/`)
-│   ├── camera_system.gd              # `CameraSystem` — full-frame Harrier M1 + 100-400mm & 600mm f/4, AF-S/AF-C/MF, IS, burst & SubViewport capture
+│   ├── camera_system.gd              # `CameraSystem` — full-frame Harrier M1 + 100-400mm & 600mm f/4, AF-S/AF-C/MF, IS, burst & on-demand full-res GPU capture (post viewport + 320 px scoring proxy)
+│   ├── shaders/capture_post.gdshader # Photo post: display-referred exposure/WB, shake + subject motion blur, grain, vignette
 │   ├── optics/camera_optics_math.gd  # `CameraOpticsMath` — thin-lens CoC, EV100 exposure triangle, Tanner-Helland WB, motion/shake blur & ISO sigma
 │   ├── shaders/viewfinder_post.gdshader # `viewfinder_post.gdshader` — live viewfinder vignette, WB tint, EV gain & sensor grain
 │   ├── pipeline/
@@ -127,8 +145,12 @@ Wild-Frame-02/
 │   ├── icons/map/                    # 6 normalized monochrome 1.75px line SVGs (`camp`, `tower`, `blind`, `overlook`, `player_arrow`, `viewfinder`)
 │   ├── icons/camera/                 # 9 normalized `#FFFFFF` SVGs (`hud_af_brackets`, `hud_battery`, `hud_histogram`, `hud_metering_mode`, `hud_sd_card`, `badge_*`)
 │   ├── icons/field_guide/            # 19 normalized `#FFFFFF` SVGs (all `18` species silhouettes + `assignment_stamp.svg`)
+│   ├── hud/contrast_reticle.gd       # `ContrastReticle` — outlined centre dot, amber focus ring
+│   ├── hud/scope_overlay.gd          # `ScopeOverlay` — telescope field stop + zoom readout
 │   ├── hud/player_hud.tscn / .gd     # `PlayerHud` — compass + live clock/phase/weather/wind pills, stamina/noise bars, optics & `[E]` keycap
-│   ├── camera/camera_viewfinder_hud.tscn/.gd # `CameraViewfinderHud` — rule-of-thirds, AF reticle, live histogram, EV bar & tabular EXIF strip
+│   ├── camera/camera_viewfinder_hud.tscn/.gd # `CameraViewfinderHud` — EVF exposure preview, rule-of-thirds, AF brackets, live histogram, EV bar & tabular EXIF strip
+│   ├── camera/af_bracket_reticle.gd  # `AfBracketReticle` — two-tone drawn AF brackets
+│   ├── camera/evf_preview.gdshader   # Live viewfinder exposure / WB simulation (same maths as the photo post)
 │   ├── gallery/photo_gallery_panel.tscn/.gd  # `PhotoGalleryPanel` (`[G]`) — filmstrip, lightbox, badge/stars, EXIF, tips, favorite, pin-to-guide & delete
 │   ├── field_guide/field_guide_panel.tscn/.gd # `FieldGuidePanel` (`[J]`) — editorial `Species`, `Assignments` (with stamp), and `Field gear & log` tabs
 │   ├── map/gps_map_panel.tscn / .gd  # `GpsMapPanel` (`[M]`) — 64×64 fog-of-war topographic map, POI pins & `save/v1` hex serialization
@@ -138,6 +160,8 @@ Wild-Frame-02/
 │   ├── default_bus_layout.tres       # `Master` (limiter), `Music`, `Ambient`, `SFX` (`Wildlife`, `Equipment`), `Voice`
 │   ├── ambient_soundscape_controller.gd # `AmbientSoundscapeController` — 4 crossfading `Ambient` stems (13 `.ogg` loops + thunder one-shot)
 │   ├── ambience/                     # The 14 mastered ambience `.ogg`s (moved in Stage 8 from a `.gdignore` folder so exports ship them)
+│   ├── vehicle_audio_controller.gd   # `VehicleAudioController` — cruiser engine + tyre loops (synthesised by `tools/audio/synth_vehicle_engine.py`), pitch/level by speed
+│   ├── wildlife_call_audio_controller.gd # `WildlifeCallAudioController` — K call / hand-whistle one-shots (`audio/sfx/calls/`, synthesised by `tools/audio/synth_wildlife_calls.py`)
 │   ├── wildlife_audio_controller.gd  # `WildlifeAudioController` — 10-voice 3D `Wildlife` pool, 51 curated `.wav`s, 5 bird landmarks & graceful missing-cue skip
 │   ├── player_foley_controller.gd    # `PlayerFoleyController` — 7 surface `.wav` slice voices + gear/breath + 5 camera mechanical voices
 │   ├── ui_audio_controller.gd        # `UiAudioController` — 10 `48 kHz` journal/map/discovery + front-end tick/shutter/focus/strap cues on `&"SFX"`
@@ -171,6 +195,10 @@ Wild-Frame-02/
 │   ├── test_stage5_progression.gd    # Rigged `.glb` species, Field Guide, contracts, gear/blind/calls, `v0→v1` & `.bak` recovery (`125` assertions)
 │   ├── test_stage6_immersion.gd      # All 18 rigged species + SVGs, 24h sky/8 HDRIs/4 LUTs, 6 weathers + thunder, Gerstner/rain water, foliage wind & 3D audio
 │   ├── test_stage7_visual_pass.gd    # Stage 7 species GLBs, photoreal flora slots, POI dressing, clue decals, R5/24-105 viewmodel, Safari Cruiser travel/hide/scope & save
+│   ├── test_playtest_interactions.gd # Playtest sprint phase 1: E interact, tower climb, benches, backpack, flashlight, telescopes, cabin, boardwalk & blinds
+│   ├── test_playtest_vehicle_wildlife.gd # Playtest sprint phase 4: cruiser orientation/suspension/exits/cameras/audio, gait tuning, slope align, feelers, water turn
+│   ├── test_playtest_photo_gear.gd   # Playtest sprint phase 3: call audio, WB on N, capture chain/far plane, full-res gallery, live FOV, arms, reticles
+│   ├── test_playtest_environment.gd  # Playtest sprint phase 2: horizon ridges, render budgets, continuous sky/sun/LUT, night floor, eased fog, foliage LODs, ambient cross-fade
 │   ├── test_release_hardening.gd     # 0.10.1: RD-failure logger, safe-renderer override/restart args, headless no-switch, trace log, renderer setting, foliage tangents
 │   └── test_stage8_content.gd        # Catalogs, secrets in world, driving rules, rig states, settings, save summaries, front-end screens, pause/Esc, fieldcraft → perception, save/restore
 │

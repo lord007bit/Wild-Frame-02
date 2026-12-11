@@ -2,8 +2,8 @@ class_name TrackingClueSpawner
 extends Node3D
 ## Spawns deterministic biome-matched wildlife tracking clues (prints, scat,
 ## antler rubs, pellets, digging, bark chips) for all 18 species as terrain-projected
-## photoreal soil `Decal`s, AND renders the player's deployable pop-up camo blind
-## (`portable_popup_blind.glb`) (`res://world/props/`, PLAN.md §6.2, §7.3, §13 Stage 5–7).
+## photoreal soil `Decal`s, AND hosts the player's deployable pop-up camo blind
+## (`PortableBlind`, asset B) (`res://world/props/`, PLAN.md §6.2, §7.3, §13 Stage 5–7).
 
 const CLUE_SPECS: Array[Dictionary] = [
 	{"id": &"clue_roe_camp_trail", "sp": &"roe_deer", "kind": &"tracks", "xz": Vector2(-28.0, -18.0), "age": 8.0, "dir": Vector2(-0.6, -0.8)},
@@ -27,7 +27,8 @@ const CLUE_SPECS: Array[Dictionary] = [
 ]
 
 const CLUE_TEXTURE_DIR: String = "res://world/textures/clues/"
-const BLIND_MODEL_PATH: String = "res://world/landmarks/portable_popup_blind.glb"
+## Asset B (stage-7 upload `portable_popup_blind (1).glb`): hub blind with mesh windows.
+const BLIND_MODEL_PATH: String = PortableBlind.MODEL_PATH
 const HOOF_SPECIES: Array[StringName] = [&"roe_deer", &"red_deer", &"eurasian_moose", &"wild_boar"]
 ## Ground sign kinds that read as disturbed earth / scat / wood debris rather than prints.
 const DEBRIS_KINDS: Array[StringName] = [&"scat", &"antler_rub", &"rooting", &"pellets", &"digging", &"bark_chips"]
@@ -36,7 +37,7 @@ const DECAL_SIZE_M: Vector3 = Vector3(1.15, 0.9, 1.15)
 var spawned_clues: Array[TrackingClueProp] = []
 var height_sampler: Callable = Callable()
 
-var _blind_visual_root: Node3D
+var portable_blind: PortableBlind
 var _fallback_noise: FastNoiseLite
 var _decal_textures: Dictionary = {}
 
@@ -44,14 +45,13 @@ var _decal_textures: Dictionary = {}
 func _ready() -> void:
 	var seed_val: int = DeterministicRng.get_master_seed() if DeterministicRng != null else 20261205
 	_fallback_noise = ReserveLayout.make_terrain_noise(seed_val)
-	_build_portable_blind_mesh()
+	portable_blind = PortableBlind.new()
+	portable_blind.height_sampler = Callable(self, "_sample_y")
+	add_child(portable_blind)
 	spawn_default_reserve_clues()
-	Signals.portable_blind_changed.connect(_on_portable_blind_changed)
 
 
 func _exit_tree() -> void:
-	if Signals.portable_blind_changed.is_connected(_on_portable_blind_changed):
-		Signals.portable_blind_changed.disconnect(_on_portable_blind_changed)
 	height_sampler = Callable()
 	spawned_clues.clear()
 	_decal_textures.clear()
@@ -151,49 +151,6 @@ func _load_clue_texture(file_stem: String) -> Texture2D:
 		tex = load(path) as Texture2D
 	_decal_textures[file_stem] = tex
 	return tex
-
-
-func _build_portable_blind_mesh() -> void:
-	_blind_visual_root = Node3D.new()
-	_blind_visual_root.name = "PortableBlindVisual"
-	_blind_visual_root.visible = false
-	add_child(_blind_visual_root)
-
-	if ResourceLoader.exists(BLIND_MODEL_PATH):
-		var packed: PackedScene = load(BLIND_MODEL_PATH) as PackedScene
-		if packed != null:
-			var inst: Node3D = packed.instantiate() as Node3D
-			if inst != null:
-				inst.name = "PopupBlindModel"
-				_blind_visual_root.add_child(inst)
-				_blind_visual_root.set_meta(&"is_glb_blind", true)
-				return
-
-	# Procedural fallback hub if the GLB is unavailable.
-	var fabric_mat := StandardMaterial3D.new()
-	fabric_mat.albedo_color = Color(0.19, 0.24, 0.16, 1.0)
-	fabric_mat.roughness = 0.92
-	fabric_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var dome := MeshInstance3D.new()
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 0.88
-	cyl.bottom_radius = 1.18
-	cyl.height = 1.55
-	cyl.radial_segments = 8
-	dome.mesh = cyl
-	dome.material_override = fabric_mat
-	dome.position = Vector3(0.0, 0.77, 0.0)
-	_blind_visual_root.add_child(dome)
-	_blind_visual_root.set_meta(&"is_glb_blind", false)
-
-
-func _on_portable_blind_changed(is_deployed: bool, world_pos: Vector3) -> void:
-	if _blind_visual_root == null:
-		return
-	_blind_visual_root.visible = is_deployed
-	if is_deployed:
-		var gy: float = _sample_y(world_pos.x, world_pos.z)
-		_blind_visual_root.global_position = Vector3(world_pos.x, gy, world_pos.z)
 
 
 func _sample_y(wx: float, wz: float) -> float:

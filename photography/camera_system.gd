@@ -4,8 +4,14 @@ extends Node3D
 ## capture pipeline, burst sequencer, and gallery orchestrator (`res://photography/`,
 ## PLAN.md §5, §13 Stage 4, §21). Zero direct imports from `player/` or `wildlife/`.
 
+## Analysis proxy (scoring, histogram, headless synthesis). Saved photos are rendered at
+## `full_capture_size()` on the GPU (#15).
 @export var capture_width: int = 320
 @export var capture_height: int = 180
+## Photo resolution per quality preset (Low .. Ultra), 16:9.
+const FULL_CAPTURE_SIZES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]
+const CAPTURE_FAR_M: float = 4500.0
+const CAPTURE_POST_SHADER_PATH: String = "res://photography/shaders/capture_post.gdshader"
 @export var storage_dir: String = "user://gallery"
 
 var spec: CameraSpec
@@ -44,7 +50,12 @@ var tripod_deployed: bool = false
 var breath_holding: bool = false
 
 var _capture_viewport: SubViewport
+var _post_viewport: SubViewport
+var _post_rect: TextureRect
+var _post_mat: ShaderMaterial
 var _capture_camera: Camera3D
+var _gpu_capture_busy: bool = false
+var _snapshot_accum_sec: float = 0.0
 var _cam_attributes: CameraAttributesPractical
 var _burst_remaining: int = 0
 var _burst_cooldown_sec: float = 0.0
@@ -73,6 +84,11 @@ func _process(delta: float) -> void:
 			perform_autofocus()
 		focus_dist_m = move_toward(focus_dist_m, target_focus_dist_m, 85.0 * delta)
 		_apply_camera_optics_to_nodes()
+		# Scene light drifts with the clock: keep the EVF exposure simulation current.
+		_snapshot_accum_sec += delta
+		if _snapshot_accum_sec >= 0.5:
+			_snapshot_accum_sec = 0.0
+			_emit_settings_snapshot()
 
 	if _burst_remaining > 0:
 		_burst_cooldown_sec -= delta
@@ -80,7 +96,7 @@ func _process(delta: float) -> void:
 			var burst_idx: int = spec.burst_max_frames - _burst_remaining
 			_burst_remaining -= 1
 			_burst_cooldown_sec = 1.0 / maxf(spec.burst_fps, 1.0)
-			capture_photo(burst_idx)
+			_shoot(burst_idx)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -313,13 +329,83 @@ func perform_autofocus() -> float:
 	return focus_dist_m
 
 
+## Fires the shutter. Rendering builds take the photo on the GPU one frame later and
+## return null (the record arrives through `Signals.photo_evaluated`); headless runs
+## capture synchronously and return the record.
 func trigger_shutter_release() -> PhotoRecord:
+	var first_rec: PhotoRecord = _shoot(0)
 	if burst_enabled:
-		var first_rec: PhotoRecord = capture_photo(0)
 		_burst_remaining = maxi(0, spec.burst_max_frames - 1)
 		_burst_cooldown_sec = 1.0 / maxf(spec.burst_fps, 1.0)
-		return first_rec
-	return capture_photo(0)
+	return first_rec
+
+
+func _shoot(burst_index: int) -> PhotoRecord:
+	if _gpu_capture_available():
+		_capture_gpu_photo(burst_index)
+		return null
+	return capture_photo(burst_index)
+
+
+func _gpu_capture_available() -> bool:
+	return not AppConfig.headless_mode and _post_viewport != null and _post_mat != null
+
+
+## Renders the capture viewport for exactly this frame's camera transform (X11: the old
+## path read the previous frame), with the post shader applied, then builds the record.
+func _capture_gpu_photo(burst_index: int) -> void:
+	if _gpu_capture_busy:
+		return
+	_gpu_capture_busy = true
+	_sync_capture_camera_transform()
+	_apply_camera_optics_to_nodes()
+	_match_live_view_fov()
+	_configure_post_uniforms(burst_index)
+	_capture_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	_post_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	await RenderingServer.frame_post_draw
+	var full_img: Image = _post_viewport.get_texture().get_image() if is_instance_valid(_post_viewport) else null
+	_gpu_capture_busy = false
+	if full_img == null or full_img.is_empty():
+		capture_photo(burst_index)
+		return
+	if full_img.get_format() != Image.FORMAT_RGB8:
+		full_img.convert(Image.FORMAT_RGB8)
+	capture_photo(burst_index, full_img)
+
+
+## What you see is what you get: when the viewfinder is up, frame exactly the live FOV.
+func _match_live_view_fov() -> void:
+	if _capture_camera != null and is_viewfinder_raised and source_camera != null and is_instance_valid(source_camera):
+		_capture_camera.fov = source_camera.fov
+
+
+func _configure_post_uniforms(burst_index: int) -> void:
+	var shutter_s: float = CameraCatalog.SHUTTER_STOPS_SEC[shutter_idx]
+	var snap: Dictionary = get_settings_snapshot()
+	var subj: PhotoSubjectInfo = detect_framed_subject()
+	var full: Vector2i = full_capture_size()
+	var subj_dist: float = subj.distance_m if subj.has_subject else focus_dist_m
+	var mot_px: float = CameraOpticsMath.compute_subject_motion_blur_px(
+		focal_mm, shutter_s, subj.subject_speed_mps if subj.has_subject else 0.0, subj_dist, full.x
+	)
+	var shk_px: float = CameraOpticsMath.compute_handheld_shake_blur_px(
+		focal_mm, shutter_s, is_enabled, spec.is_stops, tripod_deployed, breath_holding
+	) * float(full.x) / float(maxi(capture_width, 1))
+	var shake_dir := Vector2(sin(float(_photo_seq_counter) * 2.3), cos(float(_photo_seq_counter) * 3.7)).normalized()
+	_post_mat.set_shader_parameter(&"wb_gains", snap["wb_gains"] as Vector3)
+	_post_mat.set_shader_parameter(&"exposure_gain", float(snap["exposure_gain"]))
+	_post_mat.set_shader_parameter(&"vignette_strength", clampf(1.25 / maxf(aperture_f, 1.4), 0.08, 0.48))
+	_post_mat.set_shader_parameter(&"iso_noise_sigma", float(snap["iso_noise_sigma"]))
+	_post_mat.set_shader_parameter(&"noise_seed", float(_photo_seq_counter * 7 + burst_index))
+	_post_mat.set_shader_parameter(&"shake_blur", shake_dir * minf(shk_px, 64.0) if shk_px >= 0.45 else Vector2.ZERO)
+	var bb: Rect2 = subj.bbox_norm if subj.has_subject else Rect2()
+	_post_mat.set_shader_parameter(&"subject_rect", Vector4(bb.position.x, bb.position.y, bb.size.x, bb.size.y))
+	_post_mat.set_shader_parameter(&"subject_blur", subj.screen_velocity_dir * minf(mot_px, 96.0) if mot_px >= 0.65 else Vector2.ZERO)
+
+
+static func full_capture_size() -> Vector2i:
+	return FULL_CAPTURE_SIZES[clampi(int(AppConfig.quality_preset), 0, FULL_CAPTURE_SIZES.size() - 1)]
 
 
 func capture_burst_immediate(frame_count: int = 3, step_sec: float = 0.16) -> Array[PhotoRecord]:
@@ -332,9 +418,10 @@ func capture_burst_immediate(frame_count: int = 3, step_sec: float = 0.16) -> Ar
 	return results
 
 
-func capture_photo(burst_index: int = 0) -> PhotoRecord:
-	_sync_capture_camera_transform()
-	_apply_camera_optics_to_nodes()
+func capture_photo(burst_index: int = 0, gpu_full_image: Image = null) -> PhotoRecord:
+	if gpu_full_image == null:
+		_sync_capture_camera_transform()
+		_apply_camera_optics_to_nodes()
 	_photo_seq_counter += 1
 
 	var shutter_s: float = CameraCatalog.SHUTTER_STOPS_SEC[shutter_idx]
@@ -348,11 +435,6 @@ func capture_photo(burst_index: int = 0) -> PhotoRecord:
 	var weather_int: float = GameClock.weather_intensity if GameClock != null else 0.0
 
 	var subj: PhotoSubjectInfo = detect_framed_subject()
-	var gpu_img: Image = _grab_viewport_image()
-	var cam_pitch: float = _capture_camera.global_rotation.x if _capture_camera != null else 0.0
-	var buffers: Dictionary = SceneFrameSynthesizer.build_frame_buffers(
-		capture_width, capture_height, gpu_img, subj, hour_24, weather_id, cam_pitch
-	)
 
 	var scene_kelvin: int = CameraOpticsMath.estimate_scene_kelvin(hour_24, weather_id)
 	var scene_ev: float = CameraOpticsMath.compute_scene_ev100(hour_24, weather_id, weather_int)
@@ -371,29 +453,40 @@ func capture_photo(burst_index: int = 0) -> PhotoRecord:
 	if shk_px > 1.2:
 		jitter = Vector2(sin(float(_photo_seq_counter) * 2.3), cos(float(_photo_seq_counter) * 3.7)) * (shk_px * 0.45)
 
-	var processed_img: Image = OpticalPostProcessor.process_capture(
-		buffers["image"] as Image,
-		buffers["depth"] as PackedFloat32Array,
-		buffers["subject_mask"] as PackedByteArray,
-		{
-			"wb_gains": wb_gains,
-			"exposure_gain": exp_gain,
-			"focal_mm": focal_mm,
-			"aperture_f": aperture_f,
-			"focus_dist_m": focus_dist_m,
-			"motion_blur_px": mot_px,
-			"shake_blur_px": shk_px,
-			"motion_dir": subj.screen_velocity_dir,
-			"iso_noise_sigma": iso_sig,
-			"rng_seed": 20261205 + _photo_seq_counter * 131 + burst_index * 17,
-			"jitter_px": jitter,
-		}
-	)
+	var processed_img: Image
+	if gpu_full_image != null:
+		# The GPU already applied the full photo look: score a downscaled copy of it.
+		processed_img = gpu_full_image.duplicate() as Image
+		processed_img.resize(capture_width, capture_height, Image.INTERPOLATE_LANCZOS)
+	else:
+		var cam_pitch: float = _capture_camera.global_rotation.x if _capture_camera != null else 0.0
+		var buffers: Dictionary = SceneFrameSynthesizer.build_frame_buffers(
+			capture_width, capture_height, _grab_viewport_image(), subj, hour_24, weather_id, cam_pitch
+		)
+		processed_img = OpticalPostProcessor.process_capture(
+			buffers["image"] as Image,
+			buffers["depth"] as PackedFloat32Array,
+			buffers["subject_mask"] as PackedByteArray,
+			{
+				"wb_gains": wb_gains,
+				"exposure_gain": exp_gain,
+				"focal_mm": focal_mm,
+				"aperture_f": aperture_f,
+				"focus_dist_m": focus_dist_m,
+				"motion_blur_px": mot_px,
+				"shake_blur_px": shk_px,
+				"motion_dir": subj.screen_velocity_dir,
+				"iso_noise_sigma": iso_sig,
+				"rng_seed": 20261205 + _photo_seq_counter * 131 + burst_index * 17,
+				"jitter_px": jitter,
+			}
+		)
 
 	var rec: PhotoRecord = _populate_photo_record(
 		processed_img, subj, shutter_s, iso_val, wb_preset, wb_kelvin,
 		burst_index, hour_24, phase_id, weather_id, coc_mm, mot_px, shk_px, exp_gain
 	)
+	rec.full_image = gpu_full_image
 	PhotoEvaluator.evaluate_photo(rec, scene_kelvin)
 	gallery_store.save_photo(rec)
 
@@ -475,6 +568,7 @@ func get_settings_snapshot() -> Dictionary:
 		"wb_preset": wb_preset,
 		"wb_kelvin": wb_k if wb_k > 0 else scene_k,
 		"wb_gains": CameraOpticsMath.compute_wb_rgb_gains(wb_k, scene_k),
+		"vfov_deg": spec.vertical_fov_deg(focal_mm, focus_dist_m),
 		"exposure_gain": CameraOpticsMath.compute_exposure_gain_ratio(shutter_s, aperture_f, iso_val, ev_comp, scene_ev),
 		"iso_noise_sigma": CameraOpticsMath.compute_iso_noise_sigma(iso_val, spec.base_iso),
 		"af_mode": af_mode,
@@ -658,7 +752,8 @@ func _handle_dial_hotkeys(ke: InputEventKey) -> void:
 		KEY_EQUAL:
 			set_ev_compensation(ev_comp + 0.3333)
 			return
-		KEY_K:
+		KEY_N:
+			# White balance moved off K, which is the wildlife call (#11, X1).
 			wb_idx = (wb_idx + 1) % CameraCatalog.WB_ORDER.size()
 			Signals.camera_dial_adjusted.emit(&"wb")
 		KEY_M:
@@ -703,16 +798,43 @@ func _grab_viewport_image() -> Image:
 	return tex.get_image()
 
 
+## Capture chain (#15, #23): a 2D post viewport whose child is the 3D capture viewport, so
+## one UPDATE_ONCE renders the 3D frame first and the post shader over it in the same
+## frame. Nothing renders until the shutter fires (it used to render every frame while
+## the camera was raised). Full resolution and MSAA follow the quality preset.
 func _build_capture_viewport() -> void:
+	var preset: int = clampi(int(AppConfig.quality_preset), 0, 3)
+	var full: Vector2i = full_capture_size()
+	_post_viewport = SubViewport.new()
+	_post_viewport.name = "PhotoPostViewport"
+	_post_viewport.size = full
+	_post_viewport.disable_3d = true
+	_post_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	add_child(_post_viewport)
+
 	_capture_viewport = SubViewport.new()
 	_capture_viewport.name = "OpticalCaptureViewport"
-	_capture_viewport.size = Vector2i(capture_width, capture_height)
+	_capture_viewport.size = full if not AppConfig.headless_mode else Vector2i(capture_width, capture_height)
 	if get_viewport() != null and get_viewport().find_world_3d() != null:
 		_capture_viewport.world_3d = get_viewport().find_world_3d()
-	_capture_viewport.render_target_update_mode = (
-		SubViewport.UPDATE_DISABLED if AppConfig.headless_mode else SubViewport.UPDATE_WHEN_VISIBLE
-	)
-	add_child(_capture_viewport)
+	_capture_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_capture_viewport.msaa_3d = [Viewport.MSAA_2X, Viewport.MSAA_2X, Viewport.MSAA_4X, Viewport.MSAA_4X][preset] as Viewport.MSAA
+	_capture_viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
+	_capture_viewport.use_taa = false
+	_post_viewport.add_child(_capture_viewport)
+
+	var sh: Shader = load(CAPTURE_POST_SHADER_PATH) as Shader if ResourceLoader.exists(CAPTURE_POST_SHADER_PATH) else null
+	if sh != null and not AppConfig.headless_mode:
+		_post_mat = ShaderMaterial.new()
+		_post_mat.shader = sh
+		_post_rect = TextureRect.new()
+		_post_rect.name = "PhotoPost"
+		_post_rect.texture = _capture_viewport.get_texture()
+		_post_rect.material = _post_mat
+		_post_rect.stretch_mode = TextureRect.STRETCH_SCALE
+		_post_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_post_rect.size = Vector2(full)
+		_post_viewport.add_child(_post_rect)
 
 	_cam_attributes = CameraAttributesPractical.new()
 	_cam_attributes.dof_blur_far_enabled = true
@@ -722,7 +844,8 @@ func _build_capture_viewport() -> void:
 	_capture_camera.name = "OpticalCaptureCamera3D"
 	_capture_camera.attributes = _cam_attributes
 	_capture_camera.near = 0.15
-	_capture_camera.far = 2600.0
+	# The horizon ridges reach r 4.2 km: photos must keep them (X10).
+	_capture_camera.far = CAPTURE_FAR_M
 	_capture_viewport.add_child(_capture_camera)
 	_apply_camera_optics_to_nodes()
 
@@ -752,8 +875,6 @@ func _apply_camera_optics_to_nodes() -> void:
 	)
 	if _capture_camera != null:
 		_capture_camera.fov = vfov
-	if source_camera != null and is_instance_valid(source_camera) and is_viewfinder_raised:
-		source_camera.fov = vfov
 	if _cam_attributes != null:
 		var band: float = clampf(focus_dist_m * aperture_f * 0.045, 0.4, 45.0)
 		_cam_attributes.dof_blur_far_distance = focus_dist_m + band
@@ -800,10 +921,6 @@ func _on_gear_equipped(item_id: StringName, category: StringName) -> void:
 
 func _on_equipment_changed(equip_id: StringName, is_raised: bool) -> void:
 	is_viewfinder_raised = is_raised and equip_id == &"camera"
-	if _capture_viewport != null and not AppConfig.headless_mode:
-		_capture_viewport.render_target_update_mode = (
-			SubViewport.UPDATE_ALWAYS if is_viewfinder_raised else SubViewport.UPDATE_DISABLED
-		)
 	if is_viewfinder_raised and af_mode != &"mf":
 		perform_autofocus()
 	_emit_settings_snapshot()

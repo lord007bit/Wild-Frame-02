@@ -7,6 +7,9 @@ extends Node3D
 
 const CELL_SIZE_M: float = 256.0
 const GRID_DIM: int = 16
+## Pop-up blind shell half-width is ~0.85 m: concealment only counts inside it.
+const PORTABLE_BLIND_INSIDE_M: float = 1.2
+const HIDE_SEAT_KINDS: Array[StringName] = [&"portable_blind", &"hide_port"]
 
 @export var spawn_radius_cells: int = 2
 @export var despawn_radius_cells: int = 3
@@ -30,6 +33,8 @@ var binocular_id_range_m: float = 180.0
 var _portable_blind_active: bool = false
 var _portable_blind_pos: Vector3 = Vector3.ZERO
 var _vehicle_hide_active: bool = false
+## Sitting inside the pop-up blind or at a fixed hide's viewing port conceals fully.
+var _seated_in_hide: bool = false
 var _vehicle_hide_pos: Vector3 = Vector3.ZERO
 var _last_call_time_sec: float = -100.0
 var _elapsed_sec: float = 0.0
@@ -72,7 +77,9 @@ func _physics_process(delta: float) -> void:
 		_far_accum_sec = 0.0
 
 	var eff_stance: StringName = _observer_stance
-	if _portable_blind_active and _observer_pos.distance_to(_portable_blind_pos) <= 2.4:
+	# Concealment needs the observer *inside* the pop-up blind (shell ~0.85 m), not
+	# merely near it; seated at a blind window or a fixed hide port always counts.
+	if _seated_in_hide or (_portable_blind_active and _observer_pos.distance_to(_portable_blind_pos) <= PORTABLE_BLIND_INSIDE_M):
 		eff_stance = &"blind"
 	# Reserve wildlife is habituated to the parked safari cruiser: its deck acts as a hide.
 	if _vehicle_hide_active and _observer_pos.distance_to(_vehicle_hide_pos) <= 3.4:
@@ -299,6 +306,7 @@ func _connect_signals() -> void:
 	Signals.equipment_changed.connect(_on_equipment_changed)
 	Signals.portable_blind_changed.connect(_on_portable_blind_changed)
 	Signals.vehicle_hide_changed.connect(_on_vehicle_hide_changed)
+	Signals.player_seat_changed.connect(_on_player_seat_changed)
 	Signals.spotting_scope_used.connect(_on_spotting_scope_used)
 	Signals.wildlife_call_used.connect(_on_wildlife_call_used)
 	Signals.field_modifiers_changed.connect(_on_field_modifiers_changed)
@@ -317,6 +325,8 @@ func _disconnect_signals() -> void:
 		Signals.portable_blind_changed.disconnect(_on_portable_blind_changed)
 	if Signals.vehicle_hide_changed.is_connected(_on_vehicle_hide_changed):
 		Signals.vehicle_hide_changed.disconnect(_on_vehicle_hide_changed)
+	if Signals.player_seat_changed.is_connected(_on_player_seat_changed):
+		Signals.player_seat_changed.disconnect(_on_player_seat_changed)
 	if Signals.spotting_scope_used.is_connected(_on_spotting_scope_used):
 		Signals.spotting_scope_used.disconnect(_on_spotting_scope_used)
 	if Signals.wildlife_call_used.is_connected(_on_wildlife_call_used):
@@ -355,6 +365,10 @@ func _on_equipment_changed(equipment_id: StringName, is_raised: bool) -> void:
 func _on_portable_blind_changed(is_deployed: bool, world_pos: Vector3) -> void:
 	_portable_blind_active = is_deployed
 	_portable_blind_pos = world_pos
+
+
+func _on_player_seat_changed(is_seated: bool, seat_kind: StringName) -> void:
+	_seated_in_hide = is_seated and HIDE_SEAT_KINDS.has(seat_kind)
 
 
 func _on_vehicle_hide_changed(is_occupied: bool, world_pos: Vector3) -> void:
