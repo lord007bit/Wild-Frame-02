@@ -4,10 +4,10 @@ This guide takes you from **downloading the project from GitHub** to **playing W
 
 ## ⭐ Easiest way: download the ready-to-play release (no Godot needed)
 
-1. Open **https://github.com/lord007bit/Wild-Frame-02/releases** and click the latest release (e.g. **v0.10.1**).
+1. Open **https://github.com/lord007bit/Wild-Frame-02/releases** and click the latest release (e.g. **v0.11.0**).
 2. Under **Assets**, download:
-   - **Windows:** `WildFrame-v0.10.1-windows-x86_64.zip`
-   - **Linux:** `WildFrame-v0.10.1-linux-x86_64.tar.gz`
+   - **Windows:** `WildFrame-v0.11.0-windows-x86_64.zip`
+   - **Linux:** `WildFrame-v0.11.0-linux-x86_64.tar.gz`
 3. **Windows:**
    1. Right-click the zip, choose **Extract All…**, and extract to e.g. `C:\Games\WildFrame`.
    2. Double-click **`WildFrame.exe`**.
