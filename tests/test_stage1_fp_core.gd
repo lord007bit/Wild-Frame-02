@@ -318,7 +318,9 @@ func _verify_equipment_tripod_and_interaction(runner: SceneTree, arena: Stage1Te
 	if p.camera_rig.equipment_rig.active_equipment != PlayerEquipmentRig.EQUIP_NONE:
 		p.set_synthetic_input({"just_raise_camera": true})
 		await _step_frames(runner, p, 20)
-	await _teleport_and_settle(runner, p, Vector3(0.0, 0.05, 1.5), 0.0)
+	# The binocular raise above walked forward, so measure from where the tripod stands.
+	var near_stand: Vector3 = p.tripod_mount.stand_position + Vector3(0.0, 0.0, 1.5)
+	await _teleport_and_settle(runner, p, Vector3(near_stand.x, 0.05, near_stand.z), 0.0)
 	runner.call("assert_true", p.tripod_mount.is_standing, "Stepping 1.5 m away keeps the tripod planted (X7)")
 	p.set_synthetic_input({"just_deploy_tripod": true})
 	await _step_frames(runner, p, 2)

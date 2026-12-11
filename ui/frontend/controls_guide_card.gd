@@ -54,6 +54,7 @@ const TABS: Array[Array] = [
 		[["W", "S"], "Throttle and reverse", ""],
 		[["A", "D"], "Steer", ""],
 		[["Space"], "Handbrake", ""],
+		[["C"], "Camera view", "Cabin · Chase · Trackside"],
 		[["E"], "Leave the driver's seat", ""],
 		[["E"], "Route board", "Fast travel to a discovered landmark"],
 		[["E"], "Climb the spotting deck", "Wildlife treats it as a hide"],

@@ -83,7 +83,9 @@ Wild-Frame-02/
 │   │   ├── portable_blind.gd         # `PortableBlind` — validated placement, solid shell, door seat (`[P]`, `[E]`)
 │   │   ├── tracking_clue_prop.gd     # `TrackingClueProp` — interactive 3D wildlife tracks, scat, rooting & feathers (`[E]`)
 │   │   ├── tracking_clue_spawner.gd  # `TrackingClueSpawner` — 18 photoreal soil `Decal` trail clues + hosts the `PortableBlind` (`[P]`)
-│   │   ├── safari_cruiser_vehicle.gd # `SafariCruiserVehicle` — Stage 8 drivable kinematics (fence/water/grade/obstacle rules, speed-scaled engine noise), driver-door wheel, route-board fast travel & spotting-deck hide
+│   │   ├── safari_cruiser_vehicle.gd # `SafariCruiserVehicle` — Stage 8 drivable kinematics (fence/water/grade/obstacle rules, speed-scaled engine noise), driver-door wheel, route-board fast travel & spotting-deck hide; GLB turned to face -Z, seat in the cab, eased suspension, checked exits
+│   │   ├── cruiser_visual_rig.gd     # `CruiserVisualRig` — bone-driven wheel roll, steering knuckles/wheel and body lean from the driving state
+│   │   ├── vehicle_camera_rig.gd     # `VehicleCameraRig` — C at the wheel: cabin / chase (occlusion pull-in) / trackside views
 │   │   ├── secret_site_dressing.gd   # `SecretSiteDressing` — props & moss for the 7 secret sites
 │   │   ├── shaders/moss_cover.gdshader # World-up moss blend for secret-site props
 │   │   └── spotting_scope_prop.gd    # `SpottingScopeProp` — `[E]` eyepiece view (4–24×) + long-range sweep → `Signals.spotting_scope_used`
@@ -109,7 +111,7 @@ Wild-Frame-02/
 │   └── models/                       # 7 optimized `.glb` gear models (`harrier_m1_camera_body`, `harrier_r5_mk2_camera_body`, `lens_100_400mm`, `lens_600mm_f4`, `lens_24_105mm`, `binoculars_10x42`, `tripod`)
 │
 ├── wildlife/                         # Stage 3–7 Wildlife AI & All 18 Rigged Hero Species (`res://wildlife/`)
-│   ├── creature.gd                   # `Creature` (`LAYER_WILDLIFE | LAYER_PHOTO_SUBJECT`) — needs, weather utility, flight/swim kinematics & acoustic signals
+│   ├── creature.gd                   # `Creature` (`LAYER_WILDLIFE | LAYER_PHOTO_SUBJECT`) — needs, weather utility, flight/swim kinematics & acoustic signals; slope-aligned rig, feeler-ray avoidance, smooth water-edge turn
 │   ├── models/                       # All 18 repaired `-Z` grounded skeletal `.glb` rigs (Stage 6 ten + `common_kingfisher`, `eurasian_eagle_owl`, `european_robin`, `red_squirrel`, `eurasian_otter`, `european_badger`, `common_frog`, `great_spotted_woodpecker`)
 │   ├── perception/wildlife_perception.gd # `WildlifePerception` — sight FOV/3D LOS/blind concealment, weather sight/hearing attenuation, wind plume & trust memory
 │   ├── ai/
@@ -117,7 +119,8 @@ Wild-Frame-02/
 │   │   ├── creature_bt_builder.gd    # `CreatureBtBuilder` — `LimboAI` `BTDynamicSelector` reactive preemption + ecological utility brain
 │   │   └── tasks/                    # `BTCondAlertState`, `BTActFleeThreat`, `BTActVigilanceScan`, `BTActInvestigate`, `BTActEcologicalUtility`
 │   ├── flocking/boids_steering.gd    # `BoidsSteering` — Reynolds separation, alignment & cohesion in XZ
-│   ├── visuals/creature_rig_builder.gd # `CreatureRigBuilder` — all 18 skeletal `.glb` `AnimationPlayer` rigs (incl. avian `Soar`/`flight`, duck `swim`, Stage 8 procedural frog hop & woodpecker drumming)
+│   ├── visuals/creature_rig_builder.gd # `CreatureRigBuilder` — all 18 skeletal `.glb` `AnimationPlayer` rigs (incl. avian `Soar`/`flight`, duck `swim`, Stage 8 procedural frog hop & woodpecker drumming); gait hysteresis + per-species playback via `LocomotionTuning`
+│   ├── visuals/locomotion_tuning.gd  # `LocomotionTuning` — per-species clip sync speeds (Froude-bounded), gait hysteresis, playback rate
 │   └── spawning/wildlife_spawn_manager.gd # `WildlifeSpawnManager` — 18-species biome streamer, 3-tier AI LOD, blind/vehicle-hide concealment, call & spotting-scope routing
 │
 ├── photography/                      # Stage 4 Photography System (`res://photography/`)
@@ -157,6 +160,7 @@ Wild-Frame-02/
 │   ├── default_bus_layout.tres       # `Master` (limiter), `Music`, `Ambient`, `SFX` (`Wildlife`, `Equipment`), `Voice`
 │   ├── ambient_soundscape_controller.gd # `AmbientSoundscapeController` — 4 crossfading `Ambient` stems (13 `.ogg` loops + thunder one-shot)
 │   ├── ambience/                     # The 14 mastered ambience `.ogg`s (moved in Stage 8 from a `.gdignore` folder so exports ship them)
+│   ├── vehicle_audio_controller.gd   # `VehicleAudioController` — cruiser engine + tyre loops (synthesised by `tools/audio/synth_vehicle_engine.py`), pitch/level by speed
 │   ├── wildlife_call_audio_controller.gd # `WildlifeCallAudioController` — K call / hand-whistle one-shots (`audio/sfx/calls/`, synthesised by `tools/audio/synth_wildlife_calls.py`)
 │   ├── wildlife_audio_controller.gd  # `WildlifeAudioController` — 10-voice 3D `Wildlife` pool, 51 curated `.wav`s, 5 bird landmarks & graceful missing-cue skip
 │   ├── player_foley_controller.gd    # `PlayerFoleyController` — 7 surface `.wav` slice voices + gear/breath + 5 camera mechanical voices
@@ -192,6 +196,7 @@ Wild-Frame-02/
 │   ├── test_stage6_immersion.gd      # All 18 rigged species + SVGs, 24h sky/8 HDRIs/4 LUTs, 6 weathers + thunder, Gerstner/rain water, foliage wind & 3D audio
 │   ├── test_stage7_visual_pass.gd    # Stage 7 species GLBs, photoreal flora slots, POI dressing, clue decals, R5/24-105 viewmodel, Safari Cruiser travel/hide/scope & save
 │   ├── test_playtest_interactions.gd # Playtest sprint phase 1: E interact, tower climb, benches, backpack, flashlight, telescopes, cabin, boardwalk & blinds
+│   ├── test_playtest_vehicle_wildlife.gd # Playtest sprint phase 4: cruiser orientation/suspension/exits/cameras/audio, gait tuning, slope align, feelers, water turn
 │   ├── test_playtest_photo_gear.gd   # Playtest sprint phase 3: call audio, WB on N, capture chain/far plane, full-res gallery, live FOV, arms, reticles
 │   ├── test_playtest_environment.gd  # Playtest sprint phase 2: horizon ridges, render budgets, continuous sky/sun/LUT, night floor, eased fog, foliage LODs, ambient cross-fade
 │   ├── test_release_hardening.gd     # 0.10.1: RD-failure logger, safe-renderer override/restart args, headless no-switch, trace log, renderer setting, foliage tangents

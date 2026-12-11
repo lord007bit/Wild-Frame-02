@@ -255,6 +255,8 @@ static func build_visual_rig(species: SpeciesResource) -> Dictionary:
 						"skeleton": skel,
 						"active_clip": &"",
 						"phase": 0.0,
+						"sync_speeds": LocomotionTuning.sync_speeds(species),
+						"gait": LocomotionTuning.GAIT_IDLE,
 					}
 
 	var pri_mat := StandardMaterial3D.new()
@@ -301,7 +303,10 @@ static func _animate_glb_rig(
 	if _apply_single_clip_override(rig, _delta, speed_mps, behavior_tag, is_airborne_bird):
 		return
 	var cmap: Dictionary = CLIP_MAPS.get(sp_id, {}) as Dictionary
-	var desired_slot: StringName = _select_clip_slot(speed_mps, behavior_tag, is_airborne_bird, is_swimming, cmap)
+	var sync: Vector3 = rig.get("sync_speeds", Vector3(1.65, 3.9, 9.2)) as Vector3
+	var gait: StringName = LocomotionTuning.select_gait(rig.get("gait", LocomotionTuning.GAIT_IDLE) as StringName, speed_mps, sync)
+	rig["gait"] = gait
+	var desired_slot: StringName = _select_clip_slot(speed_mps, behavior_tag, is_airborne_bird, is_swimming, cmap, gait)
 	var clip_str: String = str(cmap.get(desired_slot, cmap.get(&"idle", "")))
 	if clip_str.is_empty() or not anim_player.has_animation(StringName(clip_str)):
 		var list: PackedStringArray = anim_player.get_animation_list()
@@ -310,20 +315,17 @@ static func _animate_glb_rig(
 		clip_str = list[0]
 
 	var target_clip := StringName(clip_str)
+	# Per-species sync speeds (#28). The rate goes on `speed_scale` only: passing it as
+	# `custom_speed` to play() as well multiplied the two.
 	var speed_scale: float = 1.0
-	if desired_slot == &"walk":
-		speed_scale = clampf(speed_mps / 1.65, 0.72, 1.35)
-	elif desired_slot == &"trot":
-		speed_scale = clampf(speed_mps / 3.9, 0.80, 1.35)
-	elif desired_slot == &"run":
-		speed_scale = clampf(speed_mps / 9.2, 0.85, 1.45)
+	if desired_slot == &"walk" or desired_slot == &"trot" or desired_slot == &"run":
+		speed_scale = LocomotionTuning.playback_rate(desired_slot, speed_mps, sync)
 
 	var current_clip: StringName = rig.get("active_clip", &"") as StringName
 	if current_clip != target_clip or not anim_player.is_playing():
-		anim_player.play(target_clip, 0.22, speed_scale)
+		anim_player.play(target_clip, 0.3)
 		rig["active_clip"] = target_clip
-	else:
-		anim_player.speed_scale = speed_scale
+	anim_player.speed_scale = speed_scale
 
 
 static func _select_clip_slot(
@@ -331,17 +333,20 @@ static func _select_clip_slot(
 	behavior_tag: StringName,
 	is_airborne_bird: bool,
 	is_swimming: bool,
-	cmap: Dictionary
+	cmap: Dictionary,
+	gait: StringName = &""
 ) -> StringName:
 	if is_airborne_bird and cmap.has(&"fly"):
 		return &"run" if behavior_tag == &"flee" else &"fly"
 	if is_swimming and cmap.has(&"swim"):
 		return &"swim"
-	if behavior_tag == &"flee" or speed_mps >= 5.6:
+	if gait == &"":
+		gait = LocomotionTuning.select_gait(LocomotionTuning.GAIT_IDLE, speed_mps, Vector3(1.65, 3.9, 9.2))
+	if behavior_tag == &"flee" or gait == LocomotionTuning.GAIT_RUN:
 		return &"run"
-	if speed_mps >= 2.5:
+	if gait == LocomotionTuning.GAIT_TROT:
 		return &"trot"
-	if speed_mps >= 0.45:
+	if gait == LocomotionTuning.GAIT_WALK:
 		if behavior_tag == &"graze" or behavior_tag == &"stalk_forage":
 			return &"graze" if speed_mps < 0.75 else &"walk"
 		return &"walk"

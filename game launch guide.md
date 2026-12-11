@@ -326,7 +326,8 @@ The same list is in the game: **Controls** on the main menu or in the **Esc** pa
 | Throttle / brake & reverse | **W** / **S** |
 | Steer | **A** / **D** |
 | Handbrake | **Space** |
-| Step out (when slowed below ~5 km/h) | **E** |
+| Camera view: cabin, chase, trackside | **C** |
+| Step out (when slowed below ~5 km/h; you step out on the other side or behind when the driver door is blocked) | **E** |
 | Fast travel to the next discovered landmark | **E** at the **route board** (right side) |
 
 The jeep stops at the reserve fence, deep water (over ~45 cm), very steep slopes and solid obstacles, and the HUD tells you why. Its engine can be heard by wildlife: the faster you drive, the further it carries. Your speed shows at the bottom of the screen.

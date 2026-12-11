@@ -21,6 +21,9 @@ func _build_stage_extensions() -> void:
 	safari_cruiser.name = "SafariCruiser"
 	safari_cruiser.height_sampler = Callable(reserve_world, "sample_ground_height")
 	add_child(safari_cruiser)
+	var engine_audio := VehicleAudioController.new()
+	engine_audio.name = "VehicleAudio"
+	safari_cruiser.add_child(engine_audio)
 	safari_cruiser.park_at(CRUISER_HOME_POI)
 	Signals.interaction_performed.connect(_on_interaction_performed)
 
