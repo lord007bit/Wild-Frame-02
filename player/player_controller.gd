@@ -18,6 +18,7 @@ var stamina_breath: PlayerStaminaBreath
 var surface_noise: PlayerSurfaceNoise
 var camera_rig: PlayerCameraRig
 var seat_controller: PlayerSeatController
+var tripod_mount: TripodMount
 
 var is_crouched: bool = false
 var is_mantling: bool = false
@@ -95,6 +96,7 @@ func step_simulation(delta: float) -> void:
 		if seat_controller != null and seat_controller.active:
 			_tick_prop_seat(delta)
 		camera_rig.equipment_rig.tick(delta, global_position)
+		tripod_mount.tick(delta)
 		_emit_heading_periodic(delta)
 		return
 	var move_vec: Vector2 = _read_move_vector()
@@ -373,8 +375,9 @@ func _handle_equipment_and_interact_inputs() -> void:
 	elif _read_action_just_pressed(&"binoculars"):
 		_toggle_equipment(PlayerEquipmentRig.EQUIP_BINOCULARS)
 
-	if _read_action_just_pressed(&"deploy_tripod"):
-		camera_rig.equipment_rig.toggle_tripod(is_on_floor(), global_position)
+	if _read_action_just_pressed(&"deploy_tripod") and _world_input_allowed():
+		tripod_mount.on_tripod_key()
+	tripod_mount.tick(0.0)
 
 	if _read_action_just_pressed(&"interact") and _world_input_allowed():
 		camera_rig.interactor.try_interact(self)
@@ -396,7 +399,14 @@ func _tick_prop_seat(delta: float) -> void:
 			_toggle_equipment(PlayerEquipmentRig.EQUIP_CAMERA)
 		elif _read_action_just_pressed(&"binoculars"):
 			_toggle_equipment(PlayerEquipmentRig.EQUIP_BINOCULARS)
-	seat_controller.tick(delta, _read_action_just_pressed(&"interact"))
+	var wants_stand: bool = _read_action_just_pressed(&"interact")
+	if seat_controller.seat_kind == TripodMount.SEAT_KIND:
+		# Mounted on the tripod: T packs it, walking or jumping steps off (#12).
+		if _read_action_just_pressed(&"deploy_tripod"):
+			tripod_mount.on_tripod_key()
+			return
+		wants_stand = wants_stand or _read_move_vector().length() > 0.3 or _read_action_just_pressed(&"jump")
+	seat_controller.tick(delta, wants_stand)
 
 
 ## Menus (pause, journal, gallery, map) free the cursor; world `E` must not leak through.
@@ -478,6 +488,13 @@ func _ensure_subnodes() -> void:
 		seat_controller.name = "SeatController"
 		add_child(seat_controller)
 	seat_controller.player = self
+
+	tripod_mount = get_node_or_null("TripodMount") as TripodMount
+	if tripod_mount == null:
+		tripod_mount = TripodMount.new()
+		tripod_mount.name = "TripodMount"
+		add_child(tripod_mount)
+	tripod_mount.player = self
 
 
 func _read_move_vector() -> Vector2:

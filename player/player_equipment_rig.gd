@@ -31,9 +31,13 @@ const EYE_ROT_DEG: Vector3 = Vector3(0.0, 0.0, 0.0)
 
 var active_equipment: StringName = EQUIP_NONE
 var raise_blend: float = 0.0
+## True while the camera is mounted on the planted tripod (sway / wind buffet go to zero).
 var is_tripod_deployed: bool = false
 var tripod_world_position: Vector3 = Vector3.ZERO
 var live_camera_focal_mm: float = 105.0
+## Camera's own vertical FOV (lens spec incl. focus breathing): the live view frames
+## exactly what the photo will (#14). 0 until the first settings snapshot.
+var live_camera_vfov_deg: float = 0.0
 var active_lens_id: StringName = &"harrier_100_400"
 var active_body_id: StringName = &"body_harrier_m1"
 
@@ -47,6 +51,7 @@ var _body_m1_node: Node3D
 var _body_r5_node: Node3D
 var _binoculars_mesh_root: Node3D
 var _tripod_world_marker: Node3D
+var _arms: FpArms
 
 
 func _ready() -> void:
@@ -75,31 +80,23 @@ func set_requested_equipment(requested: StringName, world_origin: Vector3) -> vo
 	Signals.noise_emitted.emit(world_origin, 0.09, &"equipment_rustle")
 
 
-func toggle_tripod(is_grounded: bool, feet_world_pos: Vector3) -> bool:
-	if not is_tripod_deployed:
-		if not is_grounded:
-			return false
-		is_tripod_deployed = true
-		tripod_world_position = feet_world_pos
-		if _tripod_world_marker != null:
-			_tripod_world_marker.visible = true
-			_tripod_world_marker.global_position = feet_world_pos
-		Signals.tripod_state_changed.emit(true, feet_world_pos)
-		Signals.noise_emitted.emit(feet_world_pos, 0.24, &"tripod_deploy")
-		return true
-
-	is_tripod_deployed = false
+## Shows / hides the planted tripod model (`TripodMount` owns the deploy logic, #12).
+func set_tripod_marker(visible_on: bool, world_pos: Vector3, yaw_rad: float) -> void:
+	tripod_world_position = world_pos
 	if _tripod_world_marker != null:
-		_tripod_world_marker.visible = false
-	Signals.tripod_state_changed.emit(false, feet_world_pos)
-	Signals.noise_emitted.emit(feet_world_pos, 0.16, &"tripod_pack")
-	return false
+		_tripod_world_marker.visible = visible_on
+		_tripod_world_marker.global_position = world_pos
+		_tripod_world_marker.rotation = Vector3(0.0, yaw_rad, 0.0)
 
 
-func tick(delta: float, feet_world_pos: Vector3) -> void:
-	if is_tripod_deployed and feet_world_pos.distance_to(tripod_world_position) > 1.15:
-		toggle_tripod(true, feet_world_pos)
+func set_tripod_mounted(mounted: bool, world_pos: Vector3) -> void:
+	if mounted == is_tripod_deployed:
+		return
+	is_tripod_deployed = mounted
+	Signals.tripod_state_changed.emit(mounted, world_pos)
 
+
+func tick(delta: float, _feet_world_pos: Vector3) -> void:
 	var target: float = 1.0 if active_equipment != EQUIP_NONE else 0.0
 	var stiffness: float = 135.0
 	var damping: float = 18.0
@@ -127,7 +124,10 @@ func current_focal_equivalent_mm() -> float:
 
 func target_fov_deg(base_fov: float) -> float:
 	if active_equipment == EQUIP_CAMERA:
-		var opt_vfov: float = rad_to_deg(2.0 * atan(24.0 / (2.0 * maxf(live_camera_focal_mm, 24.0))))
+		var opt_vfov: float = (
+			live_camera_vfov_deg if live_camera_vfov_deg > 0.0
+			else rad_to_deg(2.0 * atan(24.0 / (2.0 * maxf(live_camera_focal_mm, 24.0))))
+		)
 		return lerpf(base_fov, opt_vfov, clampf(raise_blend, 0.0, 1.0))
 	if active_equipment == EQUIP_BINOCULARS:
 		return lerpf(base_fov, 20.0, clampf(raise_blend, 0.0, 1.0))
@@ -136,6 +136,7 @@ func target_fov_deg(base_fov: float) -> float:
 
 func _on_camera_settings_changed(snap: Dictionary) -> void:
 	live_camera_focal_mm = float(snap.get("focal_mm", live_camera_focal_mm))
+	live_camera_vfov_deg = float(snap.get("vfov_deg", live_camera_vfov_deg))
 	active_lens_id = snap.get("lens_id", active_lens_id) as StringName
 	active_body_id = StringName(str(snap.get("body_id", active_body_id)))
 	_refresh_mounted_gear_visibility()
@@ -168,6 +169,14 @@ func _apply_socket_pose() -> void:
 		_camera_mesh_root.visible = (active_equipment != EQUIP_BINOCULARS) and not occluding
 	if _binoculars_mesh_root != null:
 		_binoculars_mesh_root.visible = (active_equipment == EQUIP_BINOCULARS) and not occluding
+	if _arms != null:
+		var arm_pose: StringName = FpArms.POSE_NONE
+		if _binoculars_mesh_root != null and _binoculars_mesh_root.visible:
+			arm_pose = FpArms.POSE_BINOCULARS
+		elif _camera_mesh_root != null and _camera_mesh_root.visible:
+			arm_pose = FpArms.POSE_CAMERA
+		if arm_pose != _arms.pose:
+			_arms.set_pose(arm_pose)
 
 
 func _build_equipment_socket_meshes() -> void:
@@ -185,6 +194,11 @@ func _build_equipment_socket_meshes() -> void:
 	_build_binoculars_viewmodel(_binoculars_mesh_root)
 	_binoculars_mesh_root.visible = false
 	_socket_node.add_child(_binoculars_mesh_root)
+
+	# Hands on the gear (#16): follow the socket spring with the camera / binoculars.
+	_arms = FpArms.new()
+	_arms.name = "FpArms"
+	_socket_node.add_child(_arms)
 
 	_tripod_world_marker = Node3D.new()
 	_tripod_world_marker.name = "DeployedTripodMarker"

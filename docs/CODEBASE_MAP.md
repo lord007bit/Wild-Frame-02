@@ -103,6 +103,8 @@ Wild-Frame-02/
 │   ├── player_equipment_rig.gd       # `PlayerEquipmentRig` — weighted spring socket, M1/R5 bodies + 3 lens `.glb` viewmodels, tripod & live body/lens/FOV sync
 │   ├── player_interactor.gd          # `PlayerInteractor` — 2.6m context-sensitive `RayCast3D` (walls occlude)
 │   ├── player_seat_controller.gd     # `PlayerSeatController` — sit/stand, look anchor, telescope zoom
+│   ├── tripod_mount.gd / tripod_stand.gd # `TripodMount` — plant + mount camera (pan/tilt head, zero sway), step off, remount via `TripodStand`, announced auto-pack
+│   ├── viewmodel/fp_arms.gd          # `FpArms` — procedural sleeved arms + gloves holding the camera / binoculars
 │   ├── player_flashlight.gd          # `PlayerFlashlight` — `[R]` head torch (quality-scaled shadows, faint noise)
 │   └── models/                       # 7 optimized `.glb` gear models (`harrier_m1_camera_body`, `harrier_r5_mk2_camera_body`, `lens_100_400mm`, `lens_600mm_f4`, `lens_24_105mm`, `binoculars_10x42`, `tripod`)
 │
@@ -119,7 +121,8 @@ Wild-Frame-02/
 │   └── spawning/wildlife_spawn_manager.gd # `WildlifeSpawnManager` — 18-species biome streamer, 3-tier AI LOD, blind/vehicle-hide concealment, call & spotting-scope routing
 │
 ├── photography/                      # Stage 4 Photography System (`res://photography/`)
-│   ├── camera_system.gd              # `CameraSystem` — full-frame Harrier M1 + 100-400mm & 600mm f/4, AF-S/AF-C/MF, IS, burst & SubViewport capture
+│   ├── camera_system.gd              # `CameraSystem` — full-frame Harrier M1 + 100-400mm & 600mm f/4, AF-S/AF-C/MF, IS, burst & on-demand full-res GPU capture (post viewport + 320 px scoring proxy)
+│   ├── shaders/capture_post.gdshader # Photo post: display-referred exposure/WB, shake + subject motion blur, grain, vignette
 │   ├── optics/camera_optics_math.gd  # `CameraOpticsMath` — thin-lens CoC, EV100 exposure triangle, Tanner-Helland WB, motion/shake blur & ISO sigma
 │   ├── shaders/viewfinder_post.gdshader # `viewfinder_post.gdshader` — live viewfinder vignette, WB tint, EV gain & sensor grain
 │   ├── pipeline/
@@ -142,7 +145,9 @@ Wild-Frame-02/
 │   ├── hud/contrast_reticle.gd       # `ContrastReticle` — outlined centre dot, amber focus ring
 │   ├── hud/scope_overlay.gd          # `ScopeOverlay` — telescope field stop + zoom readout
 │   ├── hud/player_hud.tscn / .gd     # `PlayerHud` — compass + live clock/phase/weather/wind pills, stamina/noise bars, optics & `[E]` keycap
-│   ├── camera/camera_viewfinder_hud.tscn/.gd # `CameraViewfinderHud` — rule-of-thirds, AF reticle, live histogram, EV bar & tabular EXIF strip
+│   ├── camera/camera_viewfinder_hud.tscn/.gd # `CameraViewfinderHud` — EVF exposure preview, rule-of-thirds, AF brackets, live histogram, EV bar & tabular EXIF strip
+│   ├── camera/af_bracket_reticle.gd  # `AfBracketReticle` — two-tone drawn AF brackets
+│   ├── camera/evf_preview.gdshader   # Live viewfinder exposure / WB simulation (same maths as the photo post)
 │   ├── gallery/photo_gallery_panel.tscn/.gd  # `PhotoGalleryPanel` (`[G]`) — filmstrip, lightbox, badge/stars, EXIF, tips, favorite, pin-to-guide & delete
 │   ├── field_guide/field_guide_panel.tscn/.gd # `FieldGuidePanel` (`[J]`) — editorial `Species`, `Assignments` (with stamp), and `Field gear & log` tabs
 │   ├── map/gps_map_panel.tscn / .gd  # `GpsMapPanel` (`[M]`) — 64×64 fog-of-war topographic map, POI pins & `save/v1` hex serialization
@@ -152,6 +157,7 @@ Wild-Frame-02/
 │   ├── default_bus_layout.tres       # `Master` (limiter), `Music`, `Ambient`, `SFX` (`Wildlife`, `Equipment`), `Voice`
 │   ├── ambient_soundscape_controller.gd # `AmbientSoundscapeController` — 4 crossfading `Ambient` stems (13 `.ogg` loops + thunder one-shot)
 │   ├── ambience/                     # The 14 mastered ambience `.ogg`s (moved in Stage 8 from a `.gdignore` folder so exports ship them)
+│   ├── wildlife_call_audio_controller.gd # `WildlifeCallAudioController` — K call / hand-whistle one-shots (`audio/sfx/calls/`, synthesised by `tools/audio/synth_wildlife_calls.py`)
 │   ├── wildlife_audio_controller.gd  # `WildlifeAudioController` — 10-voice 3D `Wildlife` pool, 51 curated `.wav`s, 5 bird landmarks & graceful missing-cue skip
 │   ├── player_foley_controller.gd    # `PlayerFoleyController` — 7 surface `.wav` slice voices + gear/breath + 5 camera mechanical voices
 │   ├── ui_audio_controller.gd        # `UiAudioController` — 10 `48 kHz` journal/map/discovery + front-end tick/shutter/focus/strap cues on `&"SFX"`
@@ -186,6 +192,7 @@ Wild-Frame-02/
 │   ├── test_stage6_immersion.gd      # All 18 rigged species + SVGs, 24h sky/8 HDRIs/4 LUTs, 6 weathers + thunder, Gerstner/rain water, foliage wind & 3D audio
 │   ├── test_stage7_visual_pass.gd    # Stage 7 species GLBs, photoreal flora slots, POI dressing, clue decals, R5/24-105 viewmodel, Safari Cruiser travel/hide/scope & save
 │   ├── test_playtest_interactions.gd # Playtest sprint phase 1: E interact, tower climb, benches, backpack, flashlight, telescopes, cabin, boardwalk & blinds
+│   ├── test_playtest_photo_gear.gd   # Playtest sprint phase 3: call audio, WB on N, capture chain/far plane, full-res gallery, live FOV, arms, reticles
 │   ├── test_playtest_environment.gd  # Playtest sprint phase 2: horizon ridges, render budgets, continuous sky/sun/LUT, night floor, eased fog, foliage LODs, ambient cross-fade
 │   ├── test_release_hardening.gd     # 0.10.1: RD-failure logger, safe-renderer override/restart args, headless no-switch, trace log, renderer setting, foliage tangents
 │   └── test_stage8_content.gd        # Catalogs, secrets in world, driving rules, rig states, settings, save summaries, front-end screens, pause/Esc, fieldcraft → perception, save/restore

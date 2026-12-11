@@ -249,7 +249,13 @@ func _refresh_inspector() -> void:
 		return
 
 	var rec: PhotoRecord = photos[selected_index]
-	var img_to_show: Image = rec.captured_image if rec.captured_image != null else rec.thumbnail_image
+	# Full-resolution JPEGs are read from disk for the selected photo only (#15); older
+	# PNG photos and fresh in-memory proxies fall back as before.
+	var img_to_show: Image = null
+	if rec.image_path.ends_with(".jpg") and FileAccess.file_exists(rec.image_path):
+		img_to_show = Image.load_from_file(rec.image_path)
+	if img_to_show == null:
+		img_to_show = rec.captured_image if rec.captured_image != null else rec.thumbnail_image
 	if img_to_show == null and rec.image_path != "" and FileAccess.file_exists(rec.image_path):
 		img_to_show = Image.load_from_file(rec.image_path)
 		rec.captured_image = img_to_show

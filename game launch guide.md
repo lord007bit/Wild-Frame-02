@@ -346,12 +346,12 @@ The jeep stops at the reserve fence, deep water (over ~45 cm), very steep slopes
 | Switch lens | **L** |
 | Hold breath (steady shot) | **Left Ctrl** |
 | Binoculars | **B** |
-| Deploy / pick up tripod | **T** |
+| Plant the tripod and mount the camera / pack it up | **T** (move or **E** steps off; **E** on it remounts) |
 | Shutter speed slower / faster | **[** / **]** (camera raised) |
 | Aperture wider / narrower | **;** / **'** (camera raised) |
 | ISO down / up | **,** / **.** (camera raised) |
 | Exposure compensation − / + | **-** / **=** (camera raised) |
-| Cycle white balance | **K** (camera raised) |
+| Cycle white balance | **N** (camera raised) |
 
 ### Fieldcraft, menus and saving
 
@@ -363,7 +363,7 @@ The jeep stops at the reserve fence, deep water (over ~45 cm), very steep slopes
 | Pitch pop-up blind ahead of you / pack it (when near) | **P** |
 | Sit in the pop-up blind, on a bench or at a viewing port / stand up | **E** |
 | Flashlight on / off | **R** |
-| Use wildlife call | **K** (camera lowered) |
+| Use wildlife call | **K** (a hand whistle when no call is equipped) |
 | Quicksave / Quickload | **F5** / **F9** |
 | Rest 3 in-game hours | **F6** |
 | Cycle weather | **F7** |

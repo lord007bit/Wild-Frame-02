@@ -97,7 +97,12 @@ func step_zoom(dir: int) -> void:
 	target_magnification = clampf(target_magnification * factor, _zoom_min, _zoom_max)
 
 
-func _sit(eye_world: Transform3D, exit_world: Vector3, yaw_limit_deg: float, pitch_limit_deg: float, kind: StringName) -> bool:
+## Seat with an explicit eye height (the tripod stands the player upright, #12).
+func sit_custom(eye_world: Transform3D, exit_world: Vector3, yaw_limit_deg: float, pitch_limit_deg: float, kind: StringName, eye_h: float) -> bool:
+	return _sit(eye_world, exit_world, yaw_limit_deg, pitch_limit_deg, kind, eye_h)
+
+
+func _sit(eye_world: Transform3D, exit_world: Vector3, yaw_limit_deg: float, pitch_limit_deg: float, kind: StringName, eye_h: float = -1.0) -> bool:
 	if active or player == null or player.is_seated:
 		return false
 	active = true
@@ -106,7 +111,7 @@ func _sit(eye_world: Transform3D, exit_world: Vector3, yaw_limit_deg: float, pit
 	_guard_sec = STAND_GUARD_SEC
 	player.set_seated(true)
 	# Seated eye height: the body rests one crouch-eye below the requested eye point.
-	eye_height_m = player.movement_config.crouching_eye_height
+	eye_height_m = eye_h if eye_h > 0.0 else player.movement_config.crouching_eye_height
 	_body_world = eye_world.origin - Vector3(0.0, eye_height_m, 0.0)
 	player.global_position = _body_world
 	var fwd: Vector3 = -eye_world.basis.z

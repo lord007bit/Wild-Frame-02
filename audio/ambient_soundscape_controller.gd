@@ -300,13 +300,9 @@ func _load_streams() -> void:
 
 
 func _load_ogg_stream(res_path: String, should_loop: bool) -> AudioStream:
-	var stream: AudioStream = null
-	if ResourceLoader.exists(res_path):
-		stream = load(res_path) as AudioStream
-	else:
-		var abs_path: String = ProjectSettings.globalize_path(res_path)
-		if FileAccess.file_exists(abs_path):
-			stream = AudioStreamOggVorbis.load_from_file(abs_path)
+	# Imported resources only: the old `globalize_path` fallback never resolved in
+	# exported builds (X13).
+	var stream: AudioStream = load(res_path) as AudioStream if ResourceLoader.exists(res_path) else null
 	if stream is AudioStreamOggVorbis:
 		(stream as AudioStreamOggVorbis).loop = should_loop
 	return stream

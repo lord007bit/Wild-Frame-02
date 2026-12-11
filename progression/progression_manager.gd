@@ -247,13 +247,16 @@ func _on_player_seat_changed(is_seated: bool, seat_kind: StringName) -> void:
 
 func trigger_equipped_wildlife_call(world_pos: Vector3) -> bool:
 	if equipped_call_id == &"" or not is_item_unlocked(equipped_call_id):
-		Signals.hud_toast_requested.emit("No wildlife call equipped in Field Gear [J]")
+		# Still audible (#11): a plain hand whistle, which only draws attention (noise).
+		Signals.wildlife_call_sounded.emit(&"hand_whistle", world_pos)
+		Signals.noise_emitted.emit(world_pos, 0.32, &"hand_whistle")
+		Signals.hud_toast_requested.emit("Hand whistle. Equip a wildlife call in Field Gear [J] to lure animals")
 		return false
 	var def: Dictionary = UpgradeCatalog.get_item(equipped_call_id)
 	var target_grp: StringName = def.get("target_group", &"cervid") as StringName
 	var rad_m: float = float(def.get("radius_m", 80.0))
 	Signals.wildlife_call_used.emit(target_grp, world_pos, rad_m)
-	Signals.ui_feedback_requested.emit(&"dial")
+	Signals.wildlife_call_sounded.emit(equipped_call_id, world_pos)
 	Signals.hud_toast_requested.emit("Sounded %s" % str(def.get("name", "wildlife call")))
 	return true
 

@@ -301,18 +301,28 @@ func _verify_equipment_tripod_and_interaction(runner: SceneTree, arena: Stage1Te
 	runner.call("assert_true", p.camera_rig.camera.fov < 25.0, "Binoculars narrow Camera3D FOV toward 20°")
 	runner.call("assert_true", arena.hud.is_optics_overlay_visible, "HUD displays quiet optical frame when binoculars raised")
 
-	# Deploy tripod -> sway becomes zero; walking away auto-packs tripod
+	# Deploy tripod -> camera mounts on it and sway becomes zero (playtest #12)
 	p.set_synthetic_input({"just_deploy_tripod": true})
 	await _step_frames(runner, p, 4)
-	runner.call("assert_true", p.camera_rig.equipment_rig.is_tripod_deployed, "Tripod deploys when grounded")
+	runner.call("assert_true", p.camera_rig.equipment_rig.is_tripod_deployed, "Tripod deploys and mounts the camera when grounded")
+	runner.call("assert_true", p.tripod_mount.is_mounted(), "Player is locked behind the tripod head")
+	runner.call("assert_eq", p.camera_rig.equipment_rig.active_equipment, PlayerEquipmentRig.EQUIP_CAMERA, "Mounting raises the camera onto the head")
 	var tripod_sway: Vector2 = p.stamina_breath.compute_sway_angles_deg(2.0, 240.0, true, p.movement_config)
 	runner.call("assert_approx", tripod_sway.length(), 0.0, 0.0001, "Planted tripod eliminates handheld sway")
 
-	# Lower binoculars and move >1.15m away -> auto-packs tripod
-	p.set_synthetic_input({"just_binoculars": true})
+	# Walking steps off and leaves it standing; moving away no longer silently packs it (X7)
 	await _step_frames(runner, p, 20)
+	p.set_synthetic_input({"move_vector": Vector2(0.0, 1.0)})
+	await _step_frames(runner, p, 3)
+	runner.call("assert_true", not p.tripod_mount.is_mounted() and p.tripod_mount.is_standing, "Walking steps off and leaves the tripod standing")
+	if p.camera_rig.equipment_rig.active_equipment != PlayerEquipmentRig.EQUIP_NONE:
+		p.set_synthetic_input({"just_raise_camera": true})
+		await _step_frames(runner, p, 20)
 	await _teleport_and_settle(runner, p, Vector3(0.0, 0.05, 1.5), 0.0)
-	runner.call("assert_eq", p.camera_rig.equipment_rig.is_tripod_deployed, false, "Moving >1.15m away auto-packs tripod")
+	runner.call("assert_true", p.tripod_mount.is_standing, "Stepping 1.5 m away keeps the tripod planted (X7)")
+	p.set_synthetic_input({"just_deploy_tripod": true})
+	await _step_frames(runner, p, 2)
+	runner.call("assert_true", not p.tripod_mount.is_standing and not p.camera_rig.equipment_rig.is_tripod_deployed, "T near the tripod packs it up")
 
 	# Move to TrailInfoBoard at (0, 1.0, -2.2) and interact
 	await _teleport_and_settle(runner, p, Vector3(0.0, 0.05, -0.6), 0.0)

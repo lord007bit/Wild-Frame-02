@@ -51,6 +51,8 @@ signal gear_unlocked(item_id: StringName, category: StringName)
 signal gear_equipped(item_id: StringName, category: StringName)
 signal portable_blind_changed(is_deployed: bool, world_position: Vector3)
 signal wildlife_call_used(target_species_id: StringName, world_position: Vector3, effective_radius_m: float)
+## Audible call/whistle (#11): `call_id` is the gear item, or `&"hand_whistle"` with none equipped.
+signal wildlife_call_sounded(call_id: StringName, world_position: Vector3)
 signal tracking_clue_inspected(
 	clue_id: StringName,
 	species_id: StringName,
