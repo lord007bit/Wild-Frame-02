@@ -32,7 +32,9 @@ var _breath_row: HBoxContainer
 var _breath_bar: ProgressBar
 var _interact_panel: PanelContainer
 var _interact_action_label: Label
-var _center_dot: ColorRect
+var _center_dot: ContrastReticle
+var _scope_overlay: ScopeOverlay
+var _scope_active: bool = false
 var _optics_frame: Control
 var _optics_meta_label: Label
 var _tripod_tag_label: Label
@@ -97,8 +99,8 @@ func _on_equipment_changed(equipment_id: StringName, is_raised: bool) -> void:
 	if _optics_frame != null:
 		_optics_frame.visible = show_stub
 	if _center_dot != null:
-		_center_dot.visible = not (suppress_camera_stub_overlay and is_raised and equipment_id == &"camera")
-		_center_dot.color = COLOR_ACCENT_AMBER if is_raised else Color(0.902, 0.918, 0.906, 0.55)
+		_center_dot.visible = not _scope_active and not (suppress_camera_stub_overlay and is_raised and equipment_id == &"camera")
+		_center_dot.core_color = COLOR_ACCENT_AMBER if is_raised else ContrastReticle.IDLE_CORE
 	if _optics_meta_label != null and show_stub:
 		if equipment_id == &"camera":
 			_optics_meta_label.text = "105 mm · f/4.0 · 1/1000 s · ISO 400"
@@ -108,6 +110,8 @@ func _on_equipment_changed(equipment_id: StringName, is_raised: bool) -> void:
 
 func _on_tripod_state_changed(is_deployed: bool, _pos: Vector3) -> void:
 	if _tripod_tag_label != null:
+		if is_deployed:
+			_tripod_tag_label.text = "Tripod planted"
 		_tripod_tag_label.visible = is_deployed
 
 
@@ -119,10 +123,32 @@ func _on_breath_hold_changed(is_holding: bool, remaining_ratio: float) -> void:
 
 
 func _on_interaction_prompt_changed(prompt_text: String, _target_id: StringName, can_interact: bool) -> void:
+	var has_prompt: bool = can_interact and prompt_text != "" and not _scope_active
 	if _interact_panel != null:
-		_interact_panel.visible = can_interact and prompt_text != ""
+		_interact_panel.visible = has_prompt
 	if _interact_action_label != null and can_interact:
 		_interact_action_label.text = prompt_text
+	if _center_dot != null:
+		_center_dot.is_focused = has_prompt
+
+
+func _on_optics_view_changed(is_active: bool, _scope_id: StringName, _mag: float) -> void:
+	_scope_active = is_active
+	if _center_dot != null:
+		_center_dot.visible = not is_active
+	if _interact_panel != null and is_active:
+		_interact_panel.visible = false
+
+
+func _on_player_seat_changed(is_seated: bool, seat_kind: StringName) -> void:
+	if is_seated and _interact_panel != null:
+		_interact_panel.visible = false
+	if _center_dot != null:
+		_center_dot.is_focused = false
+	if _tripod_tag_label != null:
+		var hidden_in_blind: bool = is_seated and (seat_kind == &"portable_blind" or seat_kind == &"hide_port")
+		_tripod_tag_label.text = "Concealed in blind" if hidden_in_blind else "Tripod planted"
+		_tripod_tag_label.visible = hidden_in_blind
 
 
 func _on_player_heading_changed(yaw_deg: float, world_pos: Vector3) -> void:
@@ -236,15 +262,13 @@ func _build_compass_bar() -> void:
 
 
 func _build_center_reticle_and_optics() -> void:
-	_center_dot = ColorRect.new()
+	_center_dot = ContrastReticle.new()
 	_center_dot.name = "CenterFocusDot"
-	_center_dot.custom_minimum_size = Vector2(4.0, 4.0)
-	_center_dot.size = Vector2(4.0, 4.0)
-	_center_dot.set_anchors_preset(Control.PRESET_CENTER)
-	_center_dot.position = Vector2(-2.0, -2.0)
-	_center_dot.color = Color(0.902, 0.918, 0.906, 0.55)
-	_center_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_center_dot)
+
+	_scope_overlay = ScopeOverlay.new()
+	_scope_overlay.name = "ScopeEyepieceOverlay"
+	add_child(_scope_overlay)
 
 	_optics_frame = Control.new()
 	_optics_frame.name = "OpticsOverlayFrame"
@@ -378,10 +402,14 @@ func _make_bar_row(
 
 
 func _build_interaction_prompt() -> void:
+	# Sits just under the reticle (where the eye already is), not at the screen bottom.
 	var bc_margin: MarginContainer = MarginContainer.new()
-	bc_margin.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	bc_margin.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	bc_margin.add_theme_constant_override("margin_bottom", 64)
+	bc_margin.anchor_left = 0.0
+	bc_margin.anchor_right = 1.0
+	bc_margin.anchor_top = 0.5
+	bc_margin.anchor_bottom = 0.5
+	bc_margin.offset_top = 30.0
+	bc_margin.offset_bottom = 70.0
 	bc_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bc_margin)
 
@@ -412,7 +440,9 @@ func _build_interaction_prompt() -> void:
 	_interact_action_label = Label.new()
 	_interact_action_label.text = "Inspect"
 	_interact_action_label.add_theme_color_override("font_color", COLOR_TEXT_PRIMARY)
-	_interact_action_label.add_theme_font_size_override("font_size", 13)
+	_interact_action_label.add_theme_font_size_override("font_size", 15)
+	_interact_action_label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.7))
+	_interact_action_label.add_theme_constant_override("outline_size", 4)
 	inner.add_child(_interact_action_label)
 
 
@@ -466,6 +496,8 @@ func _connect_signals() -> void:
 	Signals.hud_toast_requested.connect(_on_hud_toast_requested)
 	Signals.portable_blind_changed.connect(_on_portable_blind_changed)
 	Signals.atmosphere_updated.connect(_on_atmosphere_updated)
+	Signals.optics_view_changed.connect(_on_optics_view_changed)
+	Signals.player_seat_changed.connect(_on_player_seat_changed)
 	Signals.weather_changed.connect(_on_weather_or_wind_changed)
 	Signals.wind_changed.connect(_on_wind_changed)
 
@@ -499,6 +531,10 @@ func _disconnect_signals() -> void:
 		Signals.portable_blind_changed.disconnect(_on_portable_blind_changed)
 	if Signals.atmosphere_updated.is_connected(_on_atmosphere_updated):
 		Signals.atmosphere_updated.disconnect(_on_atmosphere_updated)
+	if Signals.optics_view_changed.is_connected(_on_optics_view_changed):
+		Signals.optics_view_changed.disconnect(_on_optics_view_changed)
+	if Signals.player_seat_changed.is_connected(_on_player_seat_changed):
+		Signals.player_seat_changed.disconnect(_on_player_seat_changed)
 	if Signals.weather_changed.is_connected(_on_weather_or_wind_changed):
 		Signals.weather_changed.disconnect(_on_weather_or_wind_changed)
 	if Signals.wind_changed.is_connected(_on_wind_changed):
@@ -514,14 +550,12 @@ func _on_hud_toast_requested(message: String) -> void:
 		_wildlife_cue_timer = 3.5
 
 
+## Concealment now needs the player inside the blind (see `_on_player_seat_changed`);
+## pitching or packing it only clears a stale tag.
 func _on_portable_blind_changed(is_deployed: bool, _pos: Vector3) -> void:
-	if _tripod_tag_label != null:
-		if is_deployed:
-			_tripod_tag_label.text = "Pop-up blind concealed"
-			_tripod_tag_label.visible = true
-		else:
-			_tripod_tag_label.text = "Tripod planted"
-			_tripod_tag_label.visible = false
+	if _tripod_tag_label != null and not is_deployed and _tripod_tag_label.text == "Concealed in blind":
+		_tripod_tag_label.text = "Tripod planted"
+		_tripod_tag_label.visible = false
 
 
 func _on_atmosphere_updated(_snapshot: Dictionary) -> void:

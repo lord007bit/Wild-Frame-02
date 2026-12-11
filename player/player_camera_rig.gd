@@ -16,6 +16,7 @@ var bob_phase_rad: float = 0.0
 var camera: Camera3D
 var equipment_rig: PlayerEquipmentRig
 var interactor: PlayerInteractor
+var flashlight: PlayerFlashlight
 
 var _head_pivot: Node3D
 var _landing_dip_m: float = 0.0
@@ -23,6 +24,13 @@ var _landing_dip_vel: float = 0.0
 var _look_ahead_roll_deg: float = 0.0
 var _sway_time_sec: float = 0.0
 var _fov_vel: float = 0.0
+## Seats, viewing ports and fixed optics clamp the look around an anchor heading.
+var look_anchor_enabled: bool = false
+var look_anchor_yaw_rad: float = 0.0
+var look_anchor_yaw_limit_rad: float = PI
+var look_anchor_pitch_limit_rad: float = MAX_PITCH_RAD
+## > 0 forces the camera FOV (fixed optics zoom); the spring still smooths it.
+var fov_override_deg: float = -1.0
 
 
 func _ready() -> void:
@@ -32,6 +40,49 @@ func _ready() -> void:
 func apply_look_delta(yaw_delta_rad: float, pitch_delta_rad: float) -> void:
 	yaw_rad = wrapf(yaw_rad + yaw_delta_rad, -PI, PI)
 	pitch_rad = clampf(pitch_rad + pitch_delta_rad, -MAX_PITCH_RAD, MAX_PITCH_RAD)
+	if look_anchor_enabled:
+		_clamp_to_look_anchor()
+
+
+## Locks the head to `anchor_yaw` +/- `yaw_limit` (and +/- `pitch_limit`), e.g. a bench
+## seat, a blind viewing port or a tower telescope. The current view is pulled inside.
+func set_look_anchor(anchor_yaw: float, yaw_limit_rad: float, pitch_limit_rad: float) -> void:
+	look_anchor_enabled = true
+	look_anchor_yaw_rad = wrapf(anchor_yaw, -PI, PI)
+	look_anchor_yaw_limit_rad = clampf(yaw_limit_rad, 0.0, PI)
+	look_anchor_pitch_limit_rad = clampf(pitch_limit_rad, 0.0, MAX_PITCH_RAD)
+	_clamp_to_look_anchor()
+
+
+## Rotates the anchor with a moving seat (the cruiser) so the head turns with the body.
+func shift_look_anchor(delta_yaw: float) -> void:
+	look_anchor_yaw_rad = wrapf(look_anchor_yaw_rad + delta_yaw, -PI, PI)
+	yaw_rad = wrapf(yaw_rad + delta_yaw, -PI, PI)
+
+
+func clear_look_anchor() -> void:
+	look_anchor_enabled = false
+	fov_override_deg = -1.0
+
+
+func _clamp_to_look_anchor() -> void:
+	var rel: float = wrapf(yaw_rad - look_anchor_yaw_rad, -PI, PI)
+	if look_anchor_yaw_limit_rad < PI:
+		rel = clampf(rel, -look_anchor_yaw_limit_rad, look_anchor_yaw_limit_rad)
+	yaw_rad = wrapf(look_anchor_yaw_rad + rel, -PI, PI)
+	pitch_rad = clampf(pitch_rad, -look_anchor_pitch_limit_rad, look_anchor_pitch_limit_rad)
+
+
+## Seated / fixed-optics camera update: no bob, lean or landing dip; eye at `eye_height`.
+func tick_seated(delta: float, eye_height: float) -> void:
+	_ensure_hierarchy()
+	current_eye_height = lerpf(current_eye_height, eye_height, clampf(10.0 * delta, 0.0, 1.0))
+	current_lean_ratio = 0.0
+	position = Vector3(0.0, current_eye_height, 0.0)
+	rotation = Vector3(0.0, yaw_rad, 0.0)
+	_head_pivot.position = Vector3.ZERO
+	_head_pivot.rotation = Vector3(pitch_rad, 0.0, 0.0)
+	_update_fov(delta, equipment_rig.target_fov_deg(AppConfig.base_fov_deg))
 
 
 func register_landing_dip(fall_speed_mps: float, config: PlayerMovementConfig) -> void:
@@ -104,9 +155,16 @@ func tick_camera(
 	var desired_fov: float = equipment_rig.target_fov_deg(AppConfig.base_fov_deg)
 	if equipment_rig.active_equipment == PlayerEquipmentRig.EQUIP_NONE and horiz_speed > config.walk_speed + 0.6 and not AppConfig.reduced_motion:
 		desired_fov += 2.5
+	_update_fov(delta, desired_fov)
+
+
+func _update_fov(delta: float, desired_fov: float) -> void:
+	var fixed_optics: bool = fov_override_deg > 0.0
+	if fixed_optics:
+		desired_fov = fov_override_deg
 	var min_fov: float = (
 		AppConfig.MIN_OPTICAL_TELEPHOTO_VFOV_DEG
-		if equipment_rig.active_equipment == PlayerEquipmentRig.EQUIP_CAMERA
+		if fixed_optics or equipment_rig.active_equipment == PlayerEquipmentRig.EQUIP_CAMERA
 		else AppConfig.MIN_COMFORT_FOV_DEG
 	)
 	var clamped_fov: float = clampf(desired_fov, min_fov, AppConfig.MAX_COMFORT_FOV_DEG)
@@ -217,6 +275,12 @@ func _ensure_hierarchy() -> void:
 		equipment_rig = PlayerEquipmentRig.new()
 		equipment_rig.name = "EquipmentRig"
 		_head_pivot.add_child(equipment_rig)
+
+	flashlight = camera.get_node_or_null("Flashlight") as PlayerFlashlight
+	if flashlight == null:
+		flashlight = PlayerFlashlight.new()
+		flashlight.name = "Flashlight"
+		camera.add_child(flashlight)
 
 	interactor = _head_pivot.get_node_or_null("PlayerInteractor") as PlayerInteractor
 	if interactor == null:

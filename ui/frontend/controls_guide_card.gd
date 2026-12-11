@@ -20,7 +20,7 @@ const TABS: Array[Array] = [
 		[["Space"], "Jump", ""],
 		[["Q"], "Lean left", ""],
 		[["Z"], "Lean right", ""],
-		[["E"], "Interact", "Doors, seats, clues, route board"],
+		[["E"], "Interact", "Doors, seats, telescopes, clues, pickups"],
 	]],
 	["camera", "Camera", [
 		[["RMB"], "Raise camera", "Hold to look through the viewfinder"],
@@ -42,7 +42,8 @@ const TABS: Array[Array] = [
 	["field_kit", "Field kit", [
 		[["B"], "Binoculars", "Identify species at range"],
 		[["T"], "Tripod", "Deploy or pack up"],
-		[["P"], "Pop-up blind", ""],
+		[["P"], "Pop-up blind", "Pitches ahead of you; P nearby packs it"],
+		[["R"], "Flashlight", ""],
 		[["K"], "Wildlife call", "When the camera is lowered"],
 		[["M"], "Reserve map", ""],
 		[["G"], "Photo gallery", ""],

@@ -49,14 +49,8 @@ static func _attach_primary_landmark(
 		if inst != null:
 			inst.name = "LandmarkVisual"
 			if model_key == &"ranger_station_cabin":
-				# Normalize centimeter-authored Sketchfab cabin (~640 units) to ~6.8 m width
-				var bounds: AABB = _compute_visual_aabb(inst)
-				if bounds.size.x > 40.0:
-					var s: float = 6.8 / maxf(bounds.size.x, 1.0)
-					inst.scale = Vector3(s, s, s)
-					inst.position.y = -bounds.position.y * s
-			elif model_key == &"timber_boardwalk":
-				inst.position = Vector3(-1.1, -0.35, -11.0)
+				_normalize_station_cabin(inst)
+			# The boardwalk GLB is already centred on its deck; no offset (#8).
 			root.add_child(inst)
 			return
 
@@ -89,48 +83,35 @@ static func _attach_poi_colliders_and_interactable(
 	model_key: StringName,
 	scene_cache: Dictionary
 ) -> void:
+	var visual: Node3D = root.get_node_or_null("LandmarkVisual") as Node3D
 	if model_key == &"timber_boardwalk":
-		_add_static_box(
-			root, "BoardwalkDeckCollider", Vector3(0.0, 0.92, 0.0),
-			Vector3(3.2, 0.30, 22.8), SurfaceCatalog.SURFACE_WOOD
-		)
+		StructureColliders.build_boardwalk(root)
+		StructureColliders.build_boardwalk_end_rail(root)
 	elif model_key == &"lakeshore_blind":
-		_add_static_box(
-			root, "BlindDeckCollider", Vector3(0.0, 1.32, 0.0),
-			Vector3(4.2, 0.25, 4.6), SurfaceCatalog.SURFACE_WOOD
-		)
+		StructureColliders.build_lakeshore_blind(root, visual)
 		var spur: Node3D = _instantiate_glb(str(MODEL_PATHS[&"timber_boardwalk"]), scene_cache)
 		if spur != null:
 			spur.name = "ApproachBoardwalk"
-			spur.position = Vector3(-1.0, -0.3, -24.0)
+			spur.position = StructureColliders.SPUR_POSITION
+			spur.rotation.y = StructureColliders.SPUR_YAW_RAD
 			root.add_child(spur)
+			StructureColliders.build_boardwalk(spur)
 	elif model_key == &"observation_tower":
-		_add_static_box(
-			root, "TowerBasePad", Vector3(0.0, 0.2, 0.0),
-			Vector3(5.6, 0.4, 5.6), SurfaceCatalog.SURFACE_WOOD
-		)
-	elif model_key == &"ranger_camp_cabin" or model_key == &"ranger_station_cabin":
-		_add_static_box(
-			root, "CabinBodyCollider", Vector3(0.0, 2.2, 0.0),
-			Vector3(7.4, 4.4, 6.2), SurfaceCatalog.SURFACE_WOOD
-		)
-		_add_static_box(
-			root, "CabinPorchDeck", Vector3(0.0, 0.28, 4.2),
-			Vector3(7.4, 0.56, 2.6), SurfaceCatalog.SURFACE_WOOD
-		)
+		StructureColliders.build_observation_tower(root)
+	elif model_key == &"ranger_camp_cabin":
+		StructureColliders.build_camp_cabin(root, visual)
 		if poi_id == &"ranger_camp":
-			var pack_inst: Node3D = _instantiate_glb(str(MODEL_PATHS[&"photographer_backpack"]), scene_cache)
-			if pack_inst != null:
-				pack_inst.name = "PhotographerBackpackProp"
-				pack_inst.position = Vector3(2.2, 0.56, 4.1)
-				root.add_child(pack_inst)
+			_add_backpack_pickup(root, scene_cache)
+	elif model_key == &"ranger_station_cabin":
+		_add_station_cabin_colliders(root, visual)
 
 	var prop := InteractableProp.new()
 	prop.name = "FieldStationPost"
 	prop.interact_id = poi_id
 	prop.interact_kind = &"inspect_poi"
 	prop.prompt_label = "Inspect " + str(def.get("display_name", "Landmark"))
-	prop.position = Vector3(3.6, 0.0, 4.4)
+	prop.inspect_text = str(FIELD_STATION_NOTES.get(poi_id, def.get("display_name", "Landmark")))
+	prop.position = FIELD_STATION_OFFSETS.get(model_key, Vector3(3.6, 0.0, 4.4)) as Vector3
 
 	var post_col := CollisionShape3D.new()
 	var box_s := BoxShape3D.new()
@@ -156,6 +137,77 @@ static func _attach_poi_colliders_and_interactable(
 	sign_mat.roughness = 0.85
 	post_mesh.material_override = sign_mat
 	prop.add_child(post_mesh)
+
+
+## Field-station signposts sit clear of each structure's stairs and porches.
+const FIELD_STATION_OFFSETS: Dictionary = {
+	&"ranger_camp_cabin": Vector3(4.6, 0.0, 6.4),
+	&"observation_tower": Vector3(-1.2, 0.0, 5.6),
+	&"lakeshore_blind": Vector3(-3.4, 0.0, 3.6),
+	&"timber_boardwalk": Vector3(-4.2, 0.0, -12.8),
+}
+
+const FIELD_STATION_NOTES: Dictionary = {
+	&"ranger_camp": "Central Ranger Camp. Base for the reserve: the cabin is open, the porch chairs face the clearing. Grab the field pack from the porch table.",
+	&"tower_nw": "Alpine Ridge Watchtower. Climb to the deck: the spotting telescope reaches the far ridges.",
+	&"tower_se": "South Overlook Watchtower. Deck telescope covers the southern meadows and the river bends.",
+	&"ranger_station_n": "North Pine Ranger Outpost. Quiet pine country; listen for woodpeckers at dawn.",
+	&"lakeshore_blind": "Mirror Lake Photography Blind. Sit at a viewing port: wildlife cannot see you inside.",
+	&"marsh_boardwalk": "Southwest Reedbed Boardwalk. Walk the planks over the reeds; frogs and waders at dusk.",
+	&"river_ford": "East Valley Gravel Ford. Animals cross here; check the gravel bars for tracks.",
+	&"hidden_glade": "Secluded Old-Growth Glade. Ancient oaks; deer bed down in the shade at midday.",
+	&"eagle_aerie_cliff": "Eagle Aerie Granite Crag. Scan the cliff with the telescope for nesting raptors.",
+}
+
+
+static func _add_backpack_pickup(root: Node3D, scene_cache: Dictionary) -> void:
+	var pickup := PickupProp.new()
+	pickup.name = "PhotographerBackpack"
+	pickup.interact_id = &"photographer_backpack"
+	pickup.interact_kind = &"pickup"
+	pickup.item_id = &"photographer_backpack"
+	pickup.display_name = "Photographer's field pack"
+	pickup.prompt_label = "Pick up field pack"
+	pickup.pickup_message = "Field pack collected · flashlight on R"
+	pickup.blocks_movement = false
+	# On the porch table between the two chairs (table top y 1.12).
+	pickup.position = Vector3(-2.94, 1.12, 2.09)
+	pickup.rotation.y = deg_to_rad(-20.0)
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.5, 0.6, 0.4)
+	cs.shape = box
+	cs.position = Vector3(0.0, 0.3, 0.0)
+	pickup.add_child(cs)
+	var pack_inst: Node3D = _instantiate_glb(str(MODEL_PATHS[&"photographer_backpack"]), scene_cache)
+	if pack_inst != null:
+		pack_inst.name = "PhotographerBackpackProp"
+		pickup.add_child(pack_inst)
+	root.add_child(pickup)
+
+
+## The North Pine cabin is centimetre-authored with an off-centre pivot: scale it to a
+## ~6.8 m width and re-centre x/z on the POI so the collider matches (X5).
+static func _normalize_station_cabin(inst: Node3D) -> void:
+	var bounds: AABB = _compute_visual_aabb(inst)
+	var s: float = 1.0
+	if bounds.size.x > 40.0:
+		s = 6.8 / maxf(bounds.size.x, 1.0)
+	inst.scale = Vector3(s, s, s)
+	var c: Vector3 = bounds.get_center()
+	inst.position = Vector3(-c.x * s, -bounds.position.y * s, -c.z * s)
+	inst.set_meta(&"normalized_size", bounds.size * s)
+
+
+static func _add_station_cabin_colliders(root: Node3D, visual: Node3D) -> void:
+	var size: Vector3 = Vector3(7.4, 4.4, 6.2)
+	if visual != null and visual.has_meta(&"normalized_size"):
+		size = visual.get_meta(&"normalized_size") as Vector3
+	var body_h: float = clampf(size.y * 0.62, 2.6, 5.0)
+	_add_static_box(
+		root, "CabinBodyCollider", Vector3(0.0, body_h * 0.5, 0.0),
+		Vector3(size.x * 0.96, body_h, size.z * 0.9), SurfaceCatalog.SURFACE_WOOD
+	)
 
 
 static func _add_static_box(

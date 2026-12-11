@@ -105,3 +105,21 @@ signal rare_encounter_started(encounter_id: StringName, display_name: String, wo
 signal rare_encounter_photographed(encounter_id: StringName, photo_id: StringName)
 signal secret_discovered(secret_id: StringName, display_name: String, world_position: Vector3)
 signal field_modifiers_changed(modifiers: Dictionary)
+
+# --- Playtest sprint: interactions, seats, optics, blind, flashlight ---------------
+## A seat/viewing-port prop asks the player to sit: camera eye transform (world), where
+## to stand up, how far the head may turn from the seat's forward (deg), and a kind tag.
+signal seat_requested(eye_world: Transform3D, exit_world: Vector3, yaw_limit_deg: float, seat_kind: StringName)
+signal player_seat_changed(is_seated: bool, seat_kind: StringName)
+## Fixed optics (tower telescope): eye transform, pan/tilt limits (deg), zoom range (x).
+signal optics_view_requested(scope_id: StringName, eye_world: Transform3D, pan_limit_deg: float, tilt_limit_deg: float, zoom_min: float, zoom_max: float)
+signal optics_view_changed(is_active: bool, scope_id: StringName, magnification: float)
+signal item_picked_up(item_id: StringName, display_name: String, world_position: Vector3)
+signal door_toggled(door_id: StringName, is_open: bool, world_position: Vector3)
+signal poi_inspected(poi_id: StringName, world_position: Vector3)
+signal flashlight_toggled(is_on: bool)
+## Pop-up blind placement: progression asks (centre ahead of the player, yaw with the
+## door facing back toward them); the world validates ground/slope/water/overlap and
+## answers with the final grounded centre or a reason it cannot be pitched there.
+signal portable_blind_deploy_requested(center: Vector3, yaw_rad: float)
+signal portable_blind_placement_resolved(ok: bool, center: Vector3, yaw_rad: float, reason: String)

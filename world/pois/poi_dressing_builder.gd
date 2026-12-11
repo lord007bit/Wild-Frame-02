@@ -20,7 +20,6 @@ const PROP_PATHS: Dictionary = {
 const PROP_COLLIDERS: Dictionary = {
 	&"wayfinding_cairn": [Vector3(0.7, 1.0, 0.66), 0.5],
 	&"wooden_trail_fence": [Vector3(3.6, 1.15, 0.2), 0.58],
-	&"camp_picnic_table_bench": [Vector3(2.06, 0.78, 1.68), 0.39],
 	&"wooden_footbridge": [Vector3(7.2, 0.22, 1.6), 1.05],
 }
 
@@ -33,12 +32,13 @@ const POI_DRESSING: Dictionary = {
 		[&"wooden_trail_fence", Vector3(-8.6, 0.0, -6.0), 0.0],
 		[&"wayfinding_cairn", Vector3(9.5, 0.0, 9.0), 25.0],
 	],
+	# Tower telescopes stand on the lookout deck (y 7.22), south side, aimed outward (X6).
 	&"tower_nw": [
-		[&"tower_spotting_telescope", Vector3(5.2, 0.0, -3.4), 135.0],
+		[&"tower_spotting_telescope", Vector3(-0.6, 7.22, 2.36), 180.0],
 		[&"wooden_trail_fence", Vector3(7.4, 0.0, 0.6), 90.0],
 	],
 	&"tower_se": [
-		[&"tower_spotting_telescope", Vector3(-4.8, 0.0, -4.4), -35.0],
+		[&"tower_spotting_telescope", Vector3(-0.6, 7.22, 2.36), 180.0],
 		[&"wooden_trail_fence", Vector3(-6.8, 0.0, -0.4), 90.0],
 		[&"camp_picnic_table_bench", Vector3(5.8, 0.0, 5.0), -20.0],
 	],
@@ -93,6 +93,8 @@ static func build_wayfinding_cairn(scene_cache: Dictionary) -> Node3D:
 static func _build_prop(key: StringName, poi_id: StringName, scene_cache: Dictionary) -> Node3D:
 	if key == &"tower_spotting_telescope":
 		return _build_spotting_scope(poi_id, scene_cache)
+	if key == &"camp_picnic_table_bench":
+		return _build_picnic_table(scene_cache)
 	var visual: Node3D = instantiate_glb(str(PROP_PATHS.get(key, "")), scene_cache)
 	if visual == null:
 		return null
@@ -116,7 +118,7 @@ static func _build_spotting_scope(poi_id: StringName, scene_cache: Dictionary) -
 	prop.set_meta(&"dressing_key", &"tower_spotting_telescope")
 	var cs := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
-	shape.size = Vector3(0.6, 1.45, 0.7)
+	shape.size = Vector3(0.4, 1.45, 0.66)
 	cs.shape = shape
 	cs.position = Vector3(0.0, 0.72, 0.0)
 	prop.add_child(cs)
@@ -124,6 +126,49 @@ static func _build_spotting_scope(poi_id: StringName, scene_cache: Dictionary) -
 	if visual != null:
 		prop.add_child(visual)
 	return prop
+
+
+## Picnic table: a solid table body plus two bench `SeatProp`s (seat top y 0.47) that
+## face the table, so the player can sit down on either side (#3).
+static func _build_picnic_table(scene_cache: Dictionary) -> Node3D:
+	var visual: Node3D = instantiate_glb(str(PROP_PATHS[&"camp_picnic_table_bench"]), scene_cache)
+	if visual == null:
+		return null
+	var holder := Node3D.new()
+	holder.name = "CampPicnicTableBench"
+	holder.set_meta(&"dressing_key", &"camp_picnic_table_bench")
+	holder.add_child(visual)
+	var top := StaticBody3D.new()
+	top.name = "TableCollider"
+	top.collision_layer = AppConfig.LAYER_ENVIRONMENT_STATIC
+	top.collision_mask = 0
+	top.set_meta(&"surface_id", SurfaceCatalog.SURFACE_WOOD)
+	var tcs := CollisionShape3D.new()
+	var tbox := BoxShape3D.new()
+	tbox.size = Vector3(2.06, 0.77, 0.9)
+	tcs.shape = tbox
+	tcs.position = Vector3(0.0, 0.385, 0.0)
+	top.add_child(tcs)
+	holder.add_child(top)
+	for side: float in [1.0, -1.0]:
+		var seat := SeatProp.new()
+		seat.name = "BenchSeat" + ("South" if side > 0.0 else "North")
+		seat.interact_id = &"picnic_bench"
+		seat.prompt_label = "Sit on bench"
+		seat.seat_kind = &"bench"
+		seat.position = Vector3(0.0, 0.0, 0.7 * side)
+		seat.rotation.y = 0.0 if side > 0.0 else PI
+		seat.eye_local = Vector3(0.0, 1.22, 0.04)
+		seat.exit_local = Vector3(0.0, 0.05, 0.75)
+		seat.yaw_limit_deg = 120.0
+		var cs := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(2.06, 0.47, 0.3)
+		cs.shape = box
+		cs.position = Vector3(0.0, 0.235, 0.0)
+		seat.add_child(cs)
+		holder.add_child(seat)
+	return holder
 
 
 static func _add_box_collider(parent: Node3D, size: Vector3, center_y: float, surface_id: StringName) -> void:

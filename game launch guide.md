@@ -315,7 +315,7 @@ The same list is in the game: **Controls** on the main menu or in the **Esc** pa
 | Careful / silent step | **Left Alt** |
 | Jump / mantle | **Space** |
 | Lean left / right | **Q** / **Z** |
-| Interact (signs, stations, clues, jeep, telescopes) | **E** |
+| Interact (signs, stations, clues, doors, seats, pickups, jeep, telescopes) | **E** |
 | Pause menu (also releases the mouse) / recapture mouse | **Esc** / click |
 
 ### Driving the Safari Cruiser
@@ -360,7 +360,9 @@ The jeep stops at the reserve fence, deep water (over ~45 cm), very steep slopes
 | GPS map | **M** |
 | Photo gallery | **G** |
 | Field Guide (species, assignments, gear and log) | **J** |
-| Deploy / pack portable pop-up blind | **P** |
+| Pitch pop-up blind ahead of you / pack it (when near) | **P** |
+| Sit in the pop-up blind, on a bench or at a viewing port / stand up | **E** |
+| Flashlight on / off | **R** |
 | Use wildlife call | **K** (camera lowered) |
 | Quicksave / Quickload | **F5** / **F9** |
 | Rest 3 in-game hours | **F6** |
@@ -377,7 +379,7 @@ The jeep stops at the reserve fence, deep water (over ~45 cm), very steep slopes
 5. Raise the camera (**Right Mouse**), autofocus (**F**), hold your breath (**Ctrl**), and shoot (**Left Mouse**). Check your score and tips in the gallery (**G**).
 6. **Drive yourself:** press **E** at the jeep's **driver door**, drive with **W A S D** (Space is the handbrake), and press **E** to step out when stopped. Or discover a second landmark (watch the map **M**) and press **E** at the **route board** on the other side to fast-travel. An en-route card shows the trip, which costs in-game time, and the engine startles nearby animals.
 7. Press **E** at the jeep's **rear step** to climb onto the **spotting deck**. Animals ignore you while you stand there, so it works as a mobile hide.
-8. On towers and the eagle cliff, press **E** on the **spotting telescope** to scan the area and log every species within 320 m.
+8. On towers and the eagle cliff, press **E** on the **spotting telescope** to look through its eyepiece (mouse wheel zooms 4–24×, **E** steps back). Every species within 320 m is logged.
 9. Some meetings only happen in particular light and weather: a monarch stag at dawn, a lynx at twilight, an owl on a clear night. Others are places: **seven secret sites** hide off the trails, and your journal notes when you are close. Both pay bonuses.
 10. Press **F5** to quicksave. The game also autosaves every 5 minutes and whenever you return to the menu. **Esc → Write journal** saves to one of three named journals.
 

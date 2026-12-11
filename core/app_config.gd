@@ -15,6 +15,8 @@ const LAYER_INTERACTABLE: int = 1 << 4
 const LAYER_WATER: int = 1 << 5
 const LAYER_PHOTO_SUBJECT: int = 1 << 6
 const LAYER_TRIGGER_ZONE: int = 1 << 7
+## Blocks only the player capsule (pop-up blind shell): photo and wildlife sight rays ignore it.
+const LAYER_PLAYER_BLOCKER: int = 1 << 8
 
 const MIN_COMFORT_FOV_DEG: float = 18.0
 const MIN_OPTICAL_TELEPHOTO_VFOV_DEG: float = 2.0

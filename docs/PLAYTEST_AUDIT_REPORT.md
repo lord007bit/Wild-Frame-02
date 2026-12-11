@@ -66,7 +66,7 @@ Legend — **RC** = root cause · **Files** = where the fix lands.
 **RC:** none exists. There is no `SpotLight3D`, no input action and no HUD hint.
 
 **Files:** new `player/player_flashlight.gd`, `project.godot` (action `toggle_flashlight` =
-F… taken by autofocus, so **R**), `ui/hud/player_hud.gd`.
+**F** is already autofocus, so **R**), `ui/hud/player_hud.gd`.
 
 ### 6. Spotting telescope: no eyepiece view
 **RC:**
@@ -322,7 +322,7 @@ exposure lift.
 ### 25. Evening and golden hour
 **RC:**
 - The sun colour lerp clamps warm only below sin-alt 0.05.
-- The golden LUT weight has a 0.2 floor from 17:00 and a hard switch at 20:6, so colour
+- The golden LUT weight has a 0.2 floor from 17:00 and a hard switch at hour 20.6 (20:36), so colour
   pops.
 - Ambient is tied to the sky only, which looks flat and orange.
 
