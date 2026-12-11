@@ -19,10 +19,10 @@ static func build_observation_tower(parent: Node3D) -> void:
 	for p: Vector2 in [Vector2(1.625, -1.975), Vector2(-2.825, -1.975), Vector2(-2.825, 2.475), Vector2(1.625, 2.475)]:
 		StructureColliderKit.add_box(parent, "TowerPost", Vector3(p.x, 3.64, p.y), Vector3(0.4, 6.37, 0.4), WOOD)
 	# Lower flight: ground at the south foot up to the landing (38.5 deg).
-	StructureColliderKit.add_ramp(parent, "TowerStairsLower", Vector3(2.25, -0.2, 2.86), Vector3(2.25, 3.58, -1.87), 0.72, WOOD)
+	StructureColliderKit.add_ramp(parent, "TowerStairsLower", Vector3(2.23, -0.2, 2.86), Vector3(2.23, 3.58, -1.87), 0.78, WOOD)
 	StructureColliderKit.add_box_minmax(parent, "TowerLanding", Vector3(1.85, 3.36, -3.10), Vector3(3.46, 3.61, -1.85), WOOD)
 	# Upper flight: landing back up to the deck-level top landing (40 deg).
-	StructureColliderKit.add_ramp(parent, "TowerStairsUpper", Vector3(3.05, 3.61, -2.30), Vector3(3.05, 7.22, 2.0), 0.72, WOOD)
+	StructureColliderKit.add_ramp(parent, "TowerStairsUpper", Vector3(3.08, 3.61, -2.30), Vector3(3.08, 7.22, 2.0), 0.76, WOOD)
 	StructureColliderKit.add_box_minmax(parent, "TowerTopLanding", Vector3(1.73, 6.98, 1.95), Vector3(3.45, 7.22, 2.61), WOOD)
 	StructureColliderKit.add_box_minmax(parent, "TowerDeck", Vector3(-3.04, 6.84, -2.20), Vector3(1.84, 7.22, 2.70), WOOD)
 	StructureColliderKit.add_box_minmax(parent, "TowerLookoutCabin", Vector3(-2.08, 7.22, -1.23), Vector3(0.89, 9.09, 1.76), WOOD)
@@ -33,11 +33,13 @@ static func build_observation_tower(parent: Node3D) -> void:
 	StructureColliderKit.add_rail(parent, "DeckRailE", Vector3(1.82, 7.22, -2.17), Vector3(1.82, 7.22, 1.98), RAIL_H)
 	StructureColliderKit.add_rail(parent, "TopLandingRailS", Vector3(1.73, 7.22, 2.64), Vector3(3.45, 7.22, 2.64), RAIL_H)
 	StructureColliderKit.add_rail(parent, "TopLandingRailE", Vector3(3.45, 7.22, 1.95), Vector3(3.45, 7.22, 2.64), RAIL_H)
-	# Stair handrails: outer and inner sides of both flights, and the landing.
-	StructureColliderKit.add_rail(parent, "LowerRailW", Vector3(1.88, 0.0, 2.6), Vector3(1.88, 3.56, -1.87), RAIL_H)
-	StructureColliderKit.add_rail(parent, "LowerRailMid", Vector3(2.65, 0.0, 2.6), Vector3(2.65, 3.56, -1.87), RAIL_H)
-	StructureColliderKit.add_rail(parent, "UpperRailMid", Vector3(2.68, 3.61, -1.87), Vector3(2.68, 7.22, 1.95), RAIL_H)
-	StructureColliderKit.add_rail(parent, "UpperRailE", Vector3(3.44, 3.61, -2.30), Vector3(3.44, 7.22, 2.0), RAIL_H)
+	# Stair handrails: outer sides of both flights plus one shared mid rail (x 2.66).
+	# Each corridor is ~0.78 m between rail faces: the GLB's 0.69 m handrail spacing
+	# would jam the 0.68 m player capsule, so the guards sit a few cm outside the mesh.
+	StructureColliderKit.add_rail(parent, "LowerRailW", Vector3(1.80, 0.0, 2.6), Vector3(1.80, 3.56, -1.87), RAIL_H)
+	StructureColliderKit.add_rail(parent, "LowerRailMid", Vector3(2.66, 0.0, 2.6), Vector3(2.66, 3.56, -1.87), RAIL_H)
+	StructureColliderKit.add_rail(parent, "UpperRailMid", Vector3(2.66, 3.61, -1.87), Vector3(2.66, 7.22, 1.95), RAIL_H)
+	StructureColliderKit.add_rail(parent, "UpperRailE", Vector3(3.50, 3.61, -2.30), Vector3(3.50, 7.22, 2.0), RAIL_H)
 	StructureColliderKit.add_rail(parent, "LandingRailE", Vector3(3.46, 3.61, -3.10), Vector3(3.46, 3.61, -1.87), RAIL_H)
 	StructureColliderKit.add_rail(parent, "LandingRailN", Vector3(1.85, 3.61, -3.10), Vector3(3.46, 3.61, -3.10), RAIL_H)
 	StructureColliderKit.add_rail(parent, "LandingRailW", Vector3(1.86, 3.61, -3.10), Vector3(1.86, 3.61, -1.87), RAIL_H)

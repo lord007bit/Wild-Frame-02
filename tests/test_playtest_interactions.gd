@@ -28,7 +28,7 @@ func _test_poi_structure_nodes(runner: SceneTree) -> void:
 	var lower: Node = _find(tower, "TowerStairsLower")
 	runner.assert_true(lower != null and lower.has_meta(StructureColliderKit.STAIRS_META), "Tower lower flight has a stair ramp collider")
 	runner.assert_true(_find(tower, "TowerDeck") != null, "Tower deck has a walkable collider")
-	runner.assert_true(_find(tower, "TowerBasePad") == null, "Old 0.4 m tower base pad is gone (#6)")
+	runner.assert_true(_find(tower, "TowerBasePad") == null, "Old 0.4 m tower base pad is gone (#2)")
 	var scope: Node3D = _find(tower, "SpottingTelescope") as Node3D
 	runner.assert_true(scope != null and absf(scope.position.y - 7.22) < 0.01, "Tower telescope stands on the lookout deck (X6)")
 	tower.free()
@@ -108,7 +108,7 @@ func _test_tower_stairs_walkable(runner: SceneTree) -> void:
 	tower.rotation = Vector3.ZERO
 	arena.add_child(tower)
 	await runner.physics_frame
-	var p: PlayerController = _make_player(arena, Vector3(2.25, 0.05, 3.6))
+	var p: PlayerController = _make_player(arena, Vector3(2.23, 0.05, 3.6))
 	p.camera_rig.yaw_rad = 0.0
 	await _step(runner, p, 6)
 	p.set_synthetic_input({"move_vector": Vector2(0.0, -1.0)})
@@ -117,7 +117,7 @@ func _test_tower_stairs_walkable(runner: SceneTree) -> void:
 		p.step_simulation(1.0 / 60.0)
 		await runner.physics_frame
 		max_y = maxf(max_y, p.global_position.y)
-	runner.assert_true(max_y > 2.6, "Player walks up the tower's lower flight (max y=%.2f) (#6)" % max_y)
+	runner.assert_true(max_y > 2.6, "Player walks up the tower's lower flight (max y=%.2f) (#2)" % max_y)
 	arena.queue_free()
 	await runner.process_frame
 
