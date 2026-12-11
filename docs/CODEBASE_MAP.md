@@ -56,12 +56,16 @@ Wild-Frame-02/
 │   ├── reserve_world.tscn / .gd      # `ReserveWorld` — orchestrates Terrain3D, foliage, water, horizon, streaming & `DayNightWeatherDirector`
 │   ├── atmosphere/
 │   │   ├── color_grading_lut_library.gd     # `ColorGradingLutLibrary` — slices & cross-blends 4 `256×16` LUT strips into `ImageTexture3D`
-│   │   ├── day_night_weather_director.gd    # `DayNightWeatherDirector` — 24h sun/moon ephemeris, 8 HDRI skies, 6 weathers, lightning/thunder & rain/mist `GPUParticles3D`
+│   │   ├── day_night_weather_director.gd    # `DayNightWeatherDirector` — 24h sun/moon ephemeris, cross-faded HDRI skies, eased weather/fog/LUT, lightning/thunder & rain/mist particles
+│   │   ├── render_profile.gd         # `RenderProfile` — AgX/AO/glow base look + per-preset shadow, AO, MSAA & volumetric-fog budgets
+│   │   ├── sky_blend.gdshader        # Sky shader: cross-fades two HDRI panoramas and mixes the procedural day/dusk/night palette
 │   │   └── hdri/                     # 8 `2048×1024` EXR skies (imported as RGBE9995, ~8 MB each) downsampled from the Poly Haven 4K sources so exports ship them
 │   ├── grading/                      # 4 calibrated `256×16` (`16×16×16`) sRGB LUT PNGs (`neutral_daylight`, `crisp_morning_mist`, `warm_golden_hour`, `cool_twilight`)
+│   ├── horizon/horizon_ridge_builder.gd # `HorizonRidgeBuilder` — noise-silhouette forested ridges (r 3.4 / 4.2 km) + apron ring, fog-blended
+│   ├── horizon/horizon_ridge.gdshader # Horizon ridge shader: tree-line/rock tint, sky-matched haze by distance
 │   ├── terrain/reserve_terrain_generator.gd # `ReserveTerrainGenerator` — 16-region heightmap, 6-layer PBR splat (Stage 8 forest moss) & collision
 │   ├── vegetation/
-│   │   ├── foliage_wind.gdshader     # Global-uniform wind trunk bend + leaf flutter + rain wetness + photoreal normal-map spatial shader
+│   │   ├── foliage_wind.gdshader     # Global-uniform wind trunk bend + leaf flutter + rain wetness + normal maps; `impostor_mode` camera-facing dithered LOD3 cards
 │   │   └── reserve_vegetation_distributor.gd # `ReserveVegetationDistributor` — 9 photoreal `Terrain3DMeshAsset` slots (pine/alder/willow/spindle, reeds/fern/grass, boulders/mossy rocks) + understory pass
 │   ├── water/
 │   │   ├── reserve_water.gdshader    # Upgraded 3-train Gerstner wind-waves + multi-layer concentric raindrop ripples + depth refraction/foam
@@ -181,6 +185,8 @@ Wild-Frame-02/
 │   ├── test_stage5_progression.gd    # Rigged `.glb` species, Field Guide, contracts, gear/blind/calls, `v0→v1` & `.bak` recovery (`125` assertions)
 │   ├── test_stage6_immersion.gd      # All 18 rigged species + SVGs, 24h sky/8 HDRIs/4 LUTs, 6 weathers + thunder, Gerstner/rain water, foliage wind & 3D audio
 │   ├── test_stage7_visual_pass.gd    # Stage 7 species GLBs, photoreal flora slots, POI dressing, clue decals, R5/24-105 viewmodel, Safari Cruiser travel/hide/scope & save
+│   ├── test_playtest_interactions.gd # Playtest sprint phase 1: E interact, tower climb, benches, backpack, flashlight, telescopes, cabin, boardwalk & blinds
+│   ├── test_playtest_environment.gd  # Playtest sprint phase 2: horizon ridges, render budgets, continuous sky/sun/LUT, night floor, eased fog, foliage LODs, ambient cross-fade
 │   ├── test_release_hardening.gd     # 0.10.1: RD-failure logger, safe-renderer override/restart args, headless no-switch, trace log, renderer setting, foliage tangents
 │   └── test_stage8_content.gd        # Catalogs, secrets in world, driving rules, rig states, settings, save summaries, front-end screens, pause/Esc, fieldcraft → perception, save/restore
 │

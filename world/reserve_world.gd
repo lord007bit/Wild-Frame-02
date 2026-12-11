@@ -41,7 +41,7 @@ func build_world() -> void:
 	var seed_val: int = DeterministicRng.get_master_seed() if DeterministicRng != null else 472026
 	GraphicsSafety.trace("world: lighting, sky and horizon")
 	_setup_lighting_and_atmosphere()
-	_setup_distant_horizon_ring()
+	_setup_distant_horizon_ring(seed_val)
 
 	GraphicsSafety.trace("world: terrain (%.0f m spacing, %d px regions)" % [terrain_vertex_spacing_m, terrain_region_px])
 
@@ -98,14 +98,7 @@ func _setup_lighting_and_atmosphere() -> void:
 	sun_light.light_color = Color(1.0, 0.96, 0.89)
 	sun_light.light_energy = 1.25
 	sun_light.shadow_enabled = not AppConfig.headless_mode
-	sun_light.directional_shadow_max_distance = 260.0
-	# Stage 7 shadow polish: 4 PSSM splits weighted toward the near canopy, soft PCSS
-	# penumbra for 16 m pines/alders, and blend splits to hide cascade seams.
-	sun_light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-	sun_light.directional_shadow_split_1 = 0.06
-	sun_light.directional_shadow_split_2 = 0.18
-	sun_light.directional_shadow_split_3 = 0.45
-	sun_light.directional_shadow_blend_splits = true
+	# Cascade count / distance per quality preset: `RenderProfile.apply_preset`.
 	sun_light.light_angular_distance = 0.5
 	sun_light.shadow_bias = 0.04
 	sun_light.shadow_normal_bias = 1.4
@@ -125,11 +118,9 @@ func _setup_lighting_and_atmosphere() -> void:
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_sky_contribution = 0.72
-	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.62, 0.70, 0.75)
 	env.fog_density = 0.00045
-	env.fog_aerial_perspective = 0.65
 	_apply_stage7_post_stack(env)
 
 	world_env = WorldEnvironment.new()
@@ -140,70 +131,23 @@ func _setup_lighting_and_atmosphere() -> void:
 
 
 func _apply_stage7_post_stack(env: Environment) -> void:
-	# Grounding contact shadows under photoreal flora/props, soft sky bounce in forest
-	# interiors, and a restrained highlight bloom (no AI-generic haze or heavy vignette).
-	var rich: bool = not AppConfig.headless_mode
-	env.ssao_enabled = rich
-	env.ssao_radius = 1.6
-	env.ssao_intensity = 1.6
-	env.ssao_power = 1.4
-	env.ssao_detail = 0.6
-	env.ssao_light_affect = 0.12
-	env.ssil_enabled = rich
-	env.ssil_radius = 4.0
-	env.ssil_intensity = 0.55
-	env.glow_enabled = rich
-	env.glow_intensity = 0.32
-	env.glow_strength = 0.85
-	env.glow_bloom = 0.04
-	env.glow_hdr_threshold = 1.15
-	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
+	# AgX tonemap, tuned AO/SSIL, restrained bloom (`RenderProfile`, playtest #22).
+	RenderProfile.apply_base(env)
 
 
 ## Stage 8: render-quality preset from Settings (Low trims the post stack and shadows).
 func apply_quality_flags(preset: int) -> void:
 	var env: Environment = world_env.environment if world_env != null else null
-	var rich: bool = not AppConfig.headless_mode
-	if env != null:
-		env.ssao_enabled = rich and preset >= 1 and AppConfig.ambient_occlusion_enabled
-		env.ssil_enabled = rich and preset >= 2 and AppConfig.ambient_occlusion_enabled
-		env.glow_enabled = rich and preset >= 1 and AppConfig.bloom_enabled
-		env.sdfgi_enabled = false
-	if sun_light != null:
-		sun_light.shadow_enabled = preset >= 1 or AppConfig.headless_mode
-		var shadow_m: Array[float] = [140.0, 200.0, 260.0, 420.0]
-		sun_light.directional_shadow_max_distance = shadow_m[clampi(preset, 0, 3)]
-	if is_inside_tree():
-		get_viewport().msaa_3d = Viewport.MSAA_4X if preset >= 3 else (Viewport.MSAA_2X if preset == 2 else Viewport.MSAA_DISABLED)
+	RenderProfile.apply_preset(env, sun_light, get_viewport() if is_inside_tree() else null, preset)
 
 
 func _on_settings_changed(_snapshot: Dictionary) -> void:
 	apply_quality_flags(int(AppConfig.quality_preset))
 
 
-func _setup_distant_horizon_ring() -> void:
-	# 8-segment outer mountain silhouette ring (~3.2 km radius) framing the 4x4 km playable core
-	var ring_root := Node3D.new()
-	ring_root.name = "DistantHorizonRing"
-	add_child(ring_root)
-
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.24, 0.29, 0.33)
-	mat.roughness = 0.96
-
-	for seg: int in range(8):
-		var angle: float = float(seg) * (TAU / 8.0)
-		var dist: float = 2950.0
-		var peak := MeshInstance3D.new()
-		peak.name = "HorizonRidge_%d" % seg
-		var prism := PrismMesh.new()
-		prism.size = Vector3(2450.0, 340.0 + float(seg % 3) * 85.0, 920.0)
-		peak.mesh = prism
-		peak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		peak.material_override = mat
-		peak.position = Vector3(cos(angle) * dist, 120.0, sin(angle) * dist)
-		peak.rotation.y = -angle + PI * 0.5
-		ring_root.add_child(peak)
+## Continuous noise ridge + tree-line + far range, fogged into the sky (playtest #19).
+func _setup_distant_horizon_ring(seed_val: int) -> void:
+	HorizonRidgeBuilder.build(self, seed_val)
 
 
 func _on_player_heading_changed(_yaw_deg: float, world_pos: Vector3) -> void:

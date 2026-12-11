@@ -9,7 +9,7 @@ extends CharacterBody3D
 ## Authored stair ramps may be steeper than the terrain walk limit.
 const STAIRS_MAX_SLOPE_DEG: float = 50.0
 ## The interaction ray refreshes every N physics ticks (focus prompt); `E` always re-casts.
-const FOCUS_REFRESH_TICKS: int = 3
+const FOCUS_REFRESH_TICKS: int = 4  # 15 Hz at 60 physics ticks (#23)
 
 @export var movement_config: PlayerMovementConfig
 

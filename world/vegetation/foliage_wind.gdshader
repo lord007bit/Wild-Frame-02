@@ -17,8 +17,16 @@ uniform float base_roughness : hint_range(0.1, 1.0) = 0.86;
 uniform float canopy_height_m : hint_range(0.5, 32.0) = 4.2;
 uniform float sway_flexibility : hint_range(0.0, 0.6) = 0.11;
 uniform float flutter_amp : hint_range(0.0, 0.25) = 0.045;
+// Distant tree impostor (authored LOD3 crossed cards, playtest #20): both cards turn to
+// face the camera around Y, a per-pixel dither picks one view so they never z-fight,
+// alpha keeps its coverage in low mips, the sky-coloured fringe texels are pulled to the
+// canopy colour, and lighting uses a canopy normal so it matches the LOD2 mesh.
+uniform bool impostor_mode = false;
+uniform vec3 impostor_fringe_color : source_color = vec3(0.10, 0.14, 0.09);
 
 varying vec3 v_instance_color;
+varying float v_card_x;
+varying float v_card_x_share;
 
 void vertex() {
 	v_instance_color = COLOR.rgb;
@@ -34,6 +42,21 @@ void vertex() {
 	}
 	TANGENT = normalize(tan_ortho);
 	BINORMAL = cross(NORMAL, TANGENT) * bin_sign;
+	v_card_x = 1.0;
+	v_card_x_share = 1.0;
+	if (impostor_mode) {
+		vec3 cam_local = (inverse(MODEL_MATRIX) * vec4(CAMERA_POSITION_WORLD, 1.0)).xyz;
+		vec2 d = normalize(cam_local.xz + vec2(0.0001, 0.0));
+		bool card_x = abs(VERTEX.x) >= abs(VERTEX.z);
+		// Signed position along the card: +X for the XY card, -Z for the ZY card.
+		float along = card_x ? VERTEX.x : -VERTEX.z;
+		vec2 right = vec2(d.y, -d.x);
+		VERTEX.xz = right * along;
+		// Share of pixels for the XY card = how squarely the camera faces its plane.
+		v_card_x = card_x ? 1.0 : 0.0;
+		v_card_x_share = d.y * d.y;
+		NORMAL = normalize(vec3(d.x, 0.0, d.y) * 0.45 + vec3(0.0, 0.55, 0.0));
+	}
 	vec3 world_origin = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	float phase_seed = dot(world_origin.xz, vec2(0.137, 0.193));
 
@@ -54,9 +77,26 @@ void vertex() {
 	VERTEX += NORMAL * leaf_flutter;
 }
 
+float wf_dither(vec2 frag) {
+	return fract(52.9829189 * fract(dot(frag, vec2(0.06711056, 0.00583715))));
+}
+
 void fragment() {
 	vec4 tex_c = use_albedo_tex ? texture(albedo_tex, UV) : vec4(1.0);
-	if (alpha_scissor > 0.01 && tex_c.a < alpha_scissor) {
+	float alpha = tex_c.a;
+	if (impostor_mode) {
+		// Exactly one of the two camera-facing cards survives per pixel.
+		bool want_x = wf_dither(FRAGCOORD.xy) < v_card_x_share;
+		if (want_x != (v_card_x > 0.5)) {
+			discard;
+		}
+		// Coverage-preserving alpha: low mips average alpha down, so scale it back up.
+		vec2 texel_uv = UV * vec2(textureSize(albedo_tex, 0));
+		float mip = 0.5 * log2(max(max(dot(dFdx(texel_uv), dFdx(texel_uv)), dot(dFdy(texel_uv), dFdy(texel_uv))), 1.0));
+		alpha *= 1.0 + max(mip, 0.0) * 0.28;
+		tex_c.rgb = mix(impostor_fringe_color, tex_c.rgb, smoothstep(alpha_scissor, alpha_scissor + 0.4, tex_c.a));
+	}
+	if (alpha_scissor > 0.01 && alpha < alpha_scissor) {
 		discard;
 	}
 	vec3 base_rgb = tex_c.rgb * albedo_tint.rgb * v_instance_color;
@@ -68,4 +108,8 @@ void fragment() {
 	}
 	ROUGHNESS = mix(base_roughness, 0.34, wetness * 0.72);
 	SPECULAR = mix(0.22, 0.54, wetness);
+	if (impostor_mode) {
+		ROUGHNESS = 1.0;
+		SPECULAR = 0.1;
+	}
 }
