@@ -4,7 +4,7 @@ shader_type canvas_item;
 // maths as the capture post shader (photography/shaders/capture_post.gdshader), so what the
 // viewfinder shows is what the photo records.
 
-uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
+uniform sampler2D screen_tex : hint_screen_texture, filter_linear;
 uniform vec3 wb_gains = vec3(1.0);
 uniform float exposure_gain = 1.0;
 
